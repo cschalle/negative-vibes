@@ -157,6 +157,7 @@ impl PortalBackend {
             let message = format!("Could not open the scanner: {}", text("message"));
             return Err(match text("error").as_str() {
                 "busy" => status(sys::SANE_STATUS_DEVICE_BUSY, message),
+                "access-denied" => status(sys::SANE_STATUS_ACCESS_DENIED, message),
                 _ => status(sys::SANE_STATUS_IO_ERROR, message),
             });
         }
@@ -311,17 +312,31 @@ impl PortalHandle {
         *self.frame.borrow_mut() = None;
     }
 
+    /// Why a frame failed, from the `error` the portal gives. A portal without that key only has
+    /// `code`, a D-Bus error name.
+    fn failure_status(details: &Vardict) -> u32 {
+        match str_of(details, "error").as_str() {
+            "jammed" => sys::SANE_STATUS_JAMMED,
+            "cover-open" => sys::SANE_STATUS_COVER_OPEN,
+            "io-error" => sys::SANE_STATUS_IO_ERROR,
+            "busy" => sys::SANE_STATUS_DEVICE_BUSY,
+            "access-denied" => sys::SANE_STATUS_ACCESS_DENIED,
+            "invalid" => sys::SANE_STATUS_INVAL,
+            _ => match str_of(details, "code").rsplit('.').next().unwrap_or("") {
+                "NotAllowed" => sys::SANE_STATUS_ACCESS_DENIED,
+                "InvalidArgument" => sys::SANE_STATUS_INVAL,
+                _ => sys::SANE_STATUS_IO_ERROR,
+            },
+        }
+    }
+
     /// Turn a non-`started`, non-`finished` frame state into the SANE error the worker expects.
     fn state_error(ev: &Event) -> SaneError {
         let message = str_of(&ev.details, "message");
         match ev.state.as_str() {
             "no-documents" => status(sys::SANE_STATUS_NO_DOCS, "no documents (feeder or film holder empty)"),
             "cancelled" => status(sys::SANE_STATUS_CANCELLED, "cancelled"),
-            "error" => match str_of(&ev.details, "code").rsplit('.').next().unwrap_or("") {
-                "NotAllowed" => status(sys::SANE_STATUS_ACCESS_DENIED, message),
-                "InvalidArgument" => status(sys::SANE_STATUS_INVAL, message),
-                _ => status(sys::SANE_STATUS_IO_ERROR, message),
-            },
+            "error" => status(Self::failure_status(&ev.details), message),
             other => SaneError::Portal(format!("unexpected frame state '{other}'")),
         }
     }
