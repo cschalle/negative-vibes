@@ -31,7 +31,24 @@ env:
 
 jobs:
   build:
-    name: Build Flatpak
+    name: Build Flatpak (${{ matrix.name }})
+    strategy:
+      # The portal build is a prototype: it must not stop the other one.
+      fail-fast: false
+      matrix:
+        include:
+          - name: standard
+            manifest: build-aux/io.github.cschalle.NegativeVibes.json
+            bundle: negative-vibes
+            branch: master
+            cache: flatpak-builder
+          # Scans through the scanner portal, with no --device=all. It needs a host with the
+          # portal, and installs next to the other as the .Devel application.
+          - name: portal
+            manifest: build-aux/io.github.cschalle.NegativeVibes.Portal.json
+            bundle: negative-vibes-portal
+            branch: portal
+            cache: flatpak-builder-portal
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
@@ -70,30 +87,33 @@ jobs:
       - name: Build the Flatpak
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          bundle: negative-vibes.flatpak
-          manifest-path: build-aux/io.github.cschalle.NegativeVibes.json
-          cache-key: flatpak-builder-${{ github.sha }}
+          bundle: ${{ matrix.bundle }}.flatpak
+          manifest-path: ${{ matrix.manifest }}
+          branch: ${{ matrix.branch }}
+          cache-key: ${{ matrix.cache }}-${{ github.sha }}
           restore-cache: true
           upload-artifact: false
 
       - uses: actions/upload-artifact@v4
         with:
-          name: negative-vibes-flatpak
-          path: negative-vibes.flatpak
+          name: ${{ matrix.bundle }}-flatpak
+          path: ${{ matrix.bundle }}.flatpak
           if-no-files-found: error
 
   publish:
     name: Publish
     needs: build
-    # Pull requests build only; main publishes.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Pull requests build only; main publishes. This runs even if one of the builds failed; the
+    # step below leaves the release alone unless the standard bundle is there.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: negative-vibes-flatpak
+          pattern: negative-vibes*-flatpak
+          merge-multiple: true
 
       # A rolling "latest" release holds the installable bundle. It is not marked a
       # prerelease, so GitHub calls it the repository's Latest release: it takes the green
@@ -103,8 +123,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          test -f negative-vibes.flatpak
           gh release delete latest --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
-          gh release create latest negative-vibes.flatpak --repo "$GITHUB_REPOSITORY" \
+          gh release create latest negative-vibes*.flatpak --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Latest build" \
             --notes "Built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). This release rolls: every build of \`main\` replaces it, so the download is always the newest code and is not a fixed version.
@@ -112,4 +133,6 @@ jobs:
           \`\`\`sh
           flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user negative-vibes.flatpak
-          \`\`\`"
+          \`\`\`
+
+          \`negative-vibes-portal.flatpak\` scans through the proposed scanner portal instead, and only works on a system that has it: see https://github.com/cschalle/flatpak-scanner-portal."

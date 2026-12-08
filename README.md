@@ -102,6 +102,16 @@ every build of `main` replaces the bundle on the
 Builds from other branches and pull requests are available as workflow artifacts on the
 [Actions](https://github.com/cschalle/negative-vibes/actions/workflows/flatpak.yml) page.
 
+The release also has `negative-vibes-portal.flatpak`, which scans through the proposed
+[scanner portal](https://github.com/cschalle/flatpak-scanner-portal) and is given no access to USB
+devices. It only works on a system with that portal installed. It installs next to the other
+one:
+
+```sh
+flatpak install --user negative-vibes-portal.flatpak
+flatpak run io.github.cschalle.NegativeVibes.Devel//portal
+```
+
 ## Building
 
 Requirements:
