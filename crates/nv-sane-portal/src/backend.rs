@@ -226,7 +226,7 @@ impl ScannerBackend for PortalBackend {
                 active: Cell::new(false),
                 done_frame: Cell::new(0),
                 last_frame: Cell::new(0),
-                mid_scan: Cell::new(false),
+                scan_open: Cell::new(false),
                 params: RefCell::new(None),
             });
             Ok(handle)
@@ -263,9 +263,9 @@ pub struct PortalHandle {
     done_frame: Cell<u32>,
     /// Number of the latest frame started, which `Cancel` names.
     last_frame: Cell<u32>,
-    /// The last frame finished but its scan has more (colour then infrared; R, G, B). The next
-    /// `start` continues that scan; `cancel` between the frames abandons it.
-    mid_scan: Cell<bool>,
+    /// A scan is open on the portal. As in SANE, a frame that finishes leaves it open, and the
+    /// next `start` continues it until `cancel` ends it.
+    scan_open: Cell<bool>,
     params: RefCell<Option<Parameters>>,
 }
 
@@ -532,6 +532,7 @@ impl ScannerHandle for PortalHandle {
         self.last_frame.set(frame);
         *self.frame.borrow_mut() = Some(File::from(std::os::fd::OwnedFd::from(fd)));
         self.active.set(true);
+        self.scan_open.set(true);
 
         match self.next_event(START_TIMEOUT) {
             Some(ev) if ev.state == "started" => {
@@ -540,8 +541,9 @@ impl ScannerHandle for PortalHandle {
                 Ok(())
             }
             Some(ev) => {
+                // The portal ends the scan itself when a frame does not go through.
                 self.end_frame();
-                self.mid_scan.set(false);
+                self.scan_open.set(false);
                 Err(Self::state_error(&ev))
             }
             None => {
@@ -571,14 +573,13 @@ impl ScannerHandle for PortalHandle {
         }
         // End of data: it only counts as the end of the frame if the portal says it finished.
         let ev = self.next_event(END_TIMEOUT);
-        let more_frames = self.params.borrow().as_ref().is_some_and(|p| !p.last_frame);
         self.end_frame();
         match ev {
-            Some(ev) if ev.state == "finished" => {
-                self.mid_scan.set(more_frames);
-                Ok(0)
+            Some(ev) if ev.state == "finished" => Ok(0),
+            Some(ev) => {
+                self.scan_open.set(false);
+                Err(Self::state_error(&ev))
             }
-            Some(ev) => Err(Self::state_error(&ev)),
             None => Err(SaneError::Portal("pipe closed but the portal did not report the frame's end".into())),
         }
     }
@@ -604,18 +605,18 @@ impl ScannerHandle for PortalHandle {
         true
     }
 
-    /// Cancel the frame in progress, if any, and wait until the portal has let go of it so
-    /// the next `start` is not refused. Does nothing when no frame is running.
+    /// End the scan, as `sane_cancel` does. A frame in progress is cancelled, and this waits until
+    /// the portal has let go of it so the next `start` is not refused. Does nothing when no scan
+    /// is open.
     fn cancel(&self) {
         if !self.active.get() {
-            // Between the frames of a multi-frame scan this abandons the scan, so the next
-            // `start` begins a new one. With nothing in progress there is nothing to do.
-            if self.mid_scan.replace(false) {
+            // Naming the finished frame ends the scan, with no event to wait for.
+            if self.scan_open.replace(false) {
                 let _ = zbus::block_on(self.proxy.cancel(&self.path(), self.last_frame.get()));
             }
             return;
         }
-        self.mid_scan.set(false);
+        self.scan_open.set(false);
         let _ = zbus::block_on(self.proxy.cancel(&self.path(), self.last_frame.get()));
         // Closing our end cancels as well, and unblocks the portal if it is waiting to write.
         *self.frame.borrow_mut() = None;

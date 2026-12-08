@@ -524,6 +524,8 @@ fn do_scan(
         }
 
         if params.last_frame {
+            // As after sane_start: the scan stays open until it is cancelled.
+            handle.cancel();
             break;
         }
 
