@@ -10,7 +10,7 @@ use nv_export::{ColourSpace, ExportFormat};
 
 use super::Window;
 use super::scan_settings::dpi_label;
-use crate::prefs::Prefs;
+use crate::prefs::{Appearance, Prefs};
 
 type Save = Rc<dyn Fn(&dyn Fn(&mut Prefs))>;
 
@@ -68,6 +68,15 @@ impl Window {
 
         // ── General ──────────────────────────────────────────────────────────
         let general = adw::PreferencesPage::builder().title("General").icon_name("preferences-system-symbolic").build();
+        let look = group("Appearance", "");
+        {
+            let labels: Vec<String> = Appearance::ALL.iter().map(|a| a.label().to_owned()).collect();
+            let at = Appearance::ALL.iter().position(|a| *a == prefs.appearance).unwrap_or(0);
+            look.add(&combo("Style", "Light or dark; the system's choice by default", &labels, at, &save, |p, i| {
+                p.appearance = Appearance::ALL[i];
+                p.appearance.apply();
+            }));
+        }
         let start = group("Starting", "");
         start.add(&switch("Show the Scan a Roll Guide", "A step-by-step way to scan a roll; also in the main menu", prefs.guided_on_start, &save, |p, v| p.guided_on_start = v));
         start.add(&switch("Preview When the Scanner Is Ready", "Start a preview as soon as the scanner is found", prefs.auto_preview, &save, |p, v| p.auto_preview = v));
@@ -115,6 +124,7 @@ impl Window {
                         if let Err(e) = fresh.save() {
                             eprintln!("nv: could not save preferences: {e}");
                         }
+                        fresh.appearance.apply();
                         *app_win.imp().prefs.borrow_mut() = fresh;
                         app_win.apply_mark_colour();
                         app_win.show_toast("Preferences restored");
@@ -124,7 +134,7 @@ impl Window {
                 dialog.present();
             });
         }
-        for g in [&start, &after, &marks, &reset] {
+        for g in [&look, &start, &after, &marks, &reset] {
             general.add(g);
         }
 

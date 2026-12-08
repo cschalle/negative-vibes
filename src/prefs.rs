@@ -10,9 +10,46 @@ use serde::{Deserialize, Serialize};
 /// Resolution used until someone picks one.
 pub const DEFAULT_DPI: u32 = 1200;
 
+/// Light or dark look: follow the system, or force one.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Appearance {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+impl Appearance {
+    pub const ALL: [Appearance; 3] = [Appearance::System, Appearance::Light, Appearance::Dark];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Appearance::System => "Follow System",
+            Appearance::Light => "Light",
+            Appearance::Dark => "Dark",
+        }
+    }
+
+    pub fn colour_scheme(self) -> adw::ColorScheme {
+        match self {
+            Appearance::System => adw::ColorScheme::Default,
+            Appearance::Light => adw::ColorScheme::ForceLight,
+            Appearance::Dark => adw::ColorScheme::ForceDark,
+        }
+    }
+
+    /// Make the whole application use this look.
+    pub fn apply(self) {
+        adw::StyleManager::default().set_color_scheme(self.colour_scheme());
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Prefs {
+    /// Light, dark, or whatever the system uses.
+    pub appearance: Appearance,
     /// Export settings a new roll starts with.
     pub export: ExportSettings,
     /// Scan resolution a new roll starts with.
@@ -59,6 +96,7 @@ impl Prefs {
 impl Default for Prefs {
     fn default() -> Self {
         Self {
+            appearance: Appearance::System,
             export: ExportSettings::default(),
             scan_dpi: DEFAULT_DPI,
             mark_colour: [1.0, 0.0, 1.0],
@@ -134,6 +172,16 @@ mod tests {
         assert_eq!(Prefs::load_from(&file), p);
         assert!(!file.with_extension("json.tmp").exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn appearance_defaults_to_the_system_and_is_saved_by_name() {
+        assert_eq!(Prefs::default().appearance, Appearance::System);
+        let old: Prefs = serde_json::from_str(r#"{"scan_dpi": 600}"#).unwrap();
+        assert_eq!(old.appearance, Appearance::System);
+        let dark: Prefs = serde_json::from_str(r#"{"appearance": "dark"}"#).unwrap();
+        assert_eq!(dark.appearance, Appearance::Dark);
+        assert!(serde_json::to_string(&Prefs { appearance: Appearance::Light, ..Default::default() }).unwrap().contains(r#""appearance":"light""#));
     }
 
     #[test]

@@ -273,6 +273,7 @@ impl Window {
 
     pub(super) fn setup_preferences(&self) {
         *self.imp().prefs.borrow_mut() = Prefs::load();
+        self.imp().prefs.borrow().appearance.apply();
         self.imp().scan_dpi.set(self.imp().prefs.borrow().scan_dpi);
         {
             let p = self.imp().prefs.borrow();
