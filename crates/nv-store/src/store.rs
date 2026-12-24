@@ -27,16 +27,27 @@ pub struct RollStore {
 impl RollStore {
     /// Create a new roll folder at `parent/<name>.nvroll/`.
     pub fn create(parent: &Path, name: &str) -> Result<Self> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "Empty roll name").into());
+        }
         let dir_name = sanitise(name);
-        let root = parent.join(format!("{dir_name}.nvroll"));
-        std::fs::create_dir_all(&root)?;
+        std::fs::create_dir_all(parent)?;
+        // Claim the directory atomically. Two imports in the same second, or two
+        // names with the same sanitised spelling, must never share roll.json.
+        let mut suffix = 1u32;
+        let root = loop {
+            let path = if suffix == 1 { parent.join(format!("{dir_name}.nvroll")) } else { parent.join(format!("{dir_name}_{suffix}.nvroll")) };
+            match std::fs::create_dir(&path) {
+                Ok(()) => break path,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => suffix += 1,
+                Err(e) => return Err(e.into()),
+            }
+        };
         std::fs::create_dir_all(root.join("raw"))?;
         std::fs::create_dir_all(root.join("thumbs"))?;
 
-        let mut roll = Roll::new(name);
-        roll.name = name.to_owned();
-
-        let store = Self { root, roll };
+        let store = Self { root, roll: Roll::new(name) };
         store.save()?;
         Ok(store)
     }
@@ -120,6 +131,24 @@ fn sanitise(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_rolls_never_replace_old_ones() {
+        let dir = std::env::temp_dir().join(format!("nv-store-distinct-{}", std::process::id()));
+        let mut first = RollStore::create(&dir, "Estiu 2026").unwrap();
+        first.roll.add_frame();
+        first.roll.frame_mut(1).unwrap().label = Some("Platja".into());
+        first.save().unwrap();
+        let second = RollStore::create(&dir, "Estiu 2026").unwrap();
+        let third = RollStore::create(&dir, "Estiu/2026").unwrap();
+        assert_ne!(first.root(), second.root());
+        assert_ne!(second.root(), third.root());
+        assert_ne!(first.roll.id, second.roll.id);
+        assert!(second.roll.frames.is_empty());
+        assert_eq!(RollStore::open(first.root()).unwrap().roll.frames[0].label.as_deref(), Some("Platja"));
+        assert!(RollStore::create(&dir, " ").is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn exports_are_remembered_in_order() {

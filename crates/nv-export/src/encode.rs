@@ -232,6 +232,7 @@ pub fn export_image_full(
     cancel: &AtomicBool,
 ) -> Result<ExportReport, ExportError> {
     let xmp = xmp.filter(|_| settings.embed_metadata);
+    let dng = dng.filter(|_| settings.embed_metadata);
     let (sw, sh) = (raw.width as usize, raw.effective_height() as usize);
     if sw == 0 || sh == 0 {
         return Err(ExportError::Empty);

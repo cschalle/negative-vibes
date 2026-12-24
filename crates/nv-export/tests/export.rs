@@ -695,3 +695,42 @@ fn jpeg_and_png_carry_the_date_taken_as_exif() {
         assert!(!std::fs::read(&path).unwrap().windows(10).any(|w| w == b"1987:06:15"), "{format:?}: date written though metadata is off");
     }
 }
+
+#[test]
+fn location_consent_partial_dates_and_scanner_survive_real_file_encoding() {
+    use nv_export::metadata::{FrameInfo, Metadata, xmp_packet};
+    use nv_export::{ExportFormat, dng::DngInfo, export_image_full};
+    let (raw, frozen, _) = tulip();
+    let dir = scratch("location");
+    let info = FrameInfo { scanner: "Plustek OpticFilm 8200i".into(), ..Default::default() };
+    let mut m = Metadata {
+        date_taken: "1987-06".into(),
+        scanner: info.scanner.clone(),
+        place: "Pont de les Peixateries".into(),
+        caption: "Una tarda de juny".into(),
+        gps: "41.98, 2.82".into(),
+        ..Default::default()
+    };
+    for format in [ExportFormat::Tiff, ExportFormat::Png, ExportFormat::Jpeg, ExportFormat::Dng] {
+        for (consent, embed) in [(true, true), (false, true), (true, false)] {
+            m.private_location = !consent;
+            let name = format!("gps-{}-{}.{}", consent, embed, format.extension());
+            let dest = dir.join(name);
+            let settings = ExportSettings { format, metadata: m.clone(), embed_metadata: embed, ..Default::default() };
+            let xmp = xmp_packet(&m, &info);
+            let tags = DngInfo::from_metadata(&m, &info, None);
+            export_image_full(&raw, &frozen, Orientation::IDENTITY, 0., Some(&xmp), Some(&tags), &settings, &dest, &|_| {}, &AtomicBool::new(false)).unwrap();
+            let bytes = std::fs::read(&dest).unwrap();
+            for text in ["Pont de les Peixateries", "exif:GPSLatitude", "exif:GPSLongitude"] {
+                assert_eq!(bytes.windows(text.len()).any(|w| w == text.as_bytes()), consent && embed, "{format:?} {text}");
+            }
+            for text in ["Plustek OpticFilm 8200i", "Una tarda de juny", "1987-06"] {
+                assert_eq!(bytes.windows(text.len()).any(|w| w == text.as_bytes()), embed, "{format:?} {text}");
+            }
+            assert!(!bytes.windows(8).any(|w| w == b"1987:06:"), "partial date expanded into a day");
+            if let Some(read) = run("exiftool", &["-n", "-s", "-GPSLatitude", "-GPSLongitude", dest.to_str().unwrap()]) {
+                assert_eq!(read.contains("41.98") && read.contains("2.82"), consent && embed, "{format:?} {read}");
+            }
+        }
+    }
+}
