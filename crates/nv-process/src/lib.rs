@@ -151,15 +151,19 @@ struct Converted {
     mask: Option<Vec<u8>>,
 }
 
+/// Use the same detector, film guard and brush coordinates for rendering and
+/// for the standalone mask. The latter must not depend on the overlay colour.
+fn dust_stage(proxy: &Proxy, params: &ProcessParams) -> (Vec<f32>, Option<dust::DustReport>) {
+    let ir = proxy.ir.as_deref().filter(|_| params.uses_infrared());
+    dust::apply_placed(&proxy.pixels, ir, proxy.width, proxy.height, &params.dust, proxy.factor, proxy.origin, proxy.full)
+}
+
 /// Stage 2, then stage 4: dust removed from the transmission, then the
 /// negative converted. In Mark mode the pixels are untouched and the mask
 /// comes back, to be painted on the finished picture.
 fn convert_stage(proxy: &Proxy, params: &ProcessParams) -> (Vec<f32>, Option<Vec<u8>>) {
     let (repaired, mask) = if params.dust_active(proxy.ir.is_some()) {
-        // A saved scan may still have its IR plane after a film-type change.
-        // A manual stroke can run the repair even when detection is blocked.
-        let ir = proxy.ir.as_deref().filter(|_| params.uses_infrared());
-        let (px, report) = dust::apply_placed(&proxy.pixels, ir, proxy.width, proxy.height, &params.dust, proxy.factor, proxy.origin, proxy.full);
+        let (px, report) = dust_stage(proxy, params);
         match params.dust.mode {
             dust::DustMode::Correct => (Some(px), None),
             _ => (None, report.map(|r| r.mask)),

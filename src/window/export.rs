@@ -279,10 +279,20 @@ impl Window {
             });
             return;
         }
+        self.enqueue_frames(frames, self.export_settings().normalised(), immich, omit_location, false);
+    }
+
+    /// Keep the folder and name for this job only. No account lookup,
+    /// automatic exports, metadata or upload destination is involved.
+    pub(super) fn queue_dust_pairs(&self, frames: &[u32], choice: ExportSettings) {
+        let settings = ExportSettings { folder: choice.folder, template: choice.template, after_scan: false, embed_metadata: false, ..Default::default() };
+        self.enqueue_frames(frames, settings, None, true, true);
+    }
+
+    fn enqueue_frames(&self, frames: &[u32], settings: ExportSettings, immich: Option<crate::immich::Destination>, omit_location: bool, dust_pair: bool) {
         let Some(queue) = self.imp().export_queue.get() else { return };
         let Some(roll_root) = self.imp().roll_root.borrow().clone() else { return };
         let Some(roll_id) = self.imp().roll.borrow().as_ref().map(|r| r.id.clone()) else { return };
-        let settings = self.export_settings().normalised();
         let mut no_upload = false;
         let dir = self.export_folder(&settings);
 
@@ -302,7 +312,10 @@ impl Window {
             };
             let id = self.imp().next_export_id.get() + 1;
             self.imp().next_export_id.set(id);
-            let label = tr_format!("Frame {idx}", idx = idx);
+            let mut label = tr_format!("Frame {idx}", idx = idx);
+            if dust_pair {
+                label.push_str(&format!(" · {}", tr("Photo and dust mask")));
+            }
             let upload = self.upload_spec(idx, &settings);
             no_upload |= settings.google_photos && upload.is_none();
             // Resolve once, before enqueueing. Local tags, the history and
@@ -345,6 +358,7 @@ impl Window {
                 xmp,
                 dng,
                 settings: file_settings,
+                dust_pair,
                 dir: dir.clone(),
                 stem,
                 upload,
@@ -465,13 +479,19 @@ impl Window {
                     o.add_toast(toast);
                 }
             }
-            ExportEvent::Done { id, report } => {
+            ExportEvent::Done { id, report, mask } => {
                 let job = self.imp().export_jobs.borrow().iter().find(|j| j.id == id).cloned();
                 set(id, &|j| {
                     j.state = JobState::Done(report.path.clone());
                     j.fraction = 1.0;
                 });
-                if let Some(job) = job {
+                if let Some(mask) = mask {
+                    // This working copy is separate from the roll's normal
+                    // exports and does not change the frame's completion state.
+                    let photo = report.path.file_name().unwrap_or_default().to_string_lossy();
+                    let mask = mask.file_name().unwrap_or_default().to_string_lossy();
+                    self.show_exported(&report.path, &format!("{photo} + {mask}"));
+                } else if let Some(job) = job {
                     self.finish_export(&job, &report);
                     if job.immich.is_some() {
                         self.next_immich();
@@ -537,10 +557,15 @@ impl Window {
         }
 
         let name = report.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        self.show_exported(&report.path, &name);
+    }
+
+    fn show_exported(&self, path: &std::path::Path, name: &str) {
         let toast = adw::Toast::new(&tr_format!("Exported {name}", name = name));
+        toast.set_use_markup(false);
         toast.set_button_label(Some(tr("Show in Files")));
         toast.set_action_name(Some("win.show-in-files"));
-        toast.set_action_target_value(Some(&report.path.to_string_lossy().to_string().to_variant()));
+        toast.set_action_target_value(Some(&path.to_string_lossy().to_string().to_variant()));
         self.notify_progress(toast);
     }
 

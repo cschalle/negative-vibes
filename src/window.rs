@@ -1508,7 +1508,7 @@ impl Window {
             });
         }
 
-        insp_stack.add_titled(&self.build_scan_page(), Some("scan"), tr("Scanner settings"));
+        insp_stack.add_titled(&self.build_scan_page(), Some("scan"), tr("Scanner"));
         // All four pages stay reachable without horizontal scrolling, including
         // translated labels at the minimum inspector width.
         let tabs = gtk::Grid::builder().column_homogeneous(true).row_spacing(3).column_spacing(3).margin_start(8).margin_end(8).margin_bottom(4).build();

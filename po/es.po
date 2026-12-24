@@ -117,7 +117,7 @@ msgid "Alignment"
 msgstr "Alineación"
 
 msgid "All Scanned Frames"
-msgstr "Todos los fotogramas escaneados"
+msgstr "Todos los escaneados"
 
 msgid "All files"
 msgstr "Todos los archivos"
@@ -1019,6 +1019,9 @@ msgstr "Infrarrojo"
 msgid "Infrared channel available"
 msgstr "Canal infrarrojo disponible"
 
+msgid "Infrared masks require colour negatives scanned with infrared. For other frames, choose Software in Detail."
+msgstr "Las máscaras por infrarrojos requieren negativos de color escaneados con infrarrojos. Para otros fotogramas, elige Software en Detalle."
+
 msgid "Infrared needs the infrared plane; software looks for specks in the picture itself"
 msgstr "El método por infrarrojos requiere ese canal. El método por software busca motas en la propia imagen."
 
@@ -1123,6 +1126,9 @@ msgstr "Ubicación"
 
 msgid "Location in exports"
 msgstr "Ubicación al exportar"
+
+msgid "Local only. Save a full-size 16-bit TIFF without dust removal and a PNG mask. White marks dust."
+msgstr "Solo en este equipo. Guarda un TIFF de 16 bits a tamaño original sin limpiar y una máscara PNG. El blanco señala el polvo."
 
 msgid "Location, date, scanner and description"
 msgstr "Ubicación, fecha, escáner y descripción"
@@ -1444,6 +1450,9 @@ msgstr "El 100 % corresponde a la medición. Un valor mayor acentúa el grano."
 
 msgid "Percent…"
 msgstr "Porcentaje…"
+
+msgid "Photo and dust mask"
+msgstr "Foto y máscara de polvo"
 
 msgid "Photographer"
 msgstr "Fotógrafo"
@@ -1820,7 +1829,7 @@ msgstr "Escáner detectado · {scanner}"
 msgid "Scanner name (automatic if empty)"
 msgstr "Nombre del escáner (automático si se deja vacío)"
 
-msgid "Scanner settings"
+msgid "Scanner"
 msgstr "Escáner"
 
 msgid "Scanning without infrared. Only colour negatives support infrared."
@@ -1845,7 +1854,7 @@ msgid "Select All"
 msgstr "Seleccionar todo"
 
 msgid "Selected Frames"
-msgstr "Fotogramas seleccionados"
+msgstr "Selección"
 
 msgid "Selected frames ({count})"
 msgstr "Selección ({count})"

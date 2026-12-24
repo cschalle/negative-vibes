@@ -9,4 +9,5 @@
   <p>Pulsa <key>Ctrl+E</key> y elige la selección o todos los fotogramas escaneados. Comprueba carpeta, nombre de ejemplo, tamaño y formato. Una vista previa necesita un escaneo definitivo antes de exportarse.</p>
   <p>JPEG sirve para compartir. TIFF y PNG permiten conservar más profundidad. El DNG lineal guarda la captura para volver a revelarla. Para conservar todo el trabajo guarda también la carpeta .nvroll.</p>
   <p>Elige si quieres incluir metadatos y si deseas ocultar todas las ubicaciones en esta exportación. La cola permite seguir trabajando y consultar el resultado. Espera a que termine antes de cerrar.</p>
+  <p>Para retocar la foto en otro editor, activa <gui>Foto y máscara de polvo</gui>. Se crea una carpeta local por fotograma con un TIFF sRGB de 16 bits sin limpieza y un PNG de idénticas dimensiones. El blanco selecciona las zonas que se pueden reparar y el negro protege el resto. Si el editor usa la convención inversa, invierte la máscara. Esta opción solo afecta a la exportación actual y no envía archivos a otros servicios.</p>
 </page>

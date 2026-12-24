@@ -117,7 +117,7 @@ msgid "Alignment"
 msgstr "Alineació"
 
 msgid "All Scanned Frames"
-msgstr "Tots els fotogrames escanejats"
+msgstr "Tots els escanejats"
 
 msgid "All files"
 msgstr "Tots els fitxers"
@@ -1019,6 +1019,9 @@ msgstr "Infraroig"
 msgid "Infrared channel available"
 msgstr "Canal infraroig disponible"
 
+msgid "Infrared masks require colour negatives scanned with infrared. For other frames, choose Software in Detail."
+msgstr "Les màscares per infraroig requereixen negatius en color escanejats amb infraroig. Per als altres fotogrames, tria Programari a Detall."
+
 msgid "Infrared needs the infrared plane; software looks for specks in the picture itself"
 msgstr "El mètode per infraroigs necessita aquest canal. El mètode per programari cerca taques a la imatge."
 
@@ -1123,6 +1126,9 @@ msgstr "Ubicació"
 
 msgid "Location in exports"
 msgstr "Ubicació en exportar"
+
+msgid "Local only. Save a full-size 16-bit TIFF without dust removal and a PNG mask. White marks dust."
+msgstr "Només en aquest equip. Desa un TIFF de 16 bits a mida original sense netejar i una màscara PNG. El blanc assenyala la pols."
 
 msgid "Location, date, scanner and description"
 msgstr "Ubicació, data, escàner i descripció"
@@ -1444,6 +1450,9 @@ msgstr "El 100 % correspon al mesurament. Un valor més alt accentua el gra."
 
 msgid "Percent…"
 msgstr "Percentatge…"
+
+msgid "Photo and dust mask"
+msgstr "Foto i màscara de pols"
 
 msgid "Photographer"
 msgstr "Fotògraf"
@@ -1820,7 +1829,7 @@ msgstr "Escàner detectat · {scanner}"
 msgid "Scanner name (automatic if empty)"
 msgstr "Nom de l’escàner (automàtic si es deixa buit)"
 
-msgid "Scanner settings"
+msgid "Scanner"
 msgstr "Escàner"
 
 msgid "Scanning without infrared. Only colour negatives support infrared."
@@ -1845,7 +1854,7 @@ msgid "Select All"
 msgstr "Selecciona-ho tot"
 
 msgid "Selected Frames"
-msgstr "Fotogrames seleccionats"
+msgstr "Selecció"
 
 msgid "Selected frames ({count})"
 msgstr "Selecció ({count})"

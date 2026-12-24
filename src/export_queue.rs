@@ -44,6 +44,8 @@ pub struct ExportJob {
     /// What a DNG says about the picture and its scan.
     pub dng: Option<nv_export::dng::DngInfo>,
     pub settings: ExportSettings,
+    /// One-off local retouching export, never sent to an upload service.
+    pub dust_pair: bool,
     /// Folder (created if missing) and file name without extension.
     pub dir: PathBuf,
     pub stem: String,
@@ -63,6 +65,7 @@ pub enum ExportEvent {
     Done {
         id: u64,
         report: ExportReport,
+        mask: Option<PathBuf>,
     },
     Failed {
         id: u64,
@@ -236,11 +239,11 @@ fn worker(rx: Receiver<Cmd>, events: Sender<ExportEvent>, control: Arc<Control>,
         *control.running.lock().unwrap_or_else(|e| e.into_inner()) = None;
         control.cancelled.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
         let uploadable = match (&result, &job.upload) {
-            (Ok(report), Some(spec)) => Some((report.path.clone(), spec.clone())),
+            (Ok((report, None)), Some(spec)) => Some((report.path.clone(), spec.clone())),
             _ => None,
         };
         let event = match result {
-            Ok(report) => ExportEvent::Done { id, report },
+            Ok((report, mask)) => ExportEvent::Done { id, report, mask },
             Err(nv_export::ExportError::Cancelled) => ExportEvent::Cancelled { id },
             Err(e) => ExportEvent::Failed { id, message: e.to_string() },
         };
@@ -251,7 +254,7 @@ fn worker(rx: Receiver<Cmd>, events: Sender<ExportEvent>, control: Arc<Control>,
     }
 }
 
-fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Result<ExportReport, nv_export::ExportError> {
+fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Result<(ExportReport, Option<PathBuf>), nv_export::ExportError> {
     let io = |e: String| nv_export::ExportError::Io(std::io::Error::other(e));
     std::fs::create_dir_all(&job.dir)?;
     let raw = nv_store::RawReader::read(&job.raw).map_err(|e| io(format!("could not read the scan: {e}")))?;
@@ -276,11 +279,6 @@ fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Re
         None => raw,
     };
 
-    // The measured values are fixed from a reduced copy, as in the editor.
-    let proxy = Proxy::from_raw(&raw, DEFAULT_PROXY_PIXELS);
-    let frozen = freeze(&proxy, &params);
-
-    let dest = unique_path(&job.dir, &job.stem, job.settings.format.extension());
     let id = job.id;
     let last = std::cell::Cell::new(-1.0f32);
     let progress = |f: f32| {
@@ -289,7 +287,14 @@ fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Re
             let _ = events.send_blocking(ExportEvent::Progress { id, fraction: f });
         }
     };
-    export_image_full(&raw, &frozen, job.orientation, job.angle, job.xmp.as_deref(), job.dng.as_ref(), &job.settings, &dest, &progress, cancel)
+    if job.dust_pair {
+        return nv_export::export_dust_pair(&raw, &params, job.orientation, job.angle, &job.dir, &job.stem, &progress, cancel).map(|(photo, mask)| (photo, Some(mask)));
+    }
+    // The measured values are fixed from a reduced copy, as in the editor.
+    let proxy = Proxy::from_raw(&raw, DEFAULT_PROXY_PIXELS);
+    let frozen = freeze(&proxy, &params);
+    let dest = unique_path(&job.dir, &job.stem, job.settings.format.extension());
+    export_image_full(&raw, &frozen, job.orientation, job.angle, job.xmp.as_deref(), job.dng.as_ref(), &job.settings, &dest, &progress, cancel).map(|report| (report, None))
 }
 
 #[cfg(test)]
@@ -314,6 +319,7 @@ mod tests {
             xmp: None,
             dng: None,
             settings: ExportSettings { bit_depth: 8, ..Default::default() },
+            dust_pair: false,
             dir: dir.to_owned(),
             stem: "roll-01".into(),
             upload: None,

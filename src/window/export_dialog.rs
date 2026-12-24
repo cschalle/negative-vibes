@@ -23,6 +23,25 @@ fn combo(title: &str, items: &[&str], selected: usize) -> adw::ComboRow {
 }
 
 impl Window {
+    fn dust_pair_methods(&self, selected: Option<&[u32]>) -> Result<String, &'static str> {
+        let roll = self.imp().roll.borrow();
+        let Some(roll) = roll.as_ref() else { return Err(tr("No frame has been scanned yet")) };
+        let mut methods = Vec::new();
+        for frame in roll.frames.iter().filter(|f| selected.is_none_or(|indices| indices.contains(&f.index))) {
+            let Some(raw) = &frame.raw else { continue };
+            let p = self.effective_params(frame.index);
+            let method = match p.dust.method {
+                nv_process::DustMethod::Software => tr("Software"),
+                nv_process::DustMethod::Infrared if p.image_type.supports_infrared() && raw.has_ir => tr("Infrared"),
+                _ => return Err(tr("Infrared masks require colour negatives scanned with infrared. For other frames, choose Software in Detail.")),
+            };
+            if !methods.contains(&method) {
+                methods.push(method);
+            }
+        }
+        Ok(methods.join(" / "))
+    }
+
     pub(super) fn open_export_dialog(&self) {
         let current = self.export_settings();
         let selected = self.selected();
@@ -30,6 +49,10 @@ impl Window {
 
         let preset_names: Vec<&str> = std::iter::once(tr("Custom")).chain(ExportSettings::presets().iter().map(|(n, _)| tr(n))).collect();
         let preset = combo(tr("Preset"), &preset_names, 0);
+        let pair = adw::SwitchRow::builder()
+            .title(tr("Photo and dust mask"))
+            .subtitle(tr("Local only. Save a full-size 16-bit TIFF without dust removal and a PNG mask. White marks dust."))
+            .build();
         let format = combo(tr("Format"), &["TIFF", "JPEG", "PNG", tr("DNG (the raw scan)")], FORMATS.iter().position(|f| *f == current.format).unwrap_or(0));
         let depth = combo(tr("Bit Depth"), &[tr("8 bit"), tr("16 bit")], usize::from(current.bit_depth == 16));
         let compression = combo(tr("Compression"), &[tr("None"), "LZW", "Deflate"], COMPRESSIONS.iter().position(|c| *c == current.compression).unwrap_or(0));
@@ -153,6 +176,7 @@ impl Window {
 
         // What applies to what, and the example name.
         let refresh = {
+            let pair = pair.downgrade();
             let (win, read, depth, compression, quality, preview, folder_row, folder, size, size_value, space, grey, embed, google_album, google_album_name) = (
                 self.downgrade(),
                 read.clone(),
@@ -196,7 +220,11 @@ impl Window {
                 match win.export_stem(example_frame, &s.template) {
                     Ok(stem) => {
                         preview.remove_css_class("error");
-                        preview.set_subtitle(&format!("{stem}.{}", s.format.extension()));
+                        if pair.upgrade().is_some_and(|p| p.is_active()) {
+                            preview.set_subtitle(&format!("{stem}-dust/\n{stem}.tif + {stem}-dust-mask.png"));
+                        } else {
+                            preview.set_subtitle(&format!("{stem}.{}", s.format.extension()));
+                        }
                     }
                     Err(e) => {
                         preview.add_css_class("error");
@@ -209,6 +237,10 @@ impl Window {
         };
         refresh();
 
+        {
+            let refresh = refresh.clone();
+            pair.connect_active_notify(move |_| refresh());
+        }
         {
             let again = refresh.clone();
             google_album.connect_active_notify(move |_| again());
@@ -347,6 +379,7 @@ impl Window {
         let page = adw::PreferencesPage::new();
         let g = |title: &str| adw::PreferencesGroup::builder().title(title).build();
         let (g_preset, g_format, g_colour, g_files, g_google, g_which) = (g(""), g(tr("Format")), g(tr("Colour")), g(tr("Files")), g(tr("Google Photos")), g(""));
+        g_preset.add(&pair);
         g_preset.add(&preset);
         for r in [&format, &depth, &compression] {
             g_format.add(r);
@@ -374,6 +407,19 @@ impl Window {
         g_google.add(&google_album_name);
         g_google.add(&google_auto);
         g_which.add(&frames);
+        for w in [
+            preset.upcast_ref::<gtk::Widget>(),
+            g_format.upcast_ref(),
+            g_colour.upcast_ref(),
+            embed_meta.upcast_ref(),
+            omit_location.upcast_ref(),
+            after_scan.upcast_ref(),
+            edit_meta.upcast_ref(),
+            g_google.upcast_ref(),
+            g_immich.upcast_ref(),
+        ] {
+            pair.bind_property("active", w, "visible").invert_boolean().sync_create().build();
+        }
         for grp in [&g_preset, &g_format, &g_colour, &g_files, &g_immich, &g_google, &g_which] {
             page.add(grp);
         }
@@ -389,8 +435,9 @@ impl Window {
         dialog.set_content(Some(&toolbar));
 
         {
-            let (frames_row, export) = (frames.clone(), export.clone());
+            let (frames_row, export, pair_row, weak, chosen) = (frames.clone(), export.clone(), pair.downgrade(), self.downgrade(), selection.clone());
             let check = Rc::new(move || {
+                let (Some(win), Some(pair)) = (weak.upgrade(), pair_row.upgrade()) else { return };
                 let (frames, all) = (&frames_row, frames_row.selected() == 1);
                 let (ok, why) = if all {
                     (scanned_count > 0, tr("No frame has been scanned yet"))
@@ -399,10 +446,18 @@ impl Window {
                 } else {
                     (selected_scanned, tr("Scan every selected frame or choose all scanned frames"))
                 };
-                export.set_sensitive(ok);
-                frames.set_subtitle(if ok { "" } else { why });
+                if ok && pair.is_active() {
+                    let methods = win.dust_pair_methods((!all).then_some(&chosen));
+                    export.set_sensitive(methods.is_ok());
+                    frames.set_subtitle(&methods.unwrap_or_else(str::to_owned));
+                } else {
+                    export.set_sensitive(ok);
+                    frames.set_subtitle(if ok { "" } else { why });
+                }
             });
             check();
+            let again = check.clone();
+            pair.connect_active_notify(move |_| again());
             frames.connect_selected_notify(move |_| check());
         }
         {
@@ -414,6 +469,20 @@ impl Window {
             export.connect_clicked(move |_| {
                 let Some(win) = weak.upgrade() else { return };
                 let mut settings = read().normalised();
+                if let Err(e) = win.export_stem(1, &settings.template) {
+                    win.show_toast(&tr_format!("The file name is not valid: {e}", e = e));
+                    return;
+                }
+                let targets: Vec<u32> = if frames.selected() == 1 {
+                    win.imp().roll.borrow().as_ref().map(|r| r.frames.iter().filter(|f| f.raw.is_some()).map(|f| f.index).collect()).unwrap_or_default()
+                } else {
+                    selection.clone()
+                };
+                if pair.is_active() {
+                    dialog.close();
+                    win.queue_dust_pairs(&targets, settings);
+                    return;
+                }
                 settings.metadata = win.export_settings().metadata;
                 let destination = if immich.is_active() {
                     let Some(dest) = win.immich_destination(settings.embed_metadata, replace.is_active()) else {
@@ -424,10 +493,6 @@ impl Window {
                 } else {
                     None
                 };
-                if let Err(e) = win.export_stem(1, &settings.template) {
-                    win.show_toast(&tr_format!("The file name is not valid: {e}", e = e));
-                    return;
-                }
                 if let Some(roll) = win.imp().roll.borrow_mut().as_mut() {
                     roll.settings.export = settings;
                 } else {
@@ -436,11 +501,6 @@ impl Window {
                     win.imp().prefs.borrow_mut().export = settings;
                 }
                 win.schedule_autosave();
-                let targets: Vec<u32> = if frames.selected() == 1 {
-                    win.imp().roll.borrow().as_ref().map(|r| r.frames.iter().filter(|f| f.raw.is_some()).map(|f| f.index).collect()).unwrap_or_default()
-                } else {
-                    selection.clone()
-                };
                 dialog.close();
                 if targets.is_empty() {
                     win.show_toast(tr("Choose a scanned frame to export"));

@@ -196,10 +196,47 @@ fn edit_selection_during_scan_and_switch_rolls() {
     assert!(imp.canvas_picture.borrow().as_ref().unwrap().paintable().is_some());
     assert!(imp.last_rgb.borrow().2.len() > 300_000);
     snapshot(&win, "tulipes");
+    check_dust_pair_export(&win);
     super::batch::check_advance_buttons(&win);
     check_infrared_guard(&win);
     win.close();
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+fn check_dust_pair_export(win: &Window) {
+    let imp = win.imp();
+    let dir = imp.roll_root.borrow().clone().unwrap().join("retouch");
+    imp.roll.borrow_mut().as_mut().unwrap().settings.export.folder = Some(dir.clone());
+    let settings = win.export_settings();
+    let switch = |dialog: &gtk::Window, name: &str| find(dialog, &|r: &adw::SwitchRow| r.title() == tr(name)).unwrap();
+    let button = |dialog: &gtk::Window| find(dialog, &|b: &gtk::Button| b.label().as_deref() == Some(tr("Export"))).unwrap();
+    // Only the first input has a matching infrared file. Never substitute
+    // software silently for the second member of a mixed selection.
+    let dialog = show_dialog(win, "export");
+    switch(&dialog, "Photo and dust mask").set_active(true);
+    assert!(!button(&dialog).is_sensitive());
+    dialog.close();
+
+    imp.roll.borrow_mut().as_mut().unwrap().frame_mut(2).unwrap().overrides.dust_method = Some(nv_process::DustMethod::Software);
+    let dialog = show_dialog(win, "export");
+    switch(&dialog, "Send to Google Photos").set_active(true);
+    switch(&dialog, "Send this export to Immich").set_active(true);
+    set_field(&dialog, "File Name", "photo-{frame}");
+    switch(&dialog, "Photo and dust mask").set_active(true);
+    assert!(button(&dialog).is_sensitive());
+    snapshot(&dialog, "dust-pair");
+    let first = imp.export_jobs.borrow().len();
+    button(&dialog).emit_clicked();
+    assert_eq!(win.export_settings(), settings);
+    assert_eq!(imp.export_jobs.borrow().len(), first + 2);
+    wait_for(|| !win.exports_active());
+    for job in &imp.export_jobs.borrow()[first..] {
+        assert!(job.spec.is_none() && job.immich.is_none() && !job.settings.google_photos);
+        let super::export::JobState::Done(photo) = &job.state else { panic!("{:?}", job.state) };
+        assert!(photo.starts_with(&dir) && photo.is_file());
+        assert!(photo.with_file_name(format!("photo-{}-dust-mask.png", job.frame)).is_file());
+    }
+    imp.roll.borrow_mut().as_mut().unwrap().frame_mut(2).unwrap().overrides.dust_method = None;
 }
 
 /// A scanner and an imported four-channel file both offer IR. Film type

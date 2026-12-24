@@ -345,13 +345,11 @@ The app works without an entry: detection (§5.2) gives a usable default. Scanne
 
 ### 5.6 Registration of separate passes
 
-Separate infrared scans, multi-sample and multi-exposure need aligned passes. The offset is
-found by correlating edges (coarsely over the search range, then finely, then to a fraction of a
-pixel with a parabola through the peak) and applied by bilinear resampling; offsets under a
-quarter of a pixel are ignored. The search range is a preference (default 20 px). For infrared
-the offset is measured on the proxy and frozen, so every tile uses the same one. It is found to
-a few tenths of a pixel on synthetic offsets up to 12 px, and finds essentially none on the
-8200i's real scans, which agrees with it delivering registered planes (`ir-registered`).
+For separate infrared scans, correlate dark specks shared by both passes on the proxy.
+Exclude the perimeter and check for a distinct peak. Fit its log to estimate a subpixel
+shift. When there are too few reliable marks, fall back to the edge correlation used by
+multi-sample and multi-exposure scans. Respect the registration limit (default 20 scan
+pixels). Freeze one translation in scan coordinates for all tiles. Resampling is bilinear.
 
 ### 5.7 Holders: multi-frame preview versus manual advance
 
@@ -642,21 +640,23 @@ infrared). What lies well below the fit, by a margin set from the plane's own no
 candidate; candidates are joined (eight-way, since a hair is a thin diagonal), kept if
 plausibly small, grown to a disc, and repaired by inpainting.
 
-**The repair.** Every mark, of any size, is filled by copying film from around it: the place
-with the most picture around it and the strongest edge running in is filled first, so a line
-entering a mark is carried across rather than closed over; the nearby 9 × 9 patch whose known
-pixels best match is found, matched in log density with its mean removed so what is compared
-is the shape of the picture rather than its brightness, and copied across with a single offset
-for the whole patch. Copying real film is what keeps the grain — a smooth fill is invisible in
-a speck but reads as a smudge at the size dust actually comes in, and against 3600 dpi grain a
-flat patch is exactly what gives a repair away. One offset per patch, rather than one per
-pixel, is what keeps the join free of banding. The search reaches as far as the mark is wide,
-between 16 and 80 pixels; blotches over 6000 pixels have nothing near them that could match and
-are smoothed instead, as is anything the patches could not reach. Candidates are tried on every
-second place and then around the winner, a patch is tested for gaps through a running count
-rather than pixel by pixel, and a score already worse than the best is abandoned: together these
-make the repair about twice as fast as the smooth-and-patch one it replaced (1m13s against
-2m40s for a 3600 dpi frame, of which 5s is the rest of the pipeline).
+A global size limit alone can miss the edge of the film holder in a single tile.
+Reject components that extend into the broad infrared shadow at the edge of the tile,
+keeping small specks and thin scratches across lit tile boundaries.
+
+**The repair.** For marks of up to 6000 pixels, match nearby 9 × 9 patches in log
+density, starting where known film and strong edges give the most evidence. Each copy
+receives a single density offset to preserve its grain. For larger connected marks,
+interpolate the underlying colour from the boundary and relax the joins. Transfer local
+contrast in small blocks from unmasked film, scoring candidates for distance, colour
+and variance. All three channels share the same donor. If no clean patch fits, retain
+the interpolated base. An opaque mark hides the original detail.
+
+**External retouching.** The one-off local photo and dust mask export writes a full-size
+16-bit sRGB TIFF of the uncorrected picture and an 8-bit grayscale PNG with the detector
+and manual strokes applied. Both use the same tile geometry, orientation and straightening.
+Threshold mask coverage after resampling. The white selection can be edited in another
+application. This export leaves the roll's export preferences and sharing settings untouched.
 
 Measured against SilverFast's iSRD on a dusty frame at 3600 dpi, over 139 defects located from
 the infrared plane and scored against what patches of the same shape do naturally around them:

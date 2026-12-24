@@ -64,7 +64,7 @@ impl Window {
                 }
             })
         };
-        let win = adw::PreferencesWindow::builder().transient_for(self).modal(true).title(tr("Preferences")).default_width(560).default_height(640).build();
+        let win = adw::PreferencesWindow::builder().transient_for(self).modal(true).title(tr("Preferences")).default_width(680).default_height(640).build();
         let group = |title: &str, description: &str| adw::PreferencesGroup::builder().title(title).description(description).build();
 
         // ── General ──────────────────────────────────────────────────────────

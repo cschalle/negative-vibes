@@ -9,4 +9,5 @@
   <p>Prem <key>Ctrl+E</key> i tria la selecció o tots els fotogrames escanejats. Comprova la carpeta, el nom d’exemple, la mida i el format. Una vista prèvia necessita un escaneig definitiu abans d’exportar-la.</p>
   <p>El JPEG serveix per compartir. El TIFF i el PNG permeten conservar més profunditat. El DNG lineal desa la captura per tornar-la a revelar. Per conservar tota la feina desa també la carpeta .nvroll.</p>
   <p>Tria si vols incloure metadades i si vols amagar totes les ubicacions en aquesta exportació. La cua et permet continuar treballant i consultar el resultat. Espera que acabi abans de tancar.</p>
+  <p>Per retocar la foto amb un altre editor, activa <gui>Foto i màscara de pols</gui>. Es crea una carpeta local per fotograma amb un TIFF sRGB de 16 bits sense neteja i un PNG de les mateixes dimensions. El blanc selecciona les zones que es poden reparar i el negre protegeix la resta. Si l’editor fa servir la convenció inversa, inverteix la màscara. Aquesta opció només afecta l’exportació actual i no envia fitxers a altres serveis.</p>
 </page>

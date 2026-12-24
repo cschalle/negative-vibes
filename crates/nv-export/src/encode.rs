@@ -36,6 +36,8 @@ pub enum ExportError {
     Cancelled,
     #[error("nothing to export")]
     Empty,
+    #[error("infrared dust masks require a colour negative scanned with infrared")]
+    InfraredUnavailable,
 }
 
 #[derive(Debug, Clone)]
@@ -163,6 +165,89 @@ impl Pending {
 fn temp_name(dest: &Path) -> PathBuf {
     let name = dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     dest.with_file_name(format!(".{name}.part"))
+}
+
+/// A separate local retouching copy and binary mask. Both use the same
+/// already-cropped scan and geometry. White pixels are the repair targets.
+/// A new directory reserves both names together, including concurrent jobs.
+pub fn export_dust_pair(
+    raw: &FrameBuf,
+    params: &ProcessParams,
+    orientation: Orientation,
+    angle_deg: f32,
+    dir: &Path,
+    stem: &str,
+    progress: &dyn Fn(f32),
+    cancel: &AtomicBool,
+) -> Result<(ExportReport, PathBuf), ExportError> {
+    use nv_process::tiles::{freeze, render_dust_mask_region_straightened};
+    use nv_process::{DEFAULT_PROXY_PIXELS, DustMethod, DustMode, Proxy};
+
+    if params.dust.method == DustMethod::Infrared && (!params.image_type.supports_infrared() || raw.channels != 4) {
+        return Err(ExportError::InfraredUnavailable);
+    }
+    if Path::new(stem).file_name() != Some(stem.as_ref()) {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "expected a file name").into());
+    }
+    if cancel.load(Ordering::Relaxed) {
+        return Err(ExportError::Cancelled);
+    }
+    let mut detect = params.clone();
+    detect.dust.mode = DustMode::Mark;
+    let detect = freeze(&Proxy::from_raw(raw, DEFAULT_PROXY_PIXELS), &detect);
+    let mut plain = detect.clone();
+    plain.dust.mode = DustMode::Off;
+
+    std::fs::create_dir_all(dir)?;
+    let mut folder = dir.join(format!("{stem}-dust"));
+    let mut n = 1;
+    loop {
+        match std::fs::create_dir(&folder) {
+            Ok(()) => break,
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                n += 1;
+                folder = dir.join(format!("{stem}-dust ({n})"));
+            }
+            Err(e) => return Err(e.into()),
+        }
+    }
+    let photo = folder.join(format!("{stem}.tif"));
+    let mask = folder.join(format!("{stem}-dust-mask.png"));
+    let part = temp_name(&mask);
+    let result = (|| {
+        let settings = ExportSettings { embed_metadata: false, ..Default::default() };
+        let report = export_image_straightened(raw, &plain, orientation, angle_deg, &settings, &photo, &|f| progress(0.5 * f), cancel)?;
+        let (w, h) = (report.width as usize, report.height as usize);
+        let threads = std::thread::available_parallelism().map_or(2, |n| n.get());
+        let grey = ExportSettings { bit_depth: 8, grey: true, ..settings };
+        let mut file = BufWriter::new(File::create_new(&part)?);
+        write_png(&mut file, &grey, w, h, None, None, &mut |sink| {
+            for y in (0..h).step_by(TILE) {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err(ExportError::Cancelled);
+                }
+                let rows = TILE.min(h - y);
+                let band = render_dust_mask_region_straightened(raw, &detect, orientation, angle_deg, 0, y, w, rows, threads);
+                let binary = band.as_chunks::<3>().0.iter().map(|p| if p[0] >= 0.5 { 255 } else { 0 }).collect();
+                sink(Samples::U8(binary), rows)?;
+                progress(0.5 + 0.5 * (y + rows) as f32 / h as f32);
+            }
+            Ok(())
+        })?;
+        file.flush()?;
+        drop(file);
+        if cancel.load(Ordering::Relaxed) {
+            return Err(ExportError::Cancelled);
+        }
+        std::fs::rename(&part, &mask)?;
+        Ok((report, mask))
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&part);
+        let _ = std::fs::remove_file(&photo);
+        let _ = std::fs::remove_dir(&folder);
+    }
+    result
 }
 
 /// Render `raw` with `frozen` parameters and write it to `dest`.
