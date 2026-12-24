@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="detail" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Avalua els canvis a mida real.</desc>
+  </info>
+  <title>Nitidesa i soroll</title>
+  <p>Prem <key>Ctrl+1</key> per examinar els píxels i fes servir la lupa per comparar textures. A <gui>Detall</gui> ajusta primer la reducció de soroll i augmenta la nitidesa de mica en mica. Si apareixen halos, redueix la intensitat.</p>
+  <p>La correcció del desenfocament de l’escàner depèn de la resolució de captura. Un fitxer importat pot no tenir aquesta dada.</p>
+</page>

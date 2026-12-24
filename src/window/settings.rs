@@ -2,6 +2,7 @@
 //! defaults ("Whole Roll") or the frame's own overrides ("This Frame").
 //! Also per-frame undo history and roll analysis.
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 use nv_film::builtin_profiles;
@@ -102,16 +103,18 @@ impl Window {
         self.refresh_canvas();
     }
 
-    /// Dust removal needs an infrared plane: say so when the scan on the
-    /// canvas has none, and do not offer controls that would do nothing.
+    /// Software detection is opt-in. An existing IR plane is only usable on
+    /// a colour negative, even when the file was imported or reclassified.
     pub(super) fn update_dust_availability(&self) {
         let imp = self.imp();
         let has_ir = imp.proxy.borrow().as_ref().is_some_and(|p| p.ir.is_some());
         let software = imp.dust_method_row.borrow().as_ref().is_some_and(|r| r.selected() == 1);
-        // Software detection works on any scan; infrared needs the plane.
-        let kodachrome = imp.proc_params.borrow().as_ref().is_some_and(|p| p.image_type == nv_process::params::ImageType::Kodachrome);
-        // Kodachrome's dyes block infrared, so the plane cannot show its dust.
-        let usable = (has_ir && !kodachrome) || software;
+        let allowed = self.selection_allows_ir();
+        let usable = (has_ir && allowed) || software;
+        if let Some(method) = imp.dust_method_row.borrow().as_ref() {
+            method.set_visible(allowed || software);
+            method.set_sensitive(allowed);
+        }
         for r in [
             imp.dust_mode_row.borrow().as_ref().map(|r| r.upcast_ref::<gtk::Widget>().clone()),
             imp.dust_detection_row.borrow().as_ref().map(|r| r.upcast_ref::<gtk::Widget>().clone()),
@@ -122,8 +125,8 @@ impl Window {
             r.set_sensitive(usable);
         }
         if let Some(n) = imp.dust_note_row.borrow().as_ref() {
-            n.set_subtitle(if kodachrome { "Kodachrome blocks infrared like the picture, so use the software method" } else { "This scan has no infrared plane" });
-            n.set_visible((!has_ir || kodachrome) && !software);
+            n.set_subtitle(if allowed { tr("This scan has no infrared plane") } else { super::scan_settings::infrared_warning() });
+            n.set_visible(!usable);
         }
         if let Some(d) = imp.dust_defect_row.borrow().as_ref() {
             d.set_visible(software);
@@ -163,6 +166,9 @@ impl Window {
         if diff.is_empty() && strokes.is_empty() {
             return;
         }
+        let edited = if scope == Scope::Roll { self.all_frame_indices() } else { self.selected_indices() };
+        self.imp().dirty_thumbs.borrow_mut().extend(edited);
+        self.remember_group();
         if let Some(roll) = self.imp().roll.borrow_mut().as_mut() {
             if !strokes.is_empty()
                 && let Some(f) = roll.frame_mut(idx)
@@ -179,8 +185,10 @@ impl Window {
                         }
                     }
                     Scope::Frame => {
-                        if let Some(f) = roll.frame_mut(idx) {
-                            f.overrides.merge(&diff);
+                        for i in self.selected_indices() {
+                            if let Some(f) = roll.frame_mut(i) {
+                                f.overrides.merge(&diff);
+                            }
                         }
                     }
                 }
@@ -204,7 +212,7 @@ impl Window {
         let jobs: Vec<(u32, std::path::PathBuf, bool, Option<[u32; 4]>, ProcessParams)> = {
             let roll = imp.roll.borrow();
             let Some(roll) = roll.as_ref() else {
-                self.show_toast("Open a roll first");
+                self.show_toast(tr("Open a roll first"));
                 return;
             };
             roll.frames
@@ -216,14 +224,14 @@ impl Window {
                 .collect()
         };
         if jobs.is_empty() {
-            self.show_toast("No previewed frames to analyse");
+            self.show_toast(tr("No previewed frames to analyse"));
             return;
         }
 
         imp.analysing.set(true);
         self.show_toast(&match jobs.len() {
-            1 | 2 => format!("Analysing {} frame… three or more give a steadier result", jobs.len()),
-            n => format!("Analysing {n} frames…"),
+            1 | 2 => tr_format!("Analysing {} frame… three or more give a steadier result", jobs.len()),
+            n => tr_format!("Analysing {n} frames…", n = n),
         });
         let weak = self.downgrade();
         glib::MainContext::default().spawn_local(async move {
@@ -246,11 +254,11 @@ impl Window {
             let Some(win) = weak.upgrade() else { return };
             win.imp().analysing.set(false);
             let Some(roll_wide) = roll_analysis(&results) else {
-                win.show_toast("Could not analyse the roll");
+                win.show_toast(tr("Could not analyse the roll"));
                 return;
             };
             win.set_roll_analysis(Some(roll_wide.settings()));
-            win.show_toast(&format!("Roll analysed from {} frames", results.len()));
+            win.show_toast(&tr_format!("Roll analysed from {} frames", results.len()));
         });
     }
 

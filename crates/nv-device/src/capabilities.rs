@@ -10,7 +10,7 @@ pub enum IrStyle {
     MultiFrame,
     /// The backend returns a single RGBI frame (unofficial SANE_FRAME_RGBI=0x10).
     Rgbi,
-    /// Infrared requires a completely separate scan in "Infrared" mode.
+    /// Infrared requires a second acquisition, using either the source or the mode.
     SeparateScan,
     /// No infrared capability.
     None,
@@ -40,6 +40,8 @@ pub struct DeviceCapabilities {
     /// is film-only and has no source option).
     pub film_source_value: Option<String>,
 
+    /// The exact SANE source for a separate, monochrome pass (e.g. Genesys GL845).
+    pub ir_source_value: Option<String>,
     pub ir: IrStyle,
     /// True when IR and colour passes share geometry (no alignment needed).
     pub ir_registered: bool,
@@ -74,11 +76,19 @@ impl DeviceCapabilities {
     pub fn detect(device_name: &str, vendor: &str, model: &str, handle: &dyn ScannerHandle, quirks: Option<&DeviceQuirks>) -> nv_sane::Result<Self> {
         let opts = handle.all_options()?;
 
-        let film_source = detect_film_source(&opts, handle);
+        let (film_source, ir_source_value) = film_sources(&opts);
         let has_film_source = film_source.is_some() || quirks.is_some_and(|q| q.film_window_mm.is_some());
 
         let depths = detect_depths(&opts);
-        let resolutions = detect_resolutions(&opts);
+        let mut resolutions = detect_resolutions(&opts);
+        if resolutions.is_empty()
+            && let Some(steps) = quirks.and_then(|q| q.optical_dpi.as_ref())
+        {
+            resolutions.clone_from(steps);
+        }
+        resolutions.retain(|dpi| *dpi > 0);
+        resolutions.sort_unstable();
+        resolutions.dedup();
         let scan_area_mm = detect_scan_area_mm(&opts);
         let has_preview_option = opts.iter().any(|o| o.name == "preview");
         let buttons = detect_buttons(&opts);
@@ -91,7 +101,8 @@ impl DeviceCapabilities {
         let streaming_progress = quirks.is_some_and(|q| q.streaming_progress);
         let recommended_dpi = quirks.and_then(|q| q.recommended_dpi);
         let neutralise = quirks.map(|q| q.neutralise.keys().cloned().collect()).unwrap_or_default();
-        let film_window_mm = quirks.and_then(|q| q.film_window_mm);
+        let film_window_mm =
+            quirks.and_then(|q| q.film_window_mm).or_else(|| if holder == HolderKind::ManualAdvance { scan_area_mm.map(|[x, y, w, h]| [w - x, h - y]) } else { None });
 
         Ok(Self {
             device_name: device_name.to_owned(),
@@ -99,6 +110,7 @@ impl DeviceCapabilities {
             model: model.to_owned(),
             has_film_source,
             film_source_value: film_source,
+            ir_source_value,
             ir,
             ir_registered,
             depths,
@@ -118,21 +130,26 @@ impl DeviceCapabilities {
 
 // ── Detection helpers ─────────────────────────────────────────────────────────
 
-fn detect_film_source(opts: &[OptionDescriptor], handle: &dyn ScannerHandle) -> Option<String> {
-    let opt = opts.iter().find(|o| o.name == "source")?;
-    let nv_sane::OptionConstraint::StringList(ref values) = opt.constraint else {
-        return None;
+/// The original 8200i uses "Transparency Adapter" and "Transparency Adapter
+/// Infrared". Source order is driver-specific. Never choose the IR lamp for RGB.
+fn film_sources(opts: &[OptionDescriptor]) -> (Option<String>, Option<String>) {
+    let source = opts.iter().find(|o| o.name == "source" && o.is_active() && o.is_settable());
+    let Some(nv_sane::OptionConstraint::StringList(values)) = source.map(|o| &o.constraint) else {
+        return (None, None);
     };
-    let film_keywords = ["transparen", "film", "slide", "negative", "TPU", "TMA"];
-    values
-        .iter()
-        .find(|v| film_keywords.iter().any(|kw| v.to_lowercase().contains(&kw.to_lowercase())))
-        .cloned()
-        // If none of the keywords match, try reading the current value.
-        .or_else(|| handle.get_option(opt).ok().and_then(|v| if let nv_sane::OptionValue::String(s) = v { Some(s) } else { None }))
+    let is_ir = |s: &str| s.to_ascii_lowercase().contains("infrared");
+    let film = values.iter().find(|value| {
+        let lower = value.to_ascii_lowercase();
+        !is_ir(value) && ["transparen", "film", "slide", "negative", "tpu", "tma"].iter().any(|kw| lower.contains(kw))
+    });
+    let infrared = film.and_then(|_| values.iter().find(|value| is_ir(value)));
+    (film.cloned(), infrared.cloned())
 }
 
 fn detect_ir_from_options(opts: &[OptionDescriptor]) -> IrStyle {
+    if film_sources(opts).1.is_some() {
+        return IrStyle::SeparateScan;
+    }
     // Mode option with Color+Infrared / Infrared values
     if let Some(mode_opt) = opts.iter().find(|o| o.name == "mode")
         && let nv_sane::OptionConstraint::StringList(ref values) = mode_opt.constraint
@@ -238,6 +255,18 @@ mod tests {
             cap,
             constraint: OptionConstraint::None,
         }
+    }
+
+    #[test]
+    fn original_opticfilm_has_an_independent_infrared_source() {
+        let mut source = opt("source", OptionKind::String, SOFT_SELECT | SOFT_DETECT);
+        source.constraint = OptionConstraint::StringList(vec!["Transparency Adapter Infrared".into(), "Transparency Adapter".into()]);
+        let opts = [source];
+        assert_eq!(film_sources(&opts), (Some("Transparency Adapter".into()), Some("Transparency Adapter Infrared".into())));
+        assert_eq!(detect_ir_from_options(&opts), IrStyle::SeparateScan);
+        let mut without_ir = opts;
+        without_ir[0].constraint = OptionConstraint::StringList(vec!["Transparency Adapter".into()]);
+        assert_eq!(detect_ir_from_options(&without_ir), IrStyle::None);
     }
 
     /// A sensor is the hard-select + soft-detect pair, whatever it is called:

@@ -1,11 +1,10 @@
 # Negative Vibes privacy policy
 
-Effective: 2026-10-28
+Updated 2026-12-24
 
 Negative Vibes is a free, open-source (GPL-3.0-or-later) desktop application for scanning and
 converting film negatives. It runs on your computer. This page says what it does with your data,
-which is almost nothing outside your computer. The one exception is the optional Google Photos
-feature.
+which is almost nothing outside your computer. The optional destinations are Google Photos and the Immich server you choose.
 
 ## What stays on your computer
 
@@ -13,6 +12,14 @@ Your scans, rolls, settings, exported pictures and film profiles are stored on y
 the folders you choose and in the application's own data folder. The application has no account
 system, no analytics or telemetry, and no advertising. We, the developers, receive nothing from it
 and have no server that it talks to.
+
+## Immich and location metadata
+
+When you connect, the application checks the server version and requests your account and albums at the address you provide. Signing in with a password sends it to your Immich server in exchange for a session token. You may instead use an API key or token. The application stores the server address in preferences. If requested, it stores a key or session token in the system keyring. Use HTTPS. An explicitly enabled HTTP connection sends data without transport encryption.
+
+Creating or updating an album sends its title and description. An export goes to Immich only when you choose that destination for the batch. It sends the file, name and upload timestamps, and may send an XMP sidecar, date, description, favourite status, coordinates and album membership. A duplicate may be added to the chosen album. Editing an existing asset’s metadata requires the separate duplicate-update option.
+
+A location or pasted map link is parsed locally. Saved coordinates and places stay in the roll and in any metadata presets you make. The per-location option controls inclusion in exported metadata. You can omit all structured locations for a batch. File names, titles, album names, keywords and other free text may still identify a location. This does not remove data already sent. Use the server to change existing data or revoke a token. Disconnect removes the local sign-in and attempts to delete the keyring item.
 
 ## Google Photos (optional)
 
@@ -27,8 +34,8 @@ or delete any picture or album already in your library.
 
 **What it sends to Google.** Only when you export with *Send to Google Photos* turned on:
 
-- the exported picture file, and its description (the caption you wrote, the film, the roll
-  name and the frame number);
+- the exported picture file and, when embedding metadata, its description (the caption you wrote, the film, the roll
+  name and the frame number).
 - the name of the roll, as an album title, if *Put the Roll in an Album* is on.
 
 **What it keeps.** After you sign in, Google gives the application a refresh token. It is stored

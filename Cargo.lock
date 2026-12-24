@@ -1471,6 +1471,7 @@ dependencies = [
  "nv-film",
  "nv-gphotos",
  "nv-image",
+ "nv-immich",
  "nv-process",
  "nv-store",
  "oo7",
@@ -1681,6 +1682,17 @@ name = "nv-image"
 version = "0.1.0"
 dependencies = [
  "thiserror",
+]
+
+[[package]]
+name = "nv-immich"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+ "ureq",
+ "url",
 ]
 
 [[package]]

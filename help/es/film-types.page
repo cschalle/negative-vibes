@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="film-types" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="start"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Elige la conversión adecuada antes de escanear.</desc>
+  </info>
+  <title>Identificar la película</title>
+  <p>Usa <gui>Negativo en color</gui> para una tira con máscara naranja y <gui>Negativo en B/N</gui> para negativos en blanco y negro. Una diapositiva ya muestra la escena en positivo. Elige Kodachrome si la película está identificada como tal.</p>
+  <p>En <gui>Conversión</gui>, selecciona el perfil de la película si lo conoces. El perfil genérico sirve como punto de partida. La captura y la limpieza por infrarrojos requieren <gui>Negativo en color</gui>. Para los demás tipos, elige la limpieza por software.</p>
+</page>

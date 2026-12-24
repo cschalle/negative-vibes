@@ -6,26 +6,15 @@
 use crate::dng::exif_date;
 use crate::metadata::Metadata;
 
-/// `YYYY:MM:DD HH:MM:SS` for any date the metadata allows. A whole date with no
-/// time gets noon (so no time zone moves it to another day); a month alone
-/// the 15th; a year alone the middle of the year.
+/// EXIF requires a complete date. Preserve partial dates in XMP only.
 pub fn exif_date_loose(iso: &str) -> Option<String> {
     let s = iso.trim();
-    if let Some(d) = exif_date(s) {
-        // `exif_date` gives midnight for a date with no time; use noon instead.
-        let has_time = s.contains(['T', ' ']);
-        return Some(if has_time { d } else { format!("{} 12:00:00", &d[..10]) });
-    }
-    let digits = |p: &str, n: usize| p.len() == n && p.bytes().all(|b| b.is_ascii_digit());
-    let parts: Vec<&str> = s.split('-').collect();
-    match parts.as_slice() {
-        [y] if digits(y, 4) => Some(format!("{y}:07:01 12:00:00")),
-        [y, m] if digits(y, 4) && digits(m, 2) && (1..=12).contains(&m.parse::<u32>().unwrap_or(0)) => Some(format!("{y}:{m}:15 12:00:00")),
-        _ => None,
-    }
+    let d = exif_date(s)?;
+    Some(if s.contains(['T', ' ']) { d } else { format!("{} 12:00:00", &d[..10]) })
 }
 
 const ASCII: u16 = 2;
+const RATIONAL: u16 = 5;
 const UNDEFINED: u16 = 7;
 const LONG: u16 = 4;
 
@@ -71,12 +60,32 @@ fn ifd(entries: &[Entry], at: u32) -> Vec<u8> {
     head
 }
 
+fn gps_ifd([lat, lon]: [f64; 2], at: u32) -> Vec<u8> {
+    let coordinate = |tag, v: f64| {
+        let ticks = (v.abs() * 3600.0 * 10000.0).round() as u32;
+        let values = [ticks / 36_000_000, 1, ticks / 600_000 % 60, 1, ticks % 600_000, 10_000];
+        Entry { tag, typ: RATIONAL, count: 3, data: values.iter().flat_map(|n| n.to_le_bytes()).collect() }
+    };
+    ifd(
+        &[
+            Entry { tag: 0, typ: 1, count: 4, data: vec![2, 3, 0, 0] },
+            ascii(1, if lat < 0.0 { "S" } else { "N" }),
+            coordinate(2, lat),
+            ascii(3, if lon < 0.0 { "W" } else { "E" }),
+            coordinate(4, lon),
+        ],
+        at,
+    )
+}
+
 /// The EXIF data to embed (the TIFF structure, without the `Exif\0\0` that a
 /// JPEG segment puts in front), or `None` when there is nothing worth saying.
 pub fn exif_block(meta: &Metadata) -> Option<Vec<u8>> {
+    let meta = meta.for_export();
+    let gps = meta.coordinates();
     let date = exif_date_loose(&meta.date_taken);
     let description = [meta.title.trim(), meta.caption.trim()].into_iter().find(|s| !s.is_empty());
-    if date.is_none() && description.is_none() {
+    if date.is_none() && description.is_none() && gps.is_none() && meta.scanner.is_empty() {
         return None;
     }
     let mut exif = vec![Entry { tag: 0x9000, typ: UNDEFINED, count: 4, data: b"0230".to_vec() }];
@@ -88,13 +97,24 @@ pub fn exif_block(meta: &Metadata) -> Option<Vec<u8>> {
     if let Some(text) = description {
         ifd0.push(ascii(0x010E, text));
     }
-    ifd0.push(Entry { tag: 0x8769, typ: LONG, count: 1, data: vec![0; 4] }); // patched below
+    if !meta.scanner.is_empty() {
+        ifd0.push(ascii(0x0110, &meta.scanner));
+    }
+    let exif_pointer = ifd0.len();
+    ifd0.push(Entry { tag: 0x8769, typ: LONG, count: 1, data: vec![0; 4] });
+    if gps.is_some() {
+        ifd0.push(Entry { tag: 0x8825, typ: LONG, count: 1, data: vec![0; 4] });
+    }
 
     // IFD0 sits right after the 8-byte header; the EXIF IFD follows it.
     let ifd0_len = ifd(&ifd0, 8).len() as u32;
     let exif_at = 8 + ifd0_len + (ifd0_len % 2);
-    let last = ifd0.last_mut()?;
-    last.data = exif_at.to_le_bytes().to_vec();
+    ifd0[exif_pointer].data = exif_at.to_le_bytes().to_vec();
+    let exif_bytes = ifd(&exif, exif_at);
+    let gps_at = exif_at + exif_bytes.len() as u32;
+    if gps.is_some() {
+        ifd0[exif_pointer + 1].data = gps_at.to_le_bytes().to_vec();
+    }
 
     let mut out = b"II*\0".to_vec();
     out.extend(8u32.to_le_bytes());
@@ -103,7 +123,10 @@ pub fn exif_block(meta: &Metadata) -> Option<Vec<u8>> {
         out.push(0);
     }
     debug_assert_eq!(out.len() as u32, exif_at);
-    out.extend(ifd(&exif, exif_at));
+    out.extend(exif_bytes);
+    if let Some(coords) = gps {
+        out.extend(gps_ifd(coords, gps_at));
+    }
     Some(out)
 }
 
@@ -137,14 +160,27 @@ mod tests {
     }
 
     #[test]
-    fn partial_dates_become_usable_timestamps() {
-        assert_eq!(exif_date_loose("1987").as_deref(), Some("1987:07:01 12:00:00"));
-        assert_eq!(exif_date_loose("1987-06").as_deref(), Some("1987:06:15 12:00:00"));
+    fn partial_dates_do_not_invent_a_day() {
+        assert_eq!(exif_date_loose("1987").as_deref(), None);
+        assert_eq!(exif_date_loose("1987-06").as_deref(), None);
         assert_eq!(exif_date_loose("1987-06-15").as_deref(), Some("1987:06:15 12:00:00"));
         assert_eq!(exif_date_loose("1987-06-15T14:30").as_deref(), Some("1987:06:15 14:30:00"));
         for no in ["", "June", "1987-13", "87"] {
             assert_eq!(exif_date_loose(no), None, "{no}");
         }
+    }
+
+    #[test]
+    fn coordinates_and_scanner_are_independent_of_location_privacy() {
+        let mut m = Metadata { gps: "40.5,-3.25".into(), scanner: "OpticFilm 8200i".into(), ..Default::default() };
+        let b = exif_block(&m).unwrap();
+        let gps = u32_at(&find(&b, 8, 0x8825).unwrap(), 0) as usize;
+        assert_eq!(find(&b, gps, 1).unwrap(), b"N\0");
+        assert_eq!(find(&b, gps, 3).unwrap(), b"W\0");
+        m.private_location = true;
+        let b = exif_block(&m).unwrap();
+        assert_eq!(find(&b, 8, 0x0110).unwrap(), b"OpticFilm 8200i\0");
+        assert!(find(&b, 8, 0x8825).is_none());
     }
 
     #[test]
@@ -166,7 +202,8 @@ mod tests {
 
     #[test]
     fn a_date_alone_works_and_odd_text_is_kept_ascii() {
-        let b = exif_block(&Metadata { date_taken: "1999".into(), ..Default::default() }).unwrap();
+        assert!(exif_block(&Metadata { date_taken: "1999".into(), ..Default::default() }).is_none());
+        let b = exif_block(&Metadata { date_taken: "1999-02-14".into(), ..Default::default() }).unwrap();
         let ifd0 = u32_at(&b, 4) as usize;
         assert!(find(&b, ifd0, 0x010E).is_none());
         let b = exif_block(&Metadata { title: "Café".into(), ..Default::default() }).unwrap();

@@ -70,6 +70,12 @@ impl RawReader {
 
     /// Read a PNM or TIFF file into a FrameBuf.
     pub fn read(path: &Path) -> Result<FrameBuf> {
+        Self::read_for_import(path).map(|(buf, _)| buf)
+    }
+
+    /// The image and whether the file identifies a separate infrared channel.
+    /// A fourth sample alone could be ordinary transparency.
+    pub fn read_for_import(path: &Path) -> Result<(FrameBuf, bool)> {
         // A PNM is streamed from the file: reading it whole and then copying
         // it into a frame would hold the scan twice (or, with the byte swap, three times).
         let mut head = [0u8; 2];
@@ -83,14 +89,15 @@ impl RawReader {
                 && let Ok(ir) = read_pnm_from(std::io::BufReader::with_capacity(1 << 20, std::fs::File::open(ir_path)?))
                 && let Some(merged) = merge_ir(&rgb, &ir)
             {
-                return Ok(merged);
+                return Ok((merged, true));
             }
-            return Ok(rgb);
+            return Ok((rgb, false));
         }
         let data = std::fs::read(path)?;
         if crate::dng::is_dng(&data) {
-            crate::dng::read_dng(&data)
+            Ok((crate::dng::read_dng(&data)?, false))
         } else if data.starts_with(b"II") || data.starts_with(b"MM") {
+            drop(data);
             read_tiff(path)
         } else {
             Err(StoreError::Other(format!("unknown file format: {}", path.display())))
@@ -350,8 +357,9 @@ fn proxy_from_strips(path: &Path, max_pixels: usize) -> Result<Option<(nv_proces
 /// terabyte.
 const MAX_SCAN_BYTES: u64 = 4 << 30;
 
-fn read_tiff(path: &Path) -> Result<FrameBuf> {
+fn read_tiff(path: &Path) -> Result<(FrameBuf, bool)> {
     use tiff::decoder::{ChunkType, DecodingResult, Limits};
+    use tiff::tags::Tag;
 
     let file = std::io::BufReader::new(std::fs::File::open(path)?);
     // The crate's default limits (256 MB per decoded buffer) refuse exactly
@@ -375,6 +383,11 @@ fn read_tiff(path: &Path) -> Result<FrameBuf> {
         return Err(StoreError::Other(format!("{w}×{h} scan is too large to open ({} MB)", bytes >> 20)));
     }
 
+    // Our raw writer marks the extra sample as unspecified (0). An alpha
+    // channel, associated (1) or unassociated (2), is never an IR plane.
+    let has_ir = channels == 4
+        && matches!(decoder.get_tag_unsigned::<u16>(Tag::ExtraSamples), Ok(0))
+        && decoder.get_tag_ascii_string(Tag::Software).is_ok_and(|name| name.starts_with("Negative Vibes "));
     let mut buf = FrameBuf::new(w, Some(h), depth, channels);
     let append = |buf: &mut FrameBuf, image: DecodingResult| -> Result<()> {
         match image {
@@ -406,7 +419,7 @@ fn read_tiff(path: &Path) -> Result<FrameBuf> {
     } else {
         append(&mut buf, decoder.read_image()?)?;
     }
-    Ok(buf)
+    Ok((buf, has_ir))
 }
 
 #[cfg(test)]
@@ -506,7 +519,8 @@ mod tests {
             let path = dir.join(format!("ir{depth}.tif"));
             RawWriter::write_scan_with_ir(&rgb, Some(&ir), &path).unwrap();
 
-            let back = RawReader::read(&path).unwrap();
+            let (back, has_ir) = RawReader::read_for_import(&path).unwrap();
+            assert!(has_ir);
             assert_eq!((back.width, back.effective_height(), back.channels, back.depth), (w, h, 4, depth), "depth {depth}");
             let bps = depth as usize / 8;
             for i in 0..(w * h) as usize {
@@ -537,13 +551,27 @@ mod tests {
         let dir = scratch("pair");
         std::fs::write(dir.join("s.pnm"), b"P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06").unwrap();
         std::fs::write(dir.join("s-ir.pgm"), b"P5\n2 1\n255\n\x0a\x0b").unwrap();
-        let b = RawReader::read(&dir.join("s.pnm")).unwrap();
+        let (b, has_ir) = RawReader::read_for_import(&dir.join("s.pnm")).unwrap();
+        assert!(has_ir);
         assert_eq!((b.channels, b.as_bytes()), (4, &[1u8, 2, 3, 10, 4, 5, 6, 11][..]));
         // Without a partner, or with one of another size, it stays RGB.
         std::fs::write(dir.join("t.pnm"), b"P6\n2 1\n255\n\x01\x02\x03\x04\x05\x06").unwrap();
         assert_eq!(RawReader::read(&dir.join("t.pnm")).unwrap().channels, 3);
         std::fs::write(dir.join("t-ir.pgm"), b"P5\n3 1\n255\n\x0a\x0b\x0c").unwrap();
         assert_eq!(RawReader::read(&dir.join("t.pnm")).unwrap().channels, 3);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn rgba_import_is_not_marked_as_infrared() {
+        let dir = scratch("rgba");
+        let path = dir.join("alpha.tif");
+        let mut file = std::fs::File::create(&path).unwrap();
+        let mut enc = tiff::encoder::TiffEncoder::new(&mut file).unwrap();
+        enc.write_image::<tiff::encoder::colortype::RGBA8>(1, 1, &[10, 20, 30, 255]).unwrap();
+        let (b, has_ir) = RawReader::read_for_import(&path).unwrap();
+        assert_eq!(b.channels, 4);
+        assert!(!has_ir);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

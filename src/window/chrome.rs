@@ -2,6 +2,7 @@
 //! Keyboard Shortcuts, the sidebar and open-roll actions behind them, and the
 //! accessible names Orca reads for buttons that show only an icon.
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 
@@ -12,6 +13,7 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
     (
         "Rolls and Scanning",
         &[
+            ("<Primary>n", "New roll"),
             ("<Primary>o", "Open a roll"),
             ("<Primary>r", "Preview the film"),
             ("<Primary>Return", "Scan the selected frame"),
@@ -25,6 +27,7 @@ const SHORTCUTS: [(&str, &[(&str, &str)]); 5] = [
             ("Page_Down", "Next frame"),
             ("Page_Up", "Previous frame"),
             ("<Primary>d", "Duplicate the frame"),
+            ("F2", "Rename the frame"),
             ("Delete", "Delete the frame"),
             ("<Primary>Left", "Rotate left"),
             ("<Primary>Right", "Rotate right"),
@@ -80,7 +83,7 @@ pub fn label_icon_buttons(root: &gtk::Widget) {
 
 /// Let a row of buttons with text give up some of it (with an ellipsis) when the
 /// window is narrow, instead of setting the least width of the whole window.
-pub fn let_buttons_shrink(row: &gtk::Box) {
+pub fn let_buttons_shrink(row: &impl IsA<gtk::Widget>) {
     let mut c = row.first_child();
     while let Some(child) = c {
         if let Some(label) = child.downcast_ref::<gtk::Button>().and_then(|b| b.child()).and_then(|w| w.downcast::<gtk::Label>().ok()) {
@@ -164,6 +167,35 @@ pub fn present_labelled(w: &impl IsA<gtk::Window>) {
     window.present();
 }
 
+pub(super) fn manual_path(data: &std::path::Path, language: crate::i18n::Language) -> Option<std::path::PathBuf> {
+    let locale = match language {
+        crate::i18n::Language::Spanish => "es",
+        crate::i18n::Language::Catalan => "ca",
+        crate::i18n::Language::English => "C",
+    };
+    let help = data.join("../help");
+    [locale, "C"]
+        .into_iter()
+        .flat_map(|lang| {
+            let path = help.join(lang);
+            [path.join("negative-vibes/index.page"), path.join("index.page")]
+        })
+        .find(|p| p.is_file())
+}
+
+#[test]
+fn the_manual_follows_the_selected_language() {
+    use crate::i18n::Language;
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data");
+    for (lang, code) in [(Language::English, "C"), (Language::Spanish, "es"), (Language::Catalan, "ca")] {
+        let page = manual_path(&data, lang).expect("manual");
+        assert!(page.ends_with(format!("help/{code}/index.page")));
+        for topic in ["immich", "metadata", "scanning", "shortcuts"] {
+            assert!(page.with_file_name(format!("{topic}.page")).is_file());
+        }
+    }
+}
+
 impl Window {
     pub(super) fn setup_chrome(&self, sidebar_btn: &gtk::ToggleButton, inspector_btn: &gtk::ToggleButton) {
         let simple = |name: &str, f: Box<dyn Fn(&Window)>| {
@@ -176,6 +208,11 @@ impl Window {
             });
             self.add_action(&action);
         };
+        simple("new-roll", Box::new(|w| w.roll_name_dialog(false, false)));
+        simple("rename-roll", Box::new(|w| w.roll_name_dialog(true, false)));
+        simple("selection-metadata", Box::new(|w| w.metadata_for(w.upcast_ref(), true)));
+        simple("immich", Box::new(|w| w.open_immich(w.upcast_ref(), None)));
+        simple("open-raw", Box::new(|w| w.open_raw_scans()));
         simple("open-roll", Box::new(|w| w.open_roll_dialog()));
         simple(
             "preview-film",
@@ -204,13 +241,13 @@ impl Window {
                 w.update_property(&[gtk::accessible::Property::Label(text)]);
             }
         };
-        name(imp.canvas_picture.borrow().clone().map(|w| w.upcast()), "The picture of the film frame");
-        name(imp.histogram_area.borrow().clone().map(|w| w.upcast()), "Histogram of the picture");
-        name(imp.levels_area.borrow().clone().map(|w| w.upcast()), "Levels: black, grey and white points");
-        name(imp.curve_area.borrow().clone().map(|w| w.upcast()), "Tone curve");
-        name(imp.wheel_area.borrow().clone().map(|w| w.upcast()), "Colour balance wheel");
-        name(imp.frame_overlay.borrow().clone().map(|w| w.upcast()), "Frame rectangle and brush strokes");
-        name(imp.navigator_area.borrow().clone().map(|w| w.upcast()), "Map of the whole picture");
+        name(imp.canvas_picture.borrow().clone().map(|w| w.upcast()), tr("The picture of the film frame"));
+        name(imp.histogram_area.borrow().clone().map(|w| w.upcast()), tr("Histogram of the picture"));
+        name(imp.levels_area.borrow().clone().map(|w| w.upcast()), tr("Levels: black, grey and white points"));
+        name(imp.curve_area.borrow().clone().map(|w| w.upcast()), tr("Tone curve"));
+        name(imp.wheel_area.borrow().clone().map(|w| w.upcast()), tr("Colour balance wheel"));
+        name(imp.frame_overlay.borrow().clone().map(|w| w.upcast()), tr("Frame rectangle and brush strokes"));
+        name(imp.navigator_area.borrow().clone().map(|w| w.upcast()), tr("Map of the whole picture"));
         label_icon_buttons(self.upcast_ref());
     }
 
@@ -218,7 +255,7 @@ impl Window {
     /// would be gone before it was read, so this waits for an answer.
     pub fn show_error(&self, heading: &str, detail: &str) {
         let dialog = adw::MessageDialog::builder().transient_for(self).modal(true).heading(heading).body(glib::markup_escape_text(detail).as_str()).build();
-        dialog.add_response("ok", "OK");
+        dialog.add_response("ok", tr("OK"));
         dialog.set_default_response(Some("ok"));
         dialog.set_close_response("ok");
         dialog.present();
@@ -226,10 +263,10 @@ impl Window {
 
     /// Open the help in Yelp: the installed manual, or, when run from the source tree, its pages.
     fn show_help(&self) {
-        // The manual is installed under <datadir>/help/C/negative-vibes. A Flatpak does not export
-        // it to the host's Yelp, so it is opened with the Yelp the GNOME runtime carries.
-        let source = std::path::Path::new(crate::config::PKGDATADIR).join("../help/C/negative-vibes/index.page");
-        if source.is_file() {
+        // Flatpak contains its own help tree. A plain Cargo build reads
+        // the pages from the source checkout, using the same UI language.
+        let source = manual_path(std::path::Path::new(crate::config::PKGDATADIR), crate::i18n::language());
+        if let Some(source) = source {
             match std::process::Command::new("yelp").arg(&source).spawn() {
                 Ok(_) => return,
                 Err(e) => eprintln!("nv: could not start yelp: {e}"),
@@ -239,7 +276,7 @@ impl Window {
         let weak = self.downgrade();
         launcher.launch(Some(self), None::<&gio::Cancellable>, move |r| {
             if let (Err(_), Some(win)) = (r, weak.upgrade()) {
-                win.show_error("The help could not be opened", "Install Yelp, the GNOME help viewer, to read the help.");
+                win.show_error(tr("The help could not be opened"), tr("Install Yelp, the GNOME help viewer, to read the help."));
             }
         });
     }
@@ -252,7 +289,7 @@ impl Window {
             .application_icon(crate::config::APP_ID)
             .developer_name("Christian Schaller")
             .version(env!("CARGO_PKG_VERSION"))
-            .comments("Scan colour and black-and-white film negatives and slides.")
+            .comments(tr("Scan colour and black-and-white film negatives and slides."))
             .website("https://github.com/cschalle/negative-vibes")
             .issue_url("https://github.com/cschalle/negative-vibes/issues")
             .license_type(gtk::License::Gpl30)
@@ -264,9 +301,9 @@ impl Window {
     fn show_shortcuts(&self) {
         let page = adw::PreferencesPage::new();
         for (group, items) in SHORTCUTS {
-            let g = adw::PreferencesGroup::builder().title(group).build();
+            let g = adw::PreferencesGroup::builder().title(tr(group)).build();
             for (accel, what) in items {
-                let row = adw::ActionRow::builder().title(*what).build();
+                let row = adw::ActionRow::builder().title(tr(what)).build();
                 row.add_suffix(&gtk::ShortcutLabel::builder().accelerator(*accel).valign(gtk::Align::Center).build());
                 g.add(&row);
             }
@@ -276,7 +313,7 @@ impl Window {
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.append(&header);
         content.append(&page);
-        let window = adw::Window::builder().transient_for(self).modal(true).title("Keyboard Shortcuts").default_width(480).default_height(640).content(&content).build();
+        let window = adw::Window::builder().transient_for(self).modal(true).title(tr("Keyboard Shortcuts")).default_width(480).default_height(640).content(&content).build();
         present_labelled(&window);
     }
 }

@@ -1,0 +1,2412 @@
+# Negative Vibes · ca
+msgid ""
+msgstr ""
+"Project-Id-Version: negative-vibes 0.1.0\n"
+"PO-Revision-Date: 2026-12-24 00:00+0000\n"
+"Last-Translator: Negative Vibes contributors\n"
+"Language-Team: ca\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " (default)"
+msgstr " (predeterminada)"
+
+msgid " Scanning…"
+msgstr " S’està escanejant…"
+
+msgid " and "
+msgstr " i "
+
+msgid "-100 is grey, +100 twice the colour"
+msgstr "−100 dona gris i +100 duplica el color"
+
+msgid "16 bit"
+msgstr "16 bits"
+
+msgid "16-bit TIFF in Adobe RGB at 2400 dpi, enough for a large print"
+msgstr "TIFF de 16 bits en Adobe RGB a 2400 ppp per a còpies grans"
+
+msgid "1:1 at the scan's resolution, with every filter at full quality"
+msgstr "A la resolució real de l’escaneig, amb tots els filtres a màxima qualitat"
+
+msgid "8 bit"
+msgstr "8 bits"
+
+msgid "A fair fit. Check the data file is the one for this slide's batch."
+msgstr "Ajust acceptable. Comprova que les dades corresponguin al lot d’aquesta diapositiva."
+
+msgid "A good fit."
+msgstr "Bon ajust."
+
+msgid "A new roll starts with Send to Google Photos and Export After Each Scan turned on, so every scan goes to your library. Each roll can change this in Export"
+msgstr "Els rodets nous exportaran cada escaneig i l’enviaran a Google Fotos. Pots canviar-ho a «Exporta» per a cada rodet."
+
+msgid "A poor fit: the data file probably is not the one for this slide, or the scan is not of the whole target."
+msgstr "Ajust deficient. Comprova si les dades corresponen a aquesta diapositiva i si l’escaneig inclou tota la carta."
+
+msgid "A quick, small look at the whole film"
+msgstr "Una vista ràpida i reduïda de tota la pel·lícula"
+
+msgid "A selected frame is in use. Wait for it to finish."
+msgstr "Un dels fotogrames seleccionats està en ús. Espera que acabi."
+
+msgid "A step-by-step way to scan a roll; also in the main menu"
+msgstr "Et guia pas a pas per escanejar un rodet. També el trobaràs al menú principal."
+
+msgid "API key"
+msgstr "Clau API"
+
+msgid "About Negative Vibes"
+msgstr "Quant al Negative Vibes"
+
+msgid "Access token"
+msgstr "Testimoni d’accés"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Account and album…"
+msgstr "Compte i àlbum…"
+
+msgid "Actual Pixels (Ctrl+1)"
+msgstr "Píxels reals (Ctrl+1)"
+
+msgid "Actual pixels"
+msgstr "Píxels reals"
+
+msgid "Add Frame"
+msgstr "Afegeix un fotograma"
+
+msgid "Add a longer exposure for cleaner shadows, on scanners that can"
+msgstr "Afegeix una exposició llarga per netejar les ombres si l’escàner ho permet"
+
+msgid "Added to your Google Photos library"
+msgstr "S’ha afegit a la biblioteca de Google Fotos"
+
+msgid "Adds a longer exposure for cleaner shadows in dense film"
+msgstr "Afegeix una exposició llarga per netejar les ombres en pel·lícules denses"
+
+msgid "Adjustments applied to the selection"
+msgstr "S’han aplicat els ajustos a la selecció"
+
+msgid "Adjustments copied. Select the destination frames and paste."
+msgstr "S’han copiat els ajustos. Selecciona els fotogrames de destinació i enganxa-hi els ajustos."
+
+msgid "Advanced"
+msgstr "Avançat"
+
+msgid "After Scanning"
+msgstr "Després d’escanejar"
+
+msgid "Album"
+msgstr "Àlbum"
+
+msgid "Album Name ({roll} is the roll's name)"
+msgstr "Nom de l’àlbum ({roll} és el nom del rodet)"
+
+msgid "Album name"
+msgstr "Nom de l’àlbum"
+
+msgid "Album saved"
+msgstr "Àlbum desat"
+
+msgid "Alignment"
+msgstr "Alineació"
+
+msgid "All Scanned Frames"
+msgstr "Tots els escanejats"
+
+msgid "All files"
+msgstr "Tots els fitxers"
+
+msgid "Allow an unencrypted connection"
+msgstr "Permet una connexió sense xifrar"
+
+msgid "Already in Immich"
+msgstr "Ja era a l’Immich"
+
+msgid "Also update individual values"
+msgstr "Actualitza també els valors individuals"
+
+msgid "Amount"
+msgstr "Quantitat"
+
+msgid "Analyse"
+msgstr "Analitza"
+
+msgid "Analysing {n} frames…"
+msgstr "S’estan analitzant {n} fotogrames…"
+
+msgid "Analysing {} frame… three or more give a steadier result"
+msgstr "S’està analitzant {} fotograma… El resultat és més estable amb tres o més."
+
+msgid "Appearance"
+msgstr "Aparença"
+
+msgid "Apply"
+msgstr "Aplica"
+
+msgid "Apply to"
+msgstr "Aplica a"
+
+msgid "Archive"
+msgstr "Arxiu"
+
+msgid "Auto"
+msgstr "Automàtic"
+
+msgid "Auto Levels"
+msgstr "Nivells automàtics"
+
+msgid "Auto-estimated from rebate borders"
+msgstr "Es calcula a partir de les vores sense exposar"
+
+msgid "Automatic film base restored"
+msgstr "S’ha restaurat la base de pel·lícula automàtica"
+
+msgid "Autumn"
+msgstr "Tardor"
+
+msgid "B&W"
+msgstr "B/N"
+
+msgid "B&W Negative"
+msgstr "Negatiu en blanc i negre"
+
+msgid "Back"
+msgstr "Enrere"
+
+msgid "Base"
+msgstr "Base"
+
+msgid "Batch Code Printed on the Slide (like T100926)"
+msgstr "Codi de lot imprès a la diapositiva (p. ex., T100926)"
+
+msgid "Between the infrared and the colour of one scan"
+msgstr "Entre l’infraroig i el color del mateix escaneig"
+
+msgid "Between the passes of a multi-sample or multi-exposure scan"
+msgstr "Entre les passades amb diverses mostres o exposicions"
+
+msgid "Bit Depth"
+msgstr "Profunditat de bits"
+
+msgid "Black"
+msgstr "Negre"
+
+msgid "Black Point"
+msgstr "Punt negre"
+
+msgid "Black and white negative"
+msgstr "Negatiu en blanc i negre"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Blue filter"
+msgstr "Filtre blau"
+
+msgid "Both"
+msgstr "Tots dos"
+
+msgid "Bright"
+msgstr "Clar"
+
+msgid "Brush Size"
+msgstr "Mida del pinzell"
+
+msgid "Build Again"
+msgstr "Torna a crear"
+
+msgid "Build Profile"
+msgstr "Crea el perfil"
+
+msgid "Building…"
+msgstr "S’està creant…"
+
+msgid "Built {} and applied it to this frame.\n{verdict}\nAverage error {} ΔE, worst patch {} (CIE76, lower is better; about 3 or under is good for a profile of this kind)."
+msgstr "S’ha creat el perfil {} i s’ha aplicat al fotograma.\n{verdict}\nError mitjà de {} ΔE, pitjor pedaç de {} ΔE. En CIE76, un valor de 3 o menys sol ser bo per a aquest tipus de perfil."
+
+msgid "By default existing photos keep their metadata."
+msgstr "Per defecte, les fotos existents conserven les metadades."
+
+msgid "Calibrate with IT8 Target"
+msgstr "Calibra amb una carta IT8"
+
+msgid "Calibrate with IT8 Target…"
+msgstr "Calibra amb una carta IT8…"
+
+msgid "Calibration failed: {e}{hint}"
+msgstr "Ha fallat el calibratge. {e}{hint}"
+
+msgid "Calibration needs ArgyllCMS (scanin, colprof); install it first"
+msgstr "Instal·la l’ArgyllCMS (scanin i colprof) per calibrar"
+
+msgid "Calibration stopped unexpectedly."
+msgstr "El calibratge s’ha interromput de manera inesperada."
+
+msgid "Camera"
+msgstr "Càmera"
+
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgid "Cancelled"
+msgstr "Cancel·lat"
+
+msgid "Cannot name frame {idx}: {e}"
+msgstr "No s’ha pogut posar nom al fotograma {idx}. {e}"
+
+msgid "Canvas tools"
+msgstr "Eines de retoc"
+
+msgid "Capture"
+msgstr "Captura"
+
+msgid "Capture Infrared"
+msgstr "Captura els infraroigs"
+
+msgid "Cast Removal"
+msgstr "Elimina la dominant"
+
+msgid "Change one colour range without touching the others"
+msgstr "Modifica una gamma de colors sense afectar les altres"
+
+msgid "Change the roll name used for exports. Its folder stays in place."
+msgstr "Canvia el nom que es farà servir en exportar. La carpeta es manté al seu lloc."
+
+msgid "Channel gains; the Grey pick in the bottom bar sets them"
+msgstr "Ajusta el guany de cada canal amb el selector de gris de la barra inferior"
+
+msgid "Chart Layout"
+msgstr "Disposició de la carta"
+
+msgid "Chart layouts (.cht)"
+msgstr "Disposicions de carta (.cht)"
+
+msgid "Check the Immich server URL. Use https:// or http:// without credentials or a query."
+msgstr "Comprova l’URL de l’Immich. Fes servir https:// o http:// sense credencials ni paràmetres."
+
+msgid "Check the coordinates. Latitude must be between −90 and 90, longitude between −180 and 180."
+msgstr "Revisa les coordenades. La latitud ha d’estar entre −90 i 90 i la longitud entre −180 i 180."
+
+msgid "Check the date. Use a year, year and month, or a full date."
+msgstr "Revisa la data. Indica l’any, l’any i el mes o una data completa."
+
+msgid "Checking…"
+msgstr "S’està comprovant…"
+
+msgid "Choose File…"
+msgstr "Tria un fitxer…"
+
+msgid "Choose Scanner…"
+msgstr "Tria un escàner…"
+
+msgid "Choose a .cht file"
+msgstr "Tria un fitxer .cht"
+
+msgid "Choose a Different Scanner…"
+msgstr "Tria un altre escàner…"
+
+msgid "Choose a Scanner"
+msgstr "Tria un escàner"
+
+msgid "Choose a look"
+msgstr "Tria un acabat"
+
+msgid "Choose a preset to delete."
+msgstr "Tria un predefinit per suprimir-lo."
+
+msgid "Choose a scanned frame to export"
+msgstr "Tria un fotograma escanejat per exportar"
+
+msgid "Choose an album for this roll. Photos are sent only when you enable Immich in Export."
+msgstr "Tria un àlbum per a aquest rodet. Les fotos només s’enviaran si actives l’Immich en exportar."
+
+msgid "Choose the scan, the target data and the chart layout first."
+msgstr "Tria primer l’escaneig, les dades i la disposició de la carta."
+
+msgid "Choose…"
+msgstr "Tria…"
+
+msgid "City"
+msgstr "Ciutat"
+
+msgid "Clear"
+msgstr "Esborra"
+
+msgid "Clear Finished"
+msgstr "Neteja les finalitzades"
+
+msgid "Clear Masks"
+msgstr "Esborra les màscares"
+
+msgid "Clear location"
+msgstr "Esborra la ubicació"
+
+msgid "Click to add a point, drag to move it, right-click to remove it"
+msgstr "Fes clic per afegir un punt, arrossega’l per moure’l i prem el botó dret per suprimir-lo"
+
+msgid "Client ID"
+msgstr "Identificador del client"
+
+msgid "Client Secret"
+msgstr "Secret del client"
+
+msgid "Close"
+msgstr "Tanca"
+
+msgid "Close Guide"
+msgstr "Tanca l’assistent"
+
+msgid "Close Guide (Esc)"
+msgstr "Tanca l’assistent (Esc)"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Colour Balance"
+msgstr "Balanç de color"
+
+msgid "Colour Negative"
+msgstr "Negatiu en color"
+
+msgid "Colour Range"
+msgstr "Gamma de colors"
+
+msgid "Colour Space"
+msgstr "Espai de color"
+
+msgid "Colour balance wheel"
+msgstr "Roda de balanç de color"
+
+msgid "Colour negative"
+msgstr "Negatiu en color"
+
+msgid "Compression"
+msgstr "Compressió"
+
+msgid "Connect"
+msgstr "Connecta"
+
+msgid "Connect a film scanner and choose it here, or open a roll to work offline."
+msgstr "Connecta un escàner de pel·lícula i selecciona’l aquí, o obre un rodet per treballar sense connexió."
+
+msgid "Connect a scanner to see the size"
+msgstr "Connecta un escàner per veure la mida"
+
+msgid "Connect to Immich"
+msgstr "Connecta’t a l’Immich"
+
+msgid "Connect to your server and choose an album"
+msgstr "Connecta’t al servidor i tria un àlbum"
+
+msgid "Connecting to Immich…"
+msgstr "S’està connectant a l’Immich…"
+
+msgid "Contrast"
+msgstr "Contrast"
+
+msgid "Conversion"
+msgstr "Conversió"
+
+msgid "Convert to Grey"
+msgstr "Converteix a gris"
+
+msgid "Copy Adjustments"
+msgstr "Copia els ajustos"
+
+msgid "Copyright"
+msgstr "Drets d’autor"
+
+msgid "Correct"
+msgstr "Corregeix"
+
+msgid "Could not analyse the roll"
+msgstr "No s’ha pogut analitzar el rodet"
+
+msgid "Could not create a roll"
+msgstr "No s’ha pogut crear el rodet"
+
+msgid "Could not create the profile: {e}"
+msgstr "No s’ha pogut crear el perfil. {e}"
+
+msgid "Could not export {label}: {message}"
+msgstr "No s’ha pogut exportar {label}. {message}"
+
+msgid "Could not import {}"
+msgstr "No s’ha pogut importar {}"
+
+msgid "Could not load frame {idx}"
+msgstr "No s’ha pogut carregar el fotograma {idx}"
+
+msgid "Could not load frame {idx}: {e}"
+msgstr "No s’ha pogut carregar el fotograma {idx}. {e}"
+
+msgid "Could not open files: {e}"
+msgstr "No s’han pogut obrir els fitxers. {e}"
+
+msgid "Could not reach Immich. Check the server address, network and certificate."
+msgstr "No s’ha pogut connectar a l’Immich. Comprova el servidor, la xarxa i el certificat."
+
+msgid "Could not record the export: {e}"
+msgstr "No s’ha pogut registrar l’exportació. {e}"
+
+msgid "Could not remove scan: {e}"
+msgstr "No s’ha pogut suprimir l’escaneig. {e}"
+
+msgid "Could not save the server address."
+msgstr "No s’ha pogut desar l’adreça del servidor."
+
+msgid "Could not sign in: {e}"
+msgstr "No s’ha pogut iniciar la sessió. {e}"
+
+msgid "Country"
+msgstr "País"
+
+msgid "Create"
+msgstr "Crea"
+
+msgid "Create Film Profile"
+msgstr "Crea un perfil de pel·lícula"
+
+msgid "Create Film Profile…"
+msgstr "Crea un perfil de pel·lícula…"
+
+msgid "Create Roll"
+msgstr "Crea el rodet"
+
+msgid "Create a Film Profile…"
+msgstr "Crea un perfil de pel·lícula…"
+
+msgid "Create album"
+msgstr "Crea un àlbum"
+
+msgid "Create one from a scan of film base and a step wedge, or import a file"
+msgstr "Crea un perfil a partir de la base i una falca de grisos o importa un fitxer"
+
+msgid "Credit"
+msgstr "Crèdit"
+
+msgid "Credits and rights"
+msgstr "Crèdits i drets"
+
+msgid "Ctrl or Shift to select several"
+msgstr "Fes servir Ctrl o Maj per seleccionar-ne més d’un"
+
+msgid "Curves"
+msgstr "Corbes"
+
+msgid "Custom"
+msgstr "Personalitzat"
+
+msgid "Custom — keep the settings as they are"
+msgstr "Personalitzat · Mantén els ajustos actuals"
+
+msgid "Cyan"
+msgstr "Cian"
+
+msgid "DNG (the raw scan)"
+msgstr "DNG (escaneig original)"
+
+msgid "Dark"
+msgstr "Fosc"
+
+msgid "Dark style"
+msgstr "Fosc"
+
+msgid "Date Taken"
+msgstr "Data de la presa"
+
+msgid "Dates may be partial, for example 1987, 1987-06 or 1987-06-15. Separate keywords with commas."
+msgstr "Pots indicar una data parcial o completa, com ara 1987, 1987-06 o 1987-06-15. Separa les paraules clau amb comes."
+
+msgid "Deeper skies"
+msgstr "Cels intensos"
+
+msgid "Default"
+msgstr "Predeterminada"
+
+msgid "Default Profile"
+msgstr "Perfil predeterminat"
+
+msgid "Defect Type"
+msgstr "Tipus de defecte"
+
+msgid "Degrees clockwise; the picture is enlarged a little to fill the frame"
+msgstr "Graus en sentit horari. La imatge s’amplia una mica per omplir l’enquadrament."
+
+msgid "Delete"
+msgstr "Suprimeix"
+
+msgid "Delete Current Film Profile"
+msgstr "Suprimeix el perfil de pel·lícula actual"
+
+msgid "Delete Frame?"
+msgstr "Vols suprimir el fotograma?"
+
+msgid "Delete Selected"
+msgstr "Suprimeix la selecció"
+
+msgid "Delete the frame"
+msgstr "Suprimeix el fotograma"
+
+msgid "Delete {count} Frames?"
+msgstr "Vols suprimir {count} fotogrames?"
+
+msgid "Deleted “{name}”."
+msgstr "S’ha suprimit «{name}»."
+
+msgid "Delete…"
+msgstr "Suprimeix…"
+
+msgid "Densitometer: the colour under the pointer, before and after correction"
+msgstr "Mesura el color sota el punter abans i després de corregir-lo"
+
+msgid "Description"
+msgstr "Descripció"
+
+msgid "Destination"
+msgstr "Destinació"
+
+msgid "Detail"
+msgstr "Detall"
+
+msgid "Detect Frames"
+msgstr "Detecta els fotogrames"
+
+msgid "Detect frames"
+msgstr "Detecta els fotogrames"
+
+msgid "Detection"
+msgstr "Detecció"
+
+msgid "Disconnect"
+msgstr "Desconnecta"
+
+msgid "Disconnected"
+msgstr "Desconnectat"
+
+msgid "Disconnected. Could not clear the system keyring."
+msgstr "Sessió tancada. No s’ha pogut esborrar la clau desada."
+
+msgid "Done"
+msgstr "Fet"
+
+msgid "Drag the black and white points"
+msgstr "Arrossega els punts negre i blanc"
+
+msgid "Drag the dot towards the colour to add, or use the arrow keys; Home puts it back in the centre"
+msgstr "Arrossega el punt cap al color que vulguis afegir o fes servir les fletxes. Inici el torna a centrar."
+
+msgid "Drag to choose the area to scan; right-click to scan the whole window"
+msgstr "Arrossega per delimitar l’àrea d’escaneig. Fes clic amb el botó dret per fer servir tota la superfície."
+
+msgid "Draw the area to scan; drag its edges to resize, Shift keeps the shape"
+msgstr "Dibuixa l’àrea d’escaneig i arrossega’n les vores per ajustar-la. Maj manté les proporcions."
+
+msgid "Duplicate"
+msgstr "Duplica"
+
+msgid "Duplicate the frame"
+msgstr "Duplica el fotograma"
+
+msgid "Dust Marks"
+msgstr "Marques de pols"
+
+msgid "Dust and Scratches"
+msgstr "Pols i ratllades"
+
+msgid "Dust on the film is dark in the scan"
+msgstr "La pols sobre la pel·lícula es veu fosca a l’escaneig"
+
+msgid "Dust removal is off: turn it on in the Detail page to see the masks work"
+msgstr "Activa la neteja de pols a «Detall» per veure l’efecte de les màscares"
+
+msgid "Edit metadata…"
+msgstr "Edita les metadades…"
+
+msgid "Edit roll name"
+msgstr "Edita el nom del rodet"
+
+msgid "Editing"
+msgstr "Edició"
+
+msgid "Edits apply to selected frames only"
+msgstr "Els canvis només afecten els fotogrames seleccionats"
+
+msgid "Edits apply to this frame only"
+msgstr "Els canvis només afecten aquest fotograma"
+
+msgid "Edits become the roll's defaults"
+msgstr "Els canvis seran els ajustos predeterminats del rodet"
+
+msgid "Email"
+msgstr "Correu electrònic"
+
+msgid "Email and password"
+msgstr "Correu i contrasenya"
+
+msgid "Embed Colour Profile"
+msgstr "Incrusta el perfil de color"
+
+msgid "Embed Metadata"
+msgstr "Incrusta les metadades"
+
+msgid "Embed the Colour Profile"
+msgstr "Incrusta el perfil de color"
+
+msgid "Enter an album name."
+msgstr "Escriu un nom per a l’àlbum."
+
+msgid "Enter your server address, for example https://photos.example.org. Your password is never saved."
+msgstr "Introdueix l’adreça del servidor, per exemple https://fotos.example.org. La contrasenya no es desa mai."
+
+msgid "Equal"
+msgstr "Igual"
+
+msgid "Estimate each frame automatically"
+msgstr "Calcula la base de cada fotograma"
+
+msgid "Every preference goes back to its original value. Rolls and their settings are not touched."
+msgstr "Es restauraran totes les preferències originals. Es conservaran els rodets i els seus ajustos."
+
+msgid "Example"
+msgstr "Exemple"
+
+msgid "Export"
+msgstr "Exporta"
+
+msgid "Export After Each Scan"
+msgstr "Exporta després de cada escaneig"
+
+msgid "Export Current Film Profile…"
+msgstr "Exporta el perfil de pel·lícula actual…"
+
+msgid "Export Film Profile"
+msgstr "Exporta el perfil de pel·lícula"
+
+msgid "Export Folder"
+msgstr "Carpeta d’exportació"
+
+msgid "Export and send every scan as soon as it is saved. Turns on Send to Google Photos and Export After Each Scan"
+msgstr "Exporta i envia cada escaneig en desar-lo. Activa l’enviament a Google Fotos i l’exportació automàtica."
+
+msgid "Export frames (Ctrl+E)"
+msgstr "Exporta els fotogrames (Ctrl+E)"
+
+msgid "Exported"
+msgstr "Exportat"
+
+msgid "Exported {name}"
+msgstr "S’ha exportat {name}"
+
+msgid "Exported, but not sent to Google Photos: no Google client is set up (Preferences)"
+msgstr "S’ha exportat el fitxer. Configura el client de Google a Preferències per enviar-lo a Google Fotos."
+
+msgid "Exported, but not sent to Google Photos: you are not signed in"
+msgstr "S’ha exportat el fitxer. Inicia la sessió per enviar-lo a Google Fotos."
+
+msgid "Exports"
+msgstr "Exportacions"
+
+msgid "Export…"
+msgstr "Exporta…"
+
+msgid "Exposure"
+msgstr "Exposició"
+
+msgid "Exposure stops"
+msgstr "Passos d’exposició"
+
+msgid "File Name"
+msgstr "Nom del fitxer"
+
+msgid "File Size"
+msgstr "Mida del fitxer"
+
+msgid "Files"
+msgstr "Fitxers"
+
+msgid "Film"
+msgstr "Pel·lícula"
+
+msgid "Film Base"
+msgstr "Base de la pel·lícula"
+
+msgid "Film Name"
+msgstr "Nom de la pel·lícula"
+
+msgid "Film Profile"
+msgstr "Perfil de pel·lícula"
+
+msgid "Film Profiles"
+msgstr "Perfils de pel·lícula"
+
+msgid "Film Stock"
+msgstr "Pel·lícula utilitzada"
+
+msgid "Film Type"
+msgstr "Tipus de pel·lícula"
+
+msgid "Film base fixed for this roll"
+msgstr "S’ha fixat la base de la pel·lícula per a aquest rodet"
+
+msgid "Film frame"
+msgstr "Fotograma"
+
+msgid "Film type"
+msgstr "Tipus de pel·lícula"
+
+msgid "Final scan"
+msgstr "Escaneig final"
+
+msgid "Find the frames on the preview (Ctrl+Shift+F)"
+msgstr "Detecta els fotogrames a la vista prèvia (Ctrl+Maj+F)"
+
+msgid "Finding the patches and building the profile…"
+msgstr "S’estan localitzant els pedaços de color i creant el perfil…"
+
+msgid "Finish"
+msgstr "Finalitza"
+
+msgid "Fit"
+msgstr "Ajusta"
+
+msgid "Fit to Window (Ctrl+0)"
+msgstr "Ajusta a la finestra (Ctrl+0)"
+
+msgid "Fit to window"
+msgstr "Ajusta a la finestra"
+
+msgid "Fix the film base, density range and colour axis from the whole roll, so every frame is converted alike"
+msgstr "Fes servir la base, el rang de densitat i l’eix de color del rodet per obtenir una conversió uniforme"
+
+msgid "Flip Horizontally"
+msgstr "Capgira horitzontalment"
+
+msgid "Flip Vertically"
+msgstr "Capgira verticalment"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Follow System"
+msgstr "Segueix el sistema"
+
+msgid "For JPEG, PNG and TIFF"
+msgstr "Per a JPEG, PNG i TIFF"
+
+msgid "For dust and scratch removal on colour negatives only. Adds a second pass."
+msgstr "Només per a negatius en color. Afegeix una passada per detectar pols i ratllades."
+
+msgid "For shadows, midtones and highlights separately"
+msgstr "Per separat per a les ombres, els tons mitjans i les llums"
+
+msgid "For the final scan"
+msgstr "Per a l’escaneig final"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Found 1 frame"
+msgstr "S’ha detectat un fotograma"
+
+msgid "Found batch {} in that file."
+msgstr "S’ha trobat el lot {} al fitxer."
+
+msgid "Found in the infrared plane, which dust blocks and the picture does not"
+msgstr "L’infraroig permet detectar la pols que en bloqueja el pas"
+
+msgid "Found {n} frames"
+msgstr "S’han detectat {n} fotogrames"
+
+msgid "Frame"
+msgstr "Enquadrament"
+
+msgid "Frame Actions"
+msgstr "Accions del fotograma"
+
+msgid "Frame name"
+msgstr "Nom del fotograma"
+
+msgid "Frame rectangle and brush strokes"
+msgstr "Rectangle del fotograma i traços de pinzell"
+
+msgid "Frame {idx}"
+msgstr "Fotograma {idx}"
+
+msgid "Frames"
+msgstr "Fotogrames"
+
+msgid "Fresh foliage"
+msgstr "Vegetació fresca"
+
+msgid "From an IT8 target, applied to slides"
+msgstr "Creat amb una carta IT8 i aplicat a diapositives"
+
+msgid "From an IT8 target, applied to slides. New rolls start with the one chosen here."
+msgstr "Perfil creat amb una carta IT8 per a diapositives. Els rodets nous faran servir el que triïs aquí."
+
+msgid "From the open scan of film base and a step wedge"
+msgstr "Amb l’escaneig obert de la base de la pel·lícula i la falca de grisos"
+
+msgid "Full-quality view of what is on screen, at 1:1 or more"
+msgstr "Mostra amb la màxima qualitat a una ampliació del 100 % o superior"
+
+msgid "Gamma"
+msgstr "Gamma"
+
+msgid "General"
+msgstr "General"
+
+msgid "Generic {}"
+msgstr "Genèric · {}"
+
+msgid "Get Data…"
+msgstr "Obtén les dades…"
+
+msgid "Give this roll a name to find it again later."
+msgstr "Posa nom al rodet per poder trobar-lo més endavant."
+
+msgid "Google Account"
+msgstr "Compte de Google"
+
+msgid "Google Photos"
+msgstr "Google Fotos"
+
+msgid "Grain, Noise and Local Contrast"
+msgstr "Gra, soroll i contrast local"
+
+msgid "Green"
+msgstr "Verd"
+
+msgid "Green filter"
+msgstr "Filtre verd"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Grey Output"
+msgstr "Sortida en gris"
+
+msgid "HQ"
+msgstr "HQ"
+
+msgid "HTTP exposes credentials and photos to the network. Use HTTPS whenever possible."
+msgstr "L’HTTP exposa les credencials i les fotos a la xarxa. Fes servir HTTPS sempre que sigui possible."
+
+msgid "Half size"
+msgstr "Meitat de la mida"
+
+msgid "Headline"
+msgstr "Titular"
+
+msgid "Heal"
+msgstr "Repara"
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Hide all locations for this export"
+msgstr "Omet totes les ubicacions en aquesta exportació"
+
+msgid "Higher finds smaller and fainter marks"
+msgstr "Un valor més alt detecta marques petites i tènues"
+
+msgid "Highest resolution, 16-bit TIFF in Adobe RGB, plus the raw scan"
+msgstr "Màxima resolució en TIFF de 16 bits amb Adobe RGB i l’original"
+
+msgid "Highlights"
+msgstr "Llums"
+
+msgid "Histogram of the picture"
+msgstr "Histograma de la imatge"
+
+msgid "How colourful"
+msgstr "Intensitat del color"
+
+msgid "How far out of line may be put right, in pixels"
+msgstr "Desplaçament màxim corregible en píxels"
+
+msgid "How light"
+msgstr "Claredat del color"
+
+msgid "How many frames are on the strip or roll"
+msgstr "Nombre de fotogrames de la tira o del rodet"
+
+msgid "How many steps the wedge has in the cropped area"
+msgstr "Nombre de passos de la falca a l’àrea retallada"
+
+msgid "Hue"
+msgstr "Matís"
+
+msgid "IR scan running"
+msgstr "S’està escanejant el canal infraroig"
+
+msgid "Image"
+msgstr "Imatge"
+
+msgid "Immich account"
+msgstr "Compte de l’Immich"
+
+msgid "Immich could not add this photo to the album."
+msgstr "L’Immich no ha pogut afegir aquesta foto a l’àlbum."
+
+msgid "Immich denied access. Check the key permissions for the user, assets and albums."
+msgstr "L’Immich ha denegat l’accés. Revisa els permisos de la clau per a usuaris, fitxers i àlbums."
+
+msgid "Immich returned HTTP {status}"
+msgstr "L’Immich ha retornat el codi HTTP {status}"
+
+msgid "Immich upload finished"
+msgstr "Pujada a l’Immich finalitzada"
+
+msgid "Immich: {reason}"
+msgstr "Immich · {reason}"
+
+msgid "Import Film Profile"
+msgstr "Importa un perfil de pel·lícula"
+
+msgid "Import Film Profile…"
+msgstr "Importa un perfil de pel·lícula…"
+
+msgid "Import a Film Profile…"
+msgstr "Importa un perfil de pel·lícula…"
+
+msgid "Import failed"
+msgstr "Ha fallat la importació"
+
+msgid "Imported"
+msgstr "Importat"
+
+msgid "Imported Scans"
+msgstr "Escaneigs importats"
+
+msgid "Imported {} {}"
+msgstr "S’ha importat {} {}"
+
+msgid "Importing…"
+msgstr "S’està important…"
+
+msgid "In Colour"
+msgstr "En color"
+
+msgid "In Immich"
+msgstr "A l’Immich"
+
+msgid "In Immich, details pending: {reason}"
+msgstr "A l’Immich, amb dades pendents · {reason}"
+
+msgid "In the default application"
+msgstr "A l’aplicació predeterminada"
+
+msgid "Include in all selected photos"
+msgstr "Inclou-la a tota la selecció"
+
+msgid "Include location in exports"
+msgstr "Inclou la ubicació en exportar"
+
+msgid "Infrared is only available for colour negatives. Use software dust removal."
+msgstr "L’infraroig només està disponible per a negatius en color. Fes servir l’eliminació de pols per programari."
+
+msgid "Infrared"
+msgstr "Infraroig"
+
+msgid "Infrared channel available"
+msgstr "Canal infraroig disponible"
+
+msgid "Infrared masks require colour negatives scanned with infrared. For other frames, choose Software in Detail."
+msgstr "Les màscares per infraroig requereixen negatius en color escanejats amb infraroig. Per als altres fotogrames, tria Programari a Detall."
+
+msgid "Infrared needs the infrared plane; software looks for specks in the picture itself"
+msgstr "El mètode per infraroigs necessita aquest canal. El mètode per programari cerca taques a la imatge."
+
+msgid "Insert Film and Preview"
+msgstr "Introdueix la pel·lícula"
+
+msgid "Insert film and click Preview to begin."
+msgstr "Introdueix la pel·lícula i prem «Vista prèvia» per començar."
+
+msgid "Inspector"
+msgstr "Inspector"
+
+msgid "Install Yelp, the GNOME help viewer, to read the help."
+msgstr "Instal·la el Yelp, el visor d’ajuda del GNOME, per llegir l’ajuda."
+
+msgid "JPEG in sRGB, 3000 pixels on the long side"
+msgstr "JPEG en sRGB, costat llarg de 3000 píxels"
+
+msgid "Keep"
+msgstr "Conserva"
+
+msgid "Keep each photo’s setting"
+msgstr "Conserva l’opció de cada foto"
+
+msgid "Keep the API key or session token in the system keyring."
+msgstr "Desa la clau API o el testimoni de sessió a l’anell de claus del sistema."
+
+msgid "Kept"
+msgstr "Conservat"
+
+msgid "Keyboard Shortcuts"
+msgstr "Dreceres de teclat"
+
+msgid "Keyboard shortcuts"
+msgstr "Dreceres de teclat"
+
+msgid "Keywords"
+msgstr "Paraules clau"
+
+msgid "Kodachrome Slide"
+msgstr "Diapositiva Kodachrome"
+
+msgid "Kodachrome slide"
+msgstr "Diapositiva Kodachrome"
+
+msgid "Language"
+msgstr "Llengua"
+
+msgid "Latitude, longitude"
+msgstr "Latitud, longitud"
+
+msgid "Leave differences smaller than this alone"
+msgstr "Ignora les diferències inferiors a aquest valor"
+
+msgid "Leave empty to use the one built into this copy. For forks, or your own Google Cloud project: an OAuth client of type Desktop app with the Photos Library API enabled"
+msgstr "Deixa-ho buit per fer servir el client inclòs. Per al teu projecte de Google Cloud, utilitza un client OAuth d’escriptori amb l’API de la biblioteca de Fotos activada."
+
+msgid "Lens"
+msgstr "Objectiu"
+
+msgid "Levels"
+msgstr "Nivells"
+
+msgid "Levels: black, grey and white points"
+msgstr "Nivells de negre, gris i blanc"
+
+msgid "Library only"
+msgstr "Només la biblioteca"
+
+msgid "Light"
+msgstr "Suau"
+
+msgid "Light or dark; the system's choice by default"
+msgstr "Clar o fosc. Per defecte es fa servir l’estil del sistema."
+
+msgid "Light style"
+msgstr "Clar"
+
+msgid "Lighter"
+msgstr "Més clar"
+
+msgid "Lightness"
+msgstr "Lluminositat"
+
+msgid "Line red and blue up with green along the picture's neutral axis"
+msgstr "Alinea el vermell i el blau amb el verd al llarg de l’eix neutre de la imatge"
+
+msgid "Linear TIFF / DNG / PNM"
+msgstr "TIFF lineal / DNG / PNM"
+
+msgid "Loading albums…"
+msgstr "S’estan carregant els àlbums…"
+
+msgid "Local Contrast"
+msgstr "Contrast local"
+
+msgid "Local file saved. Immich: {reason}"
+msgstr "Fitxer local desat. Immich · {reason}"
+
+msgid "Location"
+msgstr "Ubicació"
+
+msgid "Location in exports"
+msgstr "Ubicació en exportar"
+
+msgid "Local only. Save a full-size 16-bit TIFF without dust removal and a PNG mask. White marks dust."
+msgstr "Només en aquest equip. Desa un TIFF de 16 bits a mida original sense netejar i una màscara PNG. El blanc assenyala la pols."
+
+msgid "Location, date, scanner and description"
+msgstr "Ubicació, data, escàner i descripció"
+
+msgid "Long Edge (px)"
+msgstr "Costat llarg (px)"
+
+msgid "Long Exposure"
+msgstr "Exposició llarga"
+
+msgid "Long edge…"
+msgstr "Costat llarg…"
+
+msgid "Look"
+msgstr "Aspecte"
+
+msgid "Loupe"
+msgstr "Lupa"
+
+msgid "Loupe: the picture at the scan's resolution under the pointer"
+msgstr "Mostra sota el punter la imatge a la resolució de l’escaneig"
+
+msgid "Magenta"
+msgstr "Magenta"
+
+msgid "Main Menu"
+msgstr "Menú principal"
+
+msgid "Make the picture as soon as the scan is saved"
+msgstr "Genera la imatge en desar l’escaneig"
+
+msgid "Maker"
+msgstr "Fabricant"
+
+msgid "Manage albums"
+msgstr "Gestiona els àlbums"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "Map of the whole picture"
+msgstr "Mapa de la imatge completa"
+
+msgid "Mark"
+msgstr "Marca"
+
+msgid "Mark Colour"
+msgstr "Color de les marques"
+
+msgid "Masks"
+msgstr "Màscares"
+
+msgid "Master"
+msgstr "Principal"
+
+msgid "Measured on {}, {}"
+msgstr "Mesurat a {}, {}"
+
+msgid "Medium"
+msgstr "Mitjana"
+
+msgid "Merging the passes…"
+msgstr "S’estan combinant les passades…"
+
+msgid "Metadata"
+msgstr "Metadades"
+
+msgid "Metadata presets"
+msgstr "Predefinits de metadades"
+
+msgid "Metadata saved for the selection"
+msgstr "Metadades desades a la selecció"
+
+msgid "Metadata saved for this roll"
+msgstr "Metadades desades al rodet"
+
+msgid "Metadata…"
+msgstr "Metadades…"
+
+msgid "Method"
+msgstr "Mètode"
+
+msgid "Midtone"
+msgstr "Tons mitjans"
+
+msgid "Midtones"
+msgstr "Tons mitjans"
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Most Likely"
+msgstr "Cerca una coincidència"
+
+msgid "Move the holder to the next frame"
+msgstr "Avança el portanegatius fins al fotograma següent"
+
+msgid "Multi-Exposure"
+msgstr "Exposició múltiple"
+
+msgid "Muted"
+msgstr "Apagat"
+
+msgid "Name this roll"
+msgstr "Posa nom al rodet"
+
+msgid "Named after the roll, or as below"
+msgstr "Amb el nom del rodet o el que indiquis aquí"
+
+msgid "Navigator: where you are in a zoomed picture"
+msgstr "Mostra quina zona de la imatge ampliada estàs veient"
+
+msgid "Needs a scan made at 3600 dpi, the resolution the blur was measured at. An imported file does not record what it was scanned at."
+msgstr "Cal un escaneig a 3600 ppp, la resolució a què es va mesurar el desenfocament. Els fitxers importats no tenen aquesta dada."
+
+msgid "Needs rescan"
+msgstr "Cal tornar a escanejar"
+
+msgid "Neg"
+msgstr "Neg."
+
+msgid "Negative Vibes can only use scanners you allow. Choose your film scanner to get started."
+msgstr "Tria l’escàner de pel·lícula per donar-hi accés al Negative Vibes i començar."
+
+msgid "Neutral"
+msgstr "Neutre"
+
+msgid "New Roll"
+msgstr "Rodet nou"
+
+msgid "New Rolls"
+msgstr "Rodets nous"
+
+msgid "New Roll…"
+msgstr "Rodet nou…"
+
+msgid "New roll"
+msgstr "Rodet nou"
+
+msgid "Next"
+msgstr "Següent"
+
+msgid "Next Frame"
+msgstr "Fotograma següent"
+
+msgid "Next frame"
+msgstr "Fotograma següent"
+
+msgid "No available scanners found. Check the connection and try again."
+msgstr "No s’ha trobat cap escàner disponible. Comprova la connexió i torna-ho a provar."
+
+msgid "No frame has been scanned yet"
+msgstr "Encara no s’ha escanejat cap fotograma"
+
+msgid "No frame is selected"
+msgstr "No hi ha cap fotograma seleccionat"
+
+msgid "No infrared channel reported"
+msgstr "El controlador no ofereix cap canal infraroig"
+
+msgid "No preview yet"
+msgstr "Sense vista prèvia"
+
+msgid "No previewed frames left to scan"
+msgstr "No queden fotogrames amb vista prèvia per escanejar"
+
+msgid "No previewed frames to analyse"
+msgstr "No hi ha vistes prèvies per analitzar"
+
+msgid "No scanner is ready"
+msgstr "No hi ha cap escàner a punt"
+
+msgid "No scanner is ready. Choose one in the main menu, or check that it is switched on and connected."
+msgstr "No hi ha cap escàner a punt. Tria’n un al menú principal o comprova que estigui encès i connectat."
+
+msgid "None"
+msgstr "Cap"
+
+msgid "None Yet"
+msgstr "Encara no hi ha perfils"
+
+msgid "Not available in this copy. Exports are still saved to your folder"
+msgstr "No està disponible en aquesta versió. Els fitxers es desen a la carpeta d’exportació."
+
+msgid "Not deleted: {e}"
+msgstr "No s’ha pogut suprimir. {e}"
+
+msgid "Not exported: {e}"
+msgstr "No s’ha pogut exportar. {e}"
+
+msgid "Not imported: {e}"
+msgstr "No s’ha pogut importar. {e}"
+
+msgid "Not part of this application: the maker of the target publishes it. For a GWB Colour Card slide, press Get Data and download their ZIP of IT8 files, then choose it here (or the single .txt file for your batch)."
+msgstr "El fabricant publica les dades. Per a una diapositiva GWB Colour Card, prem «Obtén les dades», baixa el ZIP de fitxers IT8 i selecciona’l aquí. També pots triar el .txt del teu lot."
+
+msgid "Not saved: {e}"
+msgstr "No s’ha pogut desar. {e}"
+
+msgid "Not signed in"
+msgstr "Sessió no iniciada"
+
+msgid "Nothing to export: scan the frame first"
+msgstr "Escaneja el fotograma abans d’exportar"
+
+msgid "OK"
+msgstr "D’acord"
+
+msgid "Off"
+msgstr "Desactivat"
+
+msgid "Omit from all selected photos"
+msgstr "Omet-la a tota la selecció"
+
+msgid "One grey channel, for black and white film"
+msgstr "Un canal de gris per a pel·lícula en blanc i negre"
+
+msgid "Only changed fields are applied. Mixed values are shown as empty."
+msgstr "Només s’aplicaran els camps modificats. Els camps amb valors diferents es mostren buits."
+
+msgid "Only for this export. The local file is always kept."
+msgstr "Només per a aquesta exportació. Sempre es conserva el fitxer local."
+
+msgid "Open Folder"
+msgstr "Obre la carpeta"
+
+msgid "Open Raw Scans"
+msgstr "Obre els escaneigs originals"
+
+msgid "Open Raw Scans…"
+msgstr "Obre els escaneigs originals…"
+
+msgid "Open Roll"
+msgstr "Obre un rodet"
+
+msgid "Open Roll…"
+msgstr "Obre un rodet…"
+
+msgid "Open Roll… (Ctrl+O)"
+msgstr "Obre un rodet… (Ctrl+O)"
+
+msgid "Open a roll"
+msgstr "Obre un rodet"
+
+msgid "Open a roll first"
+msgstr "Primer obre un rodet"
+
+msgid "Open in Google Photos"
+msgstr "Obre a Google Fotos"
+
+msgid "Open or create a roll first."
+msgstr "Primer obre o crea un rodet."
+
+msgid "Open or preview a frame first"
+msgstr "Primer obre un fotograma o genera una vista prèvia"
+
+msgid "Open the Exported Picture"
+msgstr "Obre la imatge exportada"
+
+msgid "Open the scan of the wedge first."
+msgstr "Obre primer l’escaneig de la falca."
+
+msgid "Opens the maker's page in your browser"
+msgstr "Obre la pàgina del fabricant al navegador"
+
+msgid "Orange filter"
+msgstr "Filtre taronja"
+
+msgid "Original Photograph"
+msgstr "Fotografia original"
+
+msgid "Original size"
+msgstr "Mida original"
+
+msgid "Output"
+msgstr "Sortida"
+
+msgid "Output Folder"
+msgstr "Carpeta de sortida"
+
+msgid "Paint over a mask stroke to remove it"
+msgstr "Pinta sobre un traç de la màscara per eliminar-lo"
+
+msgid "Paint where dust removal must leave the picture alone"
+msgstr "Pinta les zones que vulguis excloure de la neteja de pols"
+
+msgid "Paint where dust removal must repair"
+msgstr "Pinta les zones que vulguis reparar en netejar la pols"
+
+msgid "Passes"
+msgstr "Passades"
+
+msgid "Passes averaged to lower the noise; each is a full scan"
+msgstr "Es fa la mitjana de diverses passades per reduir el soroll. Cadascuna és un escaneig complet."
+
+msgid "Password"
+msgstr "Contrasenya"
+
+msgid "Paste Adjustments"
+msgstr "Enganxa els ajustos"
+
+msgid "Paste map coordinates such as 41.98, 2.82 or enter a place name."
+msgstr "Escriu un lloc o enganxa les coordenades del mapa, per exemple 41.98, 2.82. També pots enganxar un enllaç de l’OpenStreetMap."
+
+msgid "Percent"
+msgstr "Percentatge"
+
+msgid "Percent of the picture's longer side"
+msgstr "Percentatge del costat més llarg de la imatge"
+
+msgid "Percent. Brings out detail in flat regions, shadows and highlights"
+msgstr "Percentatge de realç de detalls en zones uniformes, ombres i llums"
+
+msgid "Percent. Revives dull colour, leaves vivid colour alone"
+msgstr "Percentatge de recuperació del color apagat. Conserva els colors vius."
+
+msgid "Percent; 100 is the measured amount. More also makes grain louder."
+msgstr "El 100 % correspon al mesurament. Un valor més alt accentua el gra."
+
+msgid "Percent…"
+msgstr "Percentatge…"
+
+msgid "Photo and dust mask"
+msgstr "Foto i màscara de pols"
+
+msgid "Photographer"
+msgstr "Fotògraf"
+
+msgid "Pick black: click the darkest part that should be black"
+msgstr "Fes clic al punt més fosc que s’hagi de veure negre"
+
+msgid "Pick grey: click something that should be neutral"
+msgstr "Fes clic en una zona que hagi de tenir un gris neutre"
+
+msgid "Pick the film base: click unexposed film (the rebate)"
+msgstr "Fes clic en una zona sense exposar de la vora per mesurar la base de la pel·lícula"
+
+msgid "Pick the film if it is listed; otherwise leave the generic one"
+msgstr "Tria la pel·lícula si apareix a la llista. Si no, deixa el perfil genèric."
+
+msgid "Pick white: click the brightest part that should be white"
+msgstr "Fes clic al punt més clar que s’hagi de veure blanc"
+
+msgid "Picture"
+msgstr "Fotografia"
+
+msgid "Pictures can be sent to your Google Photos library as they are exported. Negative Vibes can only add pictures and make albums for them: it cannot see or change anything else in your library."
+msgstr "Pots enviar les fotos a Google Fotos en exportar-les. El Negative Vibes només pot afegir fotos i crear àlbums per a aquestes fotos. La resta de la biblioteca es manté privada."
+
+msgid "Pixels"
+msgstr "Píxels"
+
+msgid "Pixels of the finished picture"
+msgstr "Píxels de la imatge final"
+
+msgid "Place or address"
+msgstr "Lloc o adreça"
+
+msgid "Places in this roll"
+msgstr "Llocs d’aquest rodet"
+
+msgid "Play a Sound When a Scan Is Finished"
+msgstr "Avís sonor en acabar l’escaneig"
+
+msgid "Positive / Slide"
+msgstr "Positiu / diapositiva"
+
+msgid "Preferences"
+msgstr "Preferències"
+
+msgid "Preferences restored"
+msgstr "Preferències restaurades"
+
+msgid "Presentation, Full HD (1920 × 1080)"
+msgstr "Presentació Full HD (1920 × 1080)"
+
+msgid "Presentation, HD ready (1280 × 720)"
+msgstr "Presentació HD (1280 × 720)"
+
+msgid "Preset"
+msgstr "Predefinit"
+
+msgid "Preset saved."
+msgstr "Predefinit desat."
+
+msgid "Press Preview Film."
+msgstr "Prem «Previsualitza la pel·lícula»."
+
+msgid "Preview only"
+msgstr "Només vista prèvia"
+
+msgid "Preview"
+msgstr "Vista prèvia"
+
+msgid "Preview Film"
+msgstr "Previsualitza la pel·lícula"
+
+msgid "Preview Resolution"
+msgstr "Resolució de la vista prèvia"
+
+msgid "Preview When the Scanner Is Ready"
+msgstr "Vista prèvia en connectar l’escàner"
+
+msgid "Preview ready. {frames} frame(s) found. Check the frame rectangles on the picture, then press Next."
+msgstr "Vista prèvia a punt. Fotogrames detectats · {frames}. Revisa els enquadraments i prem «Següent»."
+
+msgid "Preview the film"
+msgstr "Previsualitza la pel·lícula"
+
+msgid "Preview the film (Ctrl+R)"
+msgstr "Previsualitza la pel·lícula (Ctrl+R)"
+
+msgid "Preview the film first"
+msgstr "Primer genera una vista prèvia de la pel·lícula"
+
+msgid "Previewed"
+msgstr "Vista prèvia a punt"
+
+msgid "Previewing the target, then scanning it"
+msgstr "S’està generant la vista prèvia de la carta abans de l’escaneig"
+
+msgid "Previewing…{}"
+msgstr "S’està generant la vista prèvia…{}"
+
+msgid "Previous frame"
+msgstr "Fotograma anterior"
+
+msgid "Print"
+msgstr "Imprimeix"
+
+msgid "Profile Name"
+msgstr "Nom del perfil"
+
+msgid "Profile deleted"
+msgstr "Perfil suprimit"
+
+msgid "Profile exported"
+msgstr "Perfil exportat"
+
+msgid "Protect"
+msgstr "Protegeix"
+
+msgid "Purpose"
+msgstr "Destinació"
+
+msgid "Put Pictures in an Album"
+msgstr "Afegeix fotos a un àlbum"
+
+msgid "Put the IT8 slide in the scanner and press Scan Now, or choose a scan of it you made earlier. The profile is used for slides, and is applied to this frame when it is built."
+msgstr "Introdueix la diapositiva IT8 i prem «Escaneja ara» o tria un escaneig anterior. El perfil es fa servir per a diapositives i s’aplicarà a aquest fotograma en crear-lo."
+
+msgid "Put the film in its holder, then preview. The frames are found for you."
+msgstr "Col·loca la pel·lícula al suport i genera la vista prèvia per detectar els fotogrames."
+
+msgid "Put the target slide in the scanner and press Scan Now, or choose a scan you made earlier"
+msgstr "Col·loca la diapositiva de calibratge a l’escàner i prem «Escaneja ara» o tria un escaneig anterior"
+
+msgid "Quality"
+msgstr "Qualitat"
+
+msgid "Quit"
+msgstr "Surt"
+
+msgid "Radius"
+msgstr "Radi"
+
+msgid "Red"
+msgstr "Vermell"
+
+msgid "Red filter"
+msgstr "Filtre vermell"
+
+msgid "Redo"
+msgstr "Refés"
+
+msgid "Reduction"
+msgstr "Reducció"
+
+msgid "Refresh albums"
+msgstr "Actualitza els àlbums"
+
+msgid "Reject"
+msgstr "Rebutja"
+
+msgid "Remember this sign-in"
+msgstr "Recorda aquesta sessió"
+
+msgid "Remove all individual metadata from the selection."
+msgstr "Suprimeix totes les metadades individuals de la selecció."
+
+msgid "Remove every stroke from this frame"
+msgstr "Elimina tots els traços del fotograma"
+
+msgid "Remove place names and GPS from these files and the Immich upload. Saved places stay in the roll."
+msgstr "Exclou els llocs i el GPS d’aquests fitxers i de l’enviament a l’Immich. Es conservaran al rodet."
+
+msgid "Rename"
+msgstr "Canvia el nom"
+
+msgid "Rename Frame"
+msgstr "Canvia el nom del fotograma"
+
+msgid "Rename Frame…"
+msgstr "Canvia el nom del fotograma…"
+
+msgid "Rename Roll"
+msgstr "Canvia el nom del rodet"
+
+msgid "Rename Roll…"
+msgstr "Canvia el nom del rodet…"
+
+msgid "Rename the frame"
+msgstr "Canvia el nom del fotograma"
+
+msgid "Replace photo-specific values only for the fields you change here."
+msgstr "Substitueix els valors de cada foto només als camps que canviïs aquí."
+
+msgid "Reset"
+msgstr "Restableix"
+
+msgid "Reset Colour Balance"
+msgstr "Restableix el balanç de color"
+
+msgid "Reset Curves"
+msgstr "Restableix les corbes"
+
+msgid "Reset Selective Colour"
+msgstr "Restableix el color selectiu"
+
+msgid "Resolution"
+msgstr "Resolució"
+
+msgid "Restart Negative Vibes to apply the language"
+msgstr "Reinicia el Negative Vibes per aplicar la llengua"
+
+msgid "Restore"
+msgstr "Restaura"
+
+msgid "Restore Default Preferences"
+msgstr "Restaura les preferències predeterminades"
+
+msgid "Restore Default Preferences?"
+msgstr "Vols restaurar les preferències predeterminades?"
+
+msgid "Restore Faded Colour"
+msgstr "Recupera els colors esvaïts"
+
+msgid "Retry Immich upload"
+msgstr "Torna a provar la pujada a l’Immich"
+
+msgid "Reuse this frame’s film base for all frames, including new scans."
+msgstr "Aplica aquesta base a tots els fotogrames, inclosos els escaneigs nous."
+
+msgid "Roll"
+msgstr "Rodet"
+
+msgid "Roll Analysis"
+msgstr "Anàlisi del rodet"
+
+msgid "Roll analysed from {} frames"
+msgstr "S’ha analitzat el rodet a partir de {} fotogrames"
+
+msgid "Roll name"
+msgstr "Nom del rodet"
+
+msgid "Rolls and Scanning"
+msgstr "Rodets i escaneig"
+
+msgid "Rotate Left"
+msgstr "Gira a l’esquerra"
+
+msgid "Rotate Left (Ctrl+←)"
+msgstr "Gira a l’esquerra (Ctrl+←)"
+
+msgid "Rotate Right"
+msgstr "Gira a la dreta"
+
+msgid "Rotate Right (Ctrl+→)"
+msgstr "Gira a la dreta (Ctrl+→)"
+
+msgid "Rotate left"
+msgstr "Gira a l’esquerra"
+
+msgid "Rotate right"
+msgstr "Gira a la dreta"
+
+msgid "Samples"
+msgstr "Mostres"
+
+msgid "Saturation"
+msgstr "Saturació"
+
+msgid "Save"
+msgstr "Desa"
+
+msgid "Save These Fields as Preset"
+msgstr "Desa aquests camps com a predefinit"
+
+msgid "Save and Create"
+msgstr "Desa i crea"
+
+msgid "Save changes"
+msgstr "Desa els canvis"
+
+msgid "Save this roll and start another (Ctrl+N)"
+msgstr "Desa aquest rodet i comença’n un altre (Ctrl+N)"
+
+msgid "Saved frame {frame_idx} ({w}×{h}, {dpi} dpi)"
+msgstr "S’ha desat el fotograma {frame_idx} ({w}×{h}, {dpi} ppp)"
+
+msgid "Saved sign-in"
+msgstr "Sessió desada"
+
+msgid "Saved “{} {}”. Used {} steps; red and blue follow green with correlation {:.3} and {:.3}. Gamma {:.2} / {:.2} / {:.2}."
+msgstr "S’ha desat «{} {}» amb {} passos. Correlació del vermell i el blau amb el verd de {:.3} i {:.3}. Gamma {:.2} / {:.2} / {:.2}."
+
+msgid "Saving album…"
+msgstr "S’està desant l’àlbum…"
+
+msgid "Saving scan…"
+msgstr "S’està desant l’escaneig…"
+
+msgid "Scan"
+msgstr "Escaneja"
+
+msgid "Scan All Frames"
+msgstr "Escaneja tots els fotogrames"
+
+msgid "Scan Another Roll"
+msgstr "Escaneja un altre rodet"
+
+msgid "Scan Now"
+msgstr "Escaneja ara"
+
+msgid "Scan Raw Only"
+msgstr "Escaneja només l’original"
+
+msgid "Scan Resolution"
+msgstr "Resolució d’escaneig"
+
+msgid "Scan Selected Frames"
+msgstr "Escaneja la selecció"
+
+msgid "Scan a Roll…"
+msgstr "Escaneja amb l’assistent…"
+
+msgid "Scan a target and build a profile for this scanner"
+msgstr "Escaneja una carta i crea un perfil per a aquest escàner"
+
+msgid "Scan all frames"
+msgstr "Escaneja tots els fotogrames"
+
+msgid "Scan at least one frame first"
+msgstr "Escaneja com a mínim un fotograma primer"
+
+msgid "Scan colour and black-and-white film negatives and slides."
+msgstr "Escaneja negatius i diapositives en color i en blanc i negre."
+
+msgid "Scan every selected frame or choose all scanned frames"
+msgstr "Escaneja tots els fotogrames seleccionats o tria tots els escanejats"
+
+msgid "Scan finished but there is no roll to save it in"
+msgstr "Ha acabat l’escaneig, però no hi ha cap rodet on desar-lo"
+
+msgid "Scan of the Target"
+msgstr "Escaneig de la carta"
+
+msgid "Scan the current frame (Ctrl+Return)"
+msgstr "Escaneja el fotograma actual (Ctrl+Retorn)"
+
+msgid "Scan the selected frame"
+msgstr "Escaneja el fotograma seleccionat"
+
+msgid "Scan the unexposed film base together with a step wedge exposed on the same film. Set the Film Base with the pipette on the unexposed film, and crop the frame round the wedge so it fills the cropped area end to end. The profile applies to scans made on this scanner."
+msgstr "Escaneja la base sense exposar juntament amb una falca de grisos exposada a la mateixa pel·lícula. Mesura la base amb el comptagotes sobre la zona sense exposar i ajusta el retall a la falca de punta a punta. El perfil s’aplicarà als escaneigs d’aquest escàner."
+
+msgid "Scanned"
+msgstr "Escanejat"
+
+msgid "Scanned just now: {}"
+msgstr "Escaneig recent · {}"
+
+msgid "Scanned {n} frames"
+msgstr "S’han escanejat {n} fotogrames"
+
+msgid "Scanner Blur"
+msgstr "Desenfocament de l’escàner"
+
+msgid "Scanner Not Responding"
+msgstr "L’escàner no respon"
+
+msgid "Scanner Profile"
+msgstr "Perfil de l’escàner"
+
+msgid "Scanner detected: {scanner}"
+msgstr "Escàner detectat · {scanner}"
+
+msgid "Scanner name (automatic if empty)"
+msgstr "Nom de l’escàner (automàtic si es deixa buit)"
+
+msgid "Scanner"
+msgstr "Escàner"
+
+msgid "Scanning without infrared. Only colour negatives support infrared."
+msgstr "S’està escanejant sense infraroigs. La captura infraroja només està disponible per a negatius en color."
+
+msgid "Scanning"
+msgstr "Escaneig"
+
+msgid "Scanning frame {idx} ({n} of {})"
+msgstr "S’està escanejant el fotograma {idx} ({n} de {})"
+
+msgid "Scanning this frame"
+msgstr "S’està escanejant aquest fotograma"
+
+msgid "Scanning…"
+msgstr "Escanejant…"
+
+msgid "Scans averaged to lower the noise (4 samples halve it); each is a full scan"
+msgstr "Es fa la mitjana dels escaneigs per reduir el soroll. Quatre mostres el redueixen a la meitat. Cadascuna requereix un escaneig complet."
+
+msgid "Select All"
+msgstr "Selecciona-ho tot"
+
+msgid "Selected Frames"
+msgstr "Selecció"
+
+msgid "Selected frames ({count})"
+msgstr "Selecció ({count})"
+
+msgid "Selection"
+msgstr "Selecció"
+
+msgid "Selective Colour"
+msgstr "Color selectiu"
+
+msgid "Send Each New Scan"
+msgstr "Envia cada escaneig nou"
+
+msgid "Send New Rolls to Google Photos"
+msgstr "Envia els rodets nous a Google Fotos"
+
+msgid "Send this export to Immich"
+msgstr "Envia aquesta exportació a l’Immich"
+
+msgid "Send to Google Photos"
+msgstr "Envia a Google Fotos"
+
+msgid "Sending to Immich…"
+msgstr "S’està enviant a l’Immich…"
+
+msgid "Sending {label} to Google Photos…"
+msgstr "S’està enviant {label} a Google Fotos…"
+
+msgid "Sending {pending} pictures to Google Photos…"
+msgstr "S’estan enviant {pending} fotos a Google Fotos…"
+
+msgid "Separate infrared pass"
+msgstr "Passada infraroja independent"
+
+msgid "Server URL"
+msgstr "URL del servidor"
+
+msgid "Set black, white and midtone from the picture"
+msgstr "Ajusta el negre, el blanc i els tons mitjans a partir de la imatge"
+
+msgid "Several passes are limited to {MAX_PASSES_DPI} dpi and below; this resolution scans once"
+msgstr "El límit per a diverses passades és de {MAX_PASSES_DPI} ppp. A aquesta resolució es farà una passada."
+
+msgid "Shadows"
+msgstr "Ombres"
+
+msgid "Share"
+msgstr "Comparteix"
+
+msgid "Sharpening"
+msgstr "Enfocament"
+
+msgid "Show Frames"
+msgstr "Mostra els fotogrames"
+
+msgid "Show Frames (F9)"
+msgstr "Mostra els fotogrames (F9)"
+
+msgid "Show Inspector"
+msgstr "Mostra l’inspector"
+
+msgid "Show Inspector (Shift+F9)"
+msgstr "Mostra l’inspector (Maj+F9)"
+
+msgid "Show Preview or Scan"
+msgstr "Alterna la vista prèvia i l’escaneig"
+
+msgid "Show This Guide at Start"
+msgstr "Mostra aquest assistent a l’inici"
+
+msgid "Show in Files"
+msgstr "Mostra al Fitxers"
+
+msgid "Show or hide the frames"
+msgstr "Mostra o amaga els fotogrames"
+
+msgid "Show or hide the inspector"
+msgstr "Mostra o amaga l’inspector"
+
+msgid "Show the Scan a Roll Guide"
+msgstr "Mostra l’assistent d’escaneig"
+
+msgid "Show the negative as scanned instead of the picture"
+msgstr "Mostra el negatiu tal com es va escanejar"
+
+msgid "Shown at 1:1 and applied in exports; too slow for the whole-frame preview"
+msgstr "Es mostra al 100 % i s’aplica en exportar. La vista prèvia completa l’omet per rendiment."
+
+msgid "Sign In"
+msgstr "Inicia la sessió"
+
+msgid "Sign In…"
+msgstr "Inicia la sessió…"
+
+msgid "Sign Out"
+msgstr "Tanca la sessió"
+
+msgid "Sign in again or check your Immich credentials."
+msgstr "Torna a iniciar la sessió o comprova les credencials de l’Immich."
+
+msgid "Sign in to Google Photos"
+msgstr "Inicia la sessió a Google Fotos"
+
+msgid "Sign in under Preferences, or when asked, to turn this on"
+msgstr "Inicia la sessió a Preferències o quan se’t demani per activar-ho"
+
+msgid "Sign-in method"
+msgstr "Mètode d’accés"
+
+msgid "Signed in"
+msgstr "Sessió iniciada"
+
+msgid "Signed in to Google Photos"
+msgstr "S’ha iniciat la sessió a Google Fotos"
+
+msgid "Signed in, but the sign-in could not be saved: you will be asked again next time"
+msgstr "Sessió iniciada. No s’ha pogut desar i hauràs de tornar a identificar-te la pròxima vegada."
+
+msgid "Signed in. Every picture you export is added to your library"
+msgstr "Sessió iniciada. Cada foto exportada s’afegirà a la biblioteca."
+
+msgid "Size"
+msgstr "Mida"
+
+msgid "Skipped {} frame(s) that have not been scanned"
+msgstr "Fotogrames omesos perquè no s’han escanejat · {}"
+
+msgid "Slide"
+msgstr "Diapositiva"
+
+msgid "Slide (Ektachrome, other E-6)"
+msgstr "Diapositiva (Ektachrome i altres E-6)"
+
+msgid "So other programs show the colours as intended"
+msgstr "Permet que altres aplicacions mostrin els colors correctament"
+
+msgid "Social, 1080 px"
+msgstr "Xarxes socials, 1080 px"
+
+msgid "Software"
+msgstr "Programari"
+
+msgid "Source"
+msgstr "Font"
+
+msgid "Special Instructions"
+msgstr "Instruccions especials"
+
+msgid "Start a preview as soon as the scanner is found"
+msgstr "Genera la vista prèvia en detectar l’escàner"
+
+msgid "Starting"
+msgstr "En iniciar"
+
+msgid "State or Province"
+msgstr "Província o estat"
+
+msgid "Stop"
+msgstr "Atura"
+
+msgid "Straighten"
+msgstr "Redreça"
+
+msgid "Strength"
+msgstr "Intensitat"
+
+msgid "Strong"
+msgstr "Intensa"
+
+msgid "Style"
+msgstr "Estil"
+
+msgid "Target Data"
+msgstr "Dades de la carta"
+
+msgid "Target data (.zip, .txt, .it8)"
+msgstr "Dades de la carta (.zip, .txt, .it8)"
+
+msgid "That file could not be used: {e}"
+msgstr "No s’ha pogut fer servir el fitxer. {e}"
+
+msgid "The Scan"
+msgstr "Escaneig"
+
+msgid "The author, caption and film details from Metadata (Ctrl+I)"
+msgstr "Inclou l’autor, la descripció i les dades de la pel·lícula de Metadades (Ctrl+I)"
+
+msgid "The automatic conversion, three ways. You can adjust everything afterwards."
+msgstr "Hi ha tres variants de la conversió automàtica. Després ho podràs ajustar tot."
+
+msgid "The batch code is printed on the slide, small. Turn the picture until you can read it."
+msgstr "El codi de lot està imprès en lletra petita. Gira la imatge fins que el puguis llegir."
+
+msgid "The colour Mark mode paints over what it found"
+msgstr "Color que fa servir el mode «Marca» per ressaltar la pols"
+
+msgid "The colour scan was captured without infrared"
+msgstr "S’ha capturat el color sense el canal infraroig"
+
+msgid "The current roll will be saved. The new roll starts with no frames."
+msgstr "Es desarà el rodet actual. El nou començarà sense fotogrames."
+
+msgid "The details from Metadata (Ctrl+I)"
+msgstr "Dades del gestor de metadades (Ctrl+I)"
+
+msgid "The exported file could not be read."
+msgstr "No s’ha pogut llegir el fitxer exportat."
+
+msgid "The file name is not valid: {e}"
+msgstr "El nom del fitxer no és vàlid. {e}"
+
+msgid "The frames are scanned at full resolution and exported when each one is done."
+msgstr "Cada fotograma s’escaneja a resolució completa i s’exporta en acabar."
+
+msgid "The full-quality view needs the straightening set to zero"
+msgstr "Per veure la imatge a màxima qualitat, posa el redreçament a zero"
+
+msgid "The help could not be opened"
+msgstr "No s’ha pogut obrir l’ajuda"
+
+msgid "The infrared plane does not match the colour scan: saving colour only"
+msgstr "El canal infraroig no coincideix amb la imatge en color. Només es desarà el color."
+
+msgid "The keyring is unavailable. Signed in for this session only."
+msgstr "L’anell de claus no està disponible. La sessió només durarà fins que tanquis l’aplicació."
+
+msgid "The open frame: {}"
+msgstr "Fotograma obert · {}"
+
+msgid "The picture of the film frame"
+msgstr "Imatge del fotograma"
+
+msgid "The preview could not be saved"
+msgstr "No s’ha pogut desar la vista prèvia"
+
+msgid "The roll changed before export could start"
+msgstr "El rodet ha canviat abans d’iniciar l’exportació"
+
+msgid "The roll could not be opened"
+msgstr "No s’ha pogut obrir el rodet"
+
+msgid "The roll could not be saved"
+msgstr "No s’ha pogut desar el rodet"
+
+msgid "The roll folder could not be created"
+msgstr "No s’ha pogut crear la carpeta del rodet"
+
+msgid "The scan could not be saved"
+msgstr "No s’ha pogut desar l’escaneig"
+
+msgid "The scanner is not ready"
+msgstr "L’escàner no està a punt"
+
+msgid "The scanner is recorded automatically when scanning."
+msgstr "El nom de l’escàner es registra automàticament en escanejar."
+
+msgid "The scanner reported a problem"
+msgstr "L’escàner ha comunicat un problema"
+
+msgid "The selected frames and their unshared scans will be deleted from this roll. This cannot be undone."
+msgstr "Se suprimiran els fotogrames seleccionats i els escaneigs que no comparteixen amb d’altres. Aquesta acció és irreversible."
+
+msgid "The shipped profiles cannot be changed or removed"
+msgstr "Els perfils inclosos no es poden modificar ni suprimir"
+
+msgid "The system alert sound, once when a batch ends"
+msgstr "Sona l’alerta del sistema un cop en acabar el lot"
+
+msgid "The writer stopped unexpectedly."
+msgstr "L’escriptura s’ha interromput de manera inesperada."
+
+msgid "There is no batch {} in that file. Check the code printed on the slide."
+msgstr "El fitxer no conté el lot {}. Comprova el codi imprès a la diapositiva."
+
+msgid "This Frame"
+msgstr "Aquest fotograma"
+
+msgid "This copy of Negative Vibes has no Google client. Add one under Google Photos in Preferences."
+msgstr "Aquesta còpia del Negative Vibes no inclou cap client de Google. Afegeix-lo a Google Fotos, a Preferències."
+
+msgid "This frame has no preview"
+msgstr "Aquest fotograma no té vista prèvia"
+
+msgid "This frame has not been scanned"
+msgstr "Encara no s’ha escanejat aquest fotograma"
+
+msgid "This scan has no infrared plane"
+msgstr "Aquest escaneig no té canal infraroig"
+
+msgid "This scanner takes one frame at a time. Select the frame in the holder."
+msgstr "Aquest escàner admet un fotograma cada vegada. Selecciona el que hi ha al portanegatius."
+
+msgid "This sets how the picture is turned into a positive."
+msgstr "Aquesta tria determina com es converteix la imatge en positiu."
+
+msgid "This sets the resolution and the files you get."
+msgstr "Aquesta tria determina la resolució i els fitxers resultants."
+
+msgid "Threshold"
+msgstr "Llindar"
+
+msgid "Times the normal exposure"
+msgstr "Múltiple de l’exposició normal"
+
+msgid "Title"
+msgstr "Títol"
+
+msgid "Tone"
+msgstr "To"
+
+msgid "Tone curve"
+msgstr "Corba tonal"
+
+msgid "Towards the neighbouring colours"
+msgstr "Cap als colors adjacents"
+
+msgid "Try Again"
+msgstr "Torna-ho a provar"
+
+msgid "Try the upload again"
+msgstr "Torna a provar la pujada"
+
+msgid "Turn the picture"
+msgstr "Gira la imatge"
+
+msgid "Type"
+msgstr "Tipus"
+
+msgid "Type the batch code printed on the slide first: the ZIP has the data for every batch."
+msgstr "Escriu el codi de lot de la diapositiva. El ZIP conté les dades de tots els lots."
+
+msgid "Undo"
+msgstr "Desfés"
+
+msgid "Undo Scanner Blur"
+msgstr "Compensa el desenfocament"
+
+msgid "Undoes the scanner's own measured blur, before the negative is converted."
+msgstr "Compensa el desenfocament de l’escàner abans d’invertir el negatiu."
+
+msgid "Undoes the scanner's own measured blur, before the negative is converted. Needs a 3600 dpi scan: that is the resolution the blur was measured at."
+msgstr "Compensa el desenfocament de l’escàner abans d’invertir el negatiu. Cal un escaneig a 3600 ppp, la resolució a què es va mesurar."
+
+msgid "Unexpected Immich response. Check the server address and version."
+msgstr "Resposta inesperada de l’Immich. Comprova l’adreça i la versió del servidor."
+
+msgid "Unmask"
+msgstr "Esborra la màscara"
+
+msgid "Unsharp Mask"
+msgstr "Màscara d’enfocament"
+
+msgid "Unsharp mask, on brightness only"
+msgstr "Màscara d’enfocament només sobre la lluminositat"
+
+msgid "Update metadata on duplicates"
+msgstr "Actualitza les metadades dels duplicats"
+
+msgid "Use HTTPS or explicitly allow HTTP for this server."
+msgstr "Fes servir HTTPS o permet explícitament HTTP per a aquest servidor."
+
+msgid "Use Scanner"
+msgstr "Utilitza l’escàner"
+
+msgid "Use Your Own Google Client"
+msgstr "Fes servir un client de Google propi"
+
+msgid "Use recommended resolution ({dpi} ppi)"
+msgstr "Utilitza la resolució recomanada ({dpi} ppp)"
+
+msgid "Use roll defaults again"
+msgstr "Torna als valors del rodet"
+
+msgid "Use the Protect, Heal and Unmask tools in the bottom bar. Protect keeps dust removal off fine detail; Heal repairs where you paint."
+msgstr "Fes servir les eines de la barra inferior. «Protegeix» conserva el detall fi, «Repara» corregeix allà on pintis i «Esborra la màscara» elimina traços."
+
+msgid "Use the final Immich server address. Redirects are disabled."
+msgstr "Fes servir l’adreça final de l’Immich. Les redireccions estan desactivades."
+
+msgid "Use this base for the roll"
+msgstr "Fes servir aquesta base a tot el rodet"
+
+msgid "Use {}"
+msgstr "Fes servir {}"
+
+msgid "Use ~/Pictures/Scans/<roll>"
+msgstr "Fes servir ~/Pictures/Scans/<rodet>"
+
+msgid "Used for the final scan. The preview is always quick and small."
+msgstr "Per a l’escaneig final. La vista prèvia es genera sempre a baixa resolució."
+
+msgid "View"
+msgstr "Vista"
+
+msgid "Wait for the current export or upload to finish before closing."
+msgstr "Espera que acabi l’exportació o la pujada abans de tancar."
+
+msgid "Wait for the current scan, import or analysis to finish"
+msgstr "Espera que acabi l’escaneig, la importació o l’anàlisi en curs"
+
+msgid "Wait for the upload to finish before disconnecting."
+msgstr "Espera que acabi la pujada per desconnectar-te."
+
+msgid "Waiting for Immich"
+msgstr "S’està esperant l’Immich"
+
+msgid "Waiting for you to finish in the browser…"
+msgstr "S’està esperant que acabis al navegador…"
+
+msgid "Waiting…"
+msgstr "En espera…"
+
+msgid "Warmer"
+msgstr "Més càlid"
+
+msgid "Warmer skin"
+msgstr "Pell més càlida"
+
+msgid "Web, 2048 px"
+msgstr "Web, 2048 px"
+
+msgid "Wedge Steps"
+msgstr "Passos de la falca"
+
+msgid "What a new roll starts with"
+msgstr "Valors inicials per a cada rodet nou"
+
+msgid "What are the scans for?"
+msgstr "Per a què faràs servir els escaneigs?"
+
+msgid "What are you scanning?"
+msgstr "Què escanejaràs?"
+
+msgid "When off, place names and GPS stay in this roll and are not sent to Immich."
+msgstr "Si ho desactives, els llocs i el GPS queden al rodet i no s’envien a l’Immich."
+
+msgid "White"
+msgstr "Blanc"
+
+msgid "White Point"
+msgstr "Punt blanc"
+
+msgid "Whole Roll"
+msgstr "Tot el rodet"
+
+msgid "With the effect of a coloured filter on black and white film"
+msgstr "Simula un filtre de color sobre pel·lícula en blanc i negre"
+
+msgid "Without a scanner"
+msgstr "Sense escàner"
+
+msgid "Works out which batch the scan matches best"
+msgstr "Calcula quin lot coincideix més amb l’escaneig"
+
+msgid "Yellow"
+msgstr "Groc"
+
+msgid "Yellow filter"
+msgstr "Filtre groc"
+
+msgid "Your Film Profiles"
+msgstr "Els teus perfils de pel·lícula"
+
+msgid "Zoom In (Ctrl++)"
+msgstr "Apropa (Ctrl++)"
+
+msgid "Zoom Out (Ctrl+−)"
+msgstr "Allunya (Ctrl+−)"
+
+msgid "Zoom in"
+msgstr "Apropa"
+
+msgid "Zoom out"
+msgstr "Allunya"
+
+msgid "Zoom to 1:1 or more for the full-quality view"
+msgstr "Amplia al 100 % o més per veure la imatge a màxima qualitat"
+
+msgid "\nAfter each scan, advance the film and choose the final scan in the banner. A preview runs first."
+msgstr "\nDesprés de cada escaneig, avança la pel·lícula i tria l’escaneig final a l’avís. Primer es genera una vista prèvia."
+
+msgid "\nThe scanner has not answered for 30 seconds. Press Stop, switch the scanner off and on again, and try again."
+msgstr "\nL’escàner fa 30 segons que no respon. Prem «Atura», apaga’l, engega’l i torna-ho a provar."
+
+msgid "frame {n}"
+msgstr "fotograma {n}"
+
+msgid "in Google Photos"
+msgstr "a Google Fotos"
+
+msgid "pass {} of {total}"
+msgstr "passada {} de {total}"
+
+msgid "pass {} of {total}, long exposure"
+msgstr "passada {} de {total}, exposició llarga"
+
+msgid "unknown"
+msgstr "desconegut"
+
+msgid "unknown scanner"
+msgstr "escàner desconegut"
+
+msgid "upload failed: {message}"
+msgstr "error de pujada · {message}"
+
+msgid "uploading to Google Photos…"
+msgstr "s’està pujant a Google Fotos…"
+
+msgid "waiting to upload"
+msgstr "pendent de pujar"
+
+msgid "{active} export(s) in progress"
+msgstr "Exportacions en curs · {active}"
+
+msgid "{count} selected"
+msgstr "{count} seleccionats"
+
+msgid "{dpi} ppi"
+msgstr "{dpi} ppp"
+
+msgid "{d} ppi · {w:.0} × {h:.0} px"
+msgstr "{d} ppp · {w:.0} × {h:.0} px"
+
+msgid "{label} was exported but not sent to Google Photos: {message}"
+msgstr "S’ha exportat {label}, però ha fallat l’enviament a Google Fotos. {message}"
+
+msgid "{names} is not available. Check that it is switched on and connected."
+msgstr "{names} no està disponible. Comprova que estigui encès i connectat."
+
+msgid "{scanned} of {total} frame(s) scanned.{}{}"
+msgstr "Fotogrames escanejats · {scanned} de {total}.{}{}"
+
+msgid "{title} (rejected)"
+msgstr "{title} (rebutjat)"
+
+msgid "{w} × {h} px, {} as 16-bit colour"
+msgstr "{w} × {h} px, {} en color de 16 bits"
+
+msgid "{w} × {h} px, {} as 16-bit colour and infrared"
+msgstr "{w} × {h} px, {} en color de 16 bits amb infraroigs"
+
+msgid "{} batches in that file. Type the code printed on the slide: it is in the picture above."
+msgstr "El fitxer conté {} lots. Escriu el codi de la diapositiva de la imatge superior."
+
+msgid "{} frame(s) scanned. The raw scans are in the roll, and the exported pictures are in\n{}"
+msgstr "Fotogrames escanejats · {}. Els originals són al rodet i les fotos exportades es troben a\n{}"
+
+msgid "{} of {} — {}"
+msgstr "{} de {} · {}"
+
+msgid "{} scans of the frame in all, lined up and merged"
+msgstr "S’alinearan i combinaran {} escaneigs per fotograma"
+
+msgid "~/Pictures/Scans/&lt;roll&gt; (default)"
+msgstr "~/Pictures/Scans/&lt;rodet&gt; (predeterminada)"

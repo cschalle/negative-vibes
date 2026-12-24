@@ -1,6 +1,7 @@
 //! Levels and curves: widgets that are dragged, with live preview while the
 //! mouse is down and one undo step when it is released.
 
+use crate::i18n::tr;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -147,7 +148,7 @@ impl Window {
 
         let tabs = gtk::Box::builder().css_classes(["linked"]).homogeneous(true).build();
         let mut first: Option<gtk::ToggleButton> = None;
-        for (ch, name) in [(0u8, "Master"), (1, "Red"), (2, "Green"), (3, "Blue")] {
+        for (ch, name) in [(0u8, tr("Master")), (1, tr("Red")), (2, tr("Green")), (3, tr("Blue"))] {
             let b = gtk::ToggleButton::builder().label(name).active(ch == 0).build();
             if let Some(f) = &first {
                 b.set_group(Some(f));
@@ -170,7 +171,7 @@ impl Window {
 
         let area = gtk::DrawingArea::builder().content_width(240).content_height(240).halign(gtk::Align::Center).build();
         area.add_css_class("card");
-        area.set_tooltip_text(Some("Click to add a point, drag to move it, right-click to remove it"));
+        area.set_tooltip_text(Some(tr("Click to add a point, drag to move it, right-click to remove it")));
 
         let weak = self.downgrade();
         area.set_draw_func(move |area, cr, w, h| {
@@ -301,7 +302,7 @@ impl Window {
         });
         area.add_controller(remove);
 
-        let reset = gtk::Button::builder().label("Reset Curves").halign(gtk::Align::End).build();
+        let reset = gtk::Button::builder().label(tr("Reset Curves")).halign(gtk::Align::End).build();
         let weak = self.downgrade();
         reset.connect_clicked(move |_| {
             if let Some(win) = weak.upgrade() {

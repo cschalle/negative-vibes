@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="getting-started" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="start"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Crea un carrete, escanea una foto y vuelve a abrirla más tarde.</desc>
+  </info>
+  <title>Tu primer carrete</title>
+  <p>Pulsa <gui>Nuevo carrete…</gui> en la parte superior izquierda o <key>Ctrl+N</key>. Escribe un nombre reconocible y comprueba la carpeta que aparece debajo. Si ya hay un carrete abierto, <gui>Guardar y crear</gui> guarda sus cambios y empieza uno vacío. Si falla el guardado, se mantiene abierto el anterior.</p>
+  <p>Usa el lápiz junto al nombre para cambiarlo. La carpeta .nvroll conserva su ubicación. Pulsa <key>Ctrl+O</key> para seleccionar la carpeta de un carrete guardado. Dos carretes con el mismo nombre reciben carpetas distintas.</p>
+  <p>Elige el tipo de película, inserta el negativo y pulsa <gui>Vista previa</gui>. Marca el encuadre y pulsa <gui>Escanear</gui>. Si prefieres ir paso a paso, abre <gui>Escanear con el asistente…</gui> en el menú principal.</p>
+  <p>También puedes elegir <gui>Abrir escaneos originales…</gui>. La aplicación copia las capturas a un carrete nuevo o al que acabas de crear si sigue vacío. Los archivos de origen se conservan.</p>
+</page>

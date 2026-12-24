@@ -3,6 +3,7 @@
 //! scans, and says where the files went. It drives the same actions the main
 //! window has, so everything it does can also be done by hand afterwards.
 
+use crate::i18n::tr;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -93,26 +94,29 @@ impl Window {
         };
 
         // 1. Film
-        let (p1, g1) = page("What are you scanning?", "This sets how the picture is turned into a positive.");
-        let type_row = adw::ComboRow::builder().title("Film Type").model(&gtk::StringList::new(&TYPES.map(|t| t.0))).build();
-        let stock_row = adw::ComboRow::builder().title("Film Stock").subtitle("Pick the film if it is listed; otherwise leave the generic one").build();
-        let frames_row =
-            adw::SpinRow::builder().title("Frames").subtitle("How many frames are on the strip or roll").adjustment(&gtk::Adjustment::new(6.0, 1.0, 100.0, 1.0, 6.0, 0.0)).build();
-        let start_row = adw::SwitchRow::builder().title("Show This Guide at Start").active(self.imp().prefs.borrow().guided_on_start).build();
+        let (p1, g1) = page(tr("What are you scanning?"), tr("This sets how the picture is turned into a positive."));
+        let type_row = adw::ComboRow::builder().title(tr("Film Type")).model(&gtk::StringList::new(&TYPES.map(|t| tr(t.0)))).build();
+        let stock_row = adw::ComboRow::builder().title(tr("Film Stock")).subtitle(tr("Pick the film if it is listed; otherwise leave the generic one")).build();
+        let frames_row = adw::SpinRow::builder()
+            .title(tr("Frames"))
+            .subtitle(tr("How many frames are on the strip or roll"))
+            .adjustment(&gtk::Adjustment::new(6.0, 1.0, 100.0, 1.0, 6.0, 0.0))
+            .build();
+        let start_row = adw::SwitchRow::builder().title(tr("Show This Guide at Start")).active(self.imp().prefs.borrow().guided_on_start).build();
         for r in [type_row.upcast_ref::<gtk::Widget>(), stock_row.upcast_ref(), frames_row.upcast_ref(), start_row.upcast_ref()] {
             g1.add(r);
         }
         // 2. Purpose
-        let (p2, g2) = page("What are the scans for?", "This sets the resolution and the files you get.");
-        let mut names: Vec<String> = Purpose::ALL.iter().map(|p| format!("{} — {}", p.name(), p.description())).collect();
-        names.push("Custom — keep the settings as they are".to_owned());
-        let purpose_row = adw::ComboRow::builder().title("Purpose").model(&gtk::StringList::new(&names.iter().map(String::as_str).collect::<Vec<_>>())).build();
+        let (p2, g2) = page(tr("What are the scans for?"), tr("This sets the resolution and the files you get."));
+        let mut names: Vec<String> = Purpose::ALL.iter().map(|p| format!("{} — {}", tr(p.name()), tr(p.description()))).collect();
+        names.push(tr("Custom — keep the settings as they are").to_owned());
+        let purpose_row = adw::ComboRow::builder().title(tr("Purpose")).model(&gtk::StringList::new(&names.iter().map(String::as_str).collect::<Vec<_>>())).build();
         g2.add(&purpose_row);
         // 3. Preview
-        let (p3, g3) = page("Preview the film", "Put the film in its holder, then preview. The frames are found for you.");
-        let preview_btn = gtk::Button::builder().label("Preview Film").halign(gtk::Align::Start).css_classes(["suggested-action", "pill"]).build();
+        let (p3, g3) = page(tr("Preview the film"), tr("Put the film in its holder, then preview. The frames are found for you."));
+        let preview_btn = gtk::Button::builder().label(tr("Preview Film")).halign(gtk::Align::Start).css_classes(["suggested-action", "pill"]).build();
         let preview_status = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["dim-label"]).margin_top(8).build();
-        let preview_stop = gtk::Button::builder().label("Stop").halign(gtk::Align::Start).build();
+        let preview_stop = gtk::Button::builder().label(tr("Stop")).halign(gtk::Align::Start).build();
         let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         row.append(&preview_btn);
@@ -121,13 +125,13 @@ impl Window {
         b.append(&preview_status);
         g3.add(&b);
         // 4. Look
-        let (p4, g4) = page("Choose a look", "The automatic conversion, three ways. You can adjust everything afterwards.");
+        let (p4, g4) = page(tr("Choose a look"), tr("The automatic conversion, three ways. You can adjust everything afterwards."));
         let look_box = gtk::Box::builder().orientation(gtk::Orientation::Horizontal).spacing(12).homogeneous(true).build();
         g4.add(&look_box);
         // 5. Scan
-        let (p5, g5) = page("Scan", "The frames are scanned at full resolution and exported when each one is done.");
-        let scan_btn = gtk::Button::builder().label("Scan").halign(gtk::Align::Start).css_classes(["suggested-action", "pill"]).build();
-        let stop_btn = gtk::Button::builder().label("Stop").halign(gtk::Align::Start).build();
+        let (p5, g5) = page(tr("Scan"), tr("The frames are scanned at full resolution and exported when each one is done."));
+        let scan_btn = gtk::Button::builder().label(tr("Scan")).halign(gtk::Align::Start).css_classes(["suggested-action", "pill"]).build();
+        let stop_btn = gtk::Button::builder().label(tr("Stop")).halign(gtk::Align::Start).build();
         let scan_status = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["dim-label"]).margin_top(8).build();
         let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
@@ -137,10 +141,10 @@ impl Window {
         b.append(&scan_status);
         g5.add(&b);
         // 6. Done
-        let (p6, g6) = page("Done", "");
+        let (p6, g6) = page(tr("Done"), "");
         let done_label = gtk::Label::builder().wrap(true).xalign(0.0).build();
-        let open_btn = gtk::Button::builder().label("Open Folder").halign(gtk::Align::Start).build();
-        let again_btn = gtk::Button::builder().label("Scan Another Roll").halign(gtk::Align::Start).build();
+        let open_btn = gtk::Button::builder().label(tr("Open Folder")).halign(gtk::Align::Start).build();
+        let again_btn = gtk::Button::builder().label(tr("Scan Another Roll")).halign(gtk::Align::Start).build();
         let b = gtk::Box::new(gtk::Orientation::Vertical, 8);
         b.append(&done_label);
         b.append(&open_btn);
@@ -151,11 +155,11 @@ impl Window {
         for (i, p) in [&p1, &p2, &p3, &p4, &p5, &p6].into_iter().enumerate() {
             stack.add_named(p, Some(&i.to_string()));
         }
-        let back = gtk::Button::builder().label("Back").build();
-        let next = gtk::Button::builder().label("Next").css_classes(["suggested-action"]).build();
+        let back = gtk::Button::builder().label(tr("Back")).build();
+        let next = gtk::Button::builder().label(tr("Next")).css_classes(["suggested-action"]).build();
         let title = gtk::Label::builder().css_classes(["heading"]).build();
-        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text("Close Guide (Esc)").css_classes(["flat"]).build();
-        close.update_property(&[gtk::accessible::Property::Label("Close Guide")]);
+        let close = gtk::Button::builder().icon_name("window-close-symbolic").tooltip_text(tr("Close Guide (Esc)")).css_classes(["flat"]).build();
+        close.update_property(&[gtk::accessible::Property::Label(tr("Close Guide"))]);
         let header = adw::HeaderBar::builder().show_end_title_buttons(false).show_start_title_buttons(false).title_widget(&title).build();
         header.pack_start(&back);
         header.pack_end(&close);
@@ -203,7 +207,8 @@ impl Window {
             Rc::new(move || {
                 let t = TYPES[(g.type_row.selected() as usize).min(3)].1;
                 let list = stocks_for(t);
-                let labels: Vec<String> = list.iter().map(|p| if p.vendor == "Generic" { format!("Generic {}", p.name) } else { format!("{} {}", p.vendor, p.name) }).collect();
+                let labels: Vec<String> =
+                    list.iter().map(|p| if p.vendor == "Generic" { tr_format!("Generic {}", tr(&p.name)) } else { format!("{} {}", p.vendor, p.name) }).collect();
                 g.stock_row.set_model(Some(&gtk::StringList::new(&labels.iter().map(String::as_str).collect::<Vec<_>>())));
                 *g.stocks.borrow_mut() = list;
             })
@@ -230,10 +235,10 @@ impl Window {
             Rc::new(move |step: usize| {
                 g.step.set(step);
                 g.stack.set_visible_child_name(&step.to_string());
-                g.title.set_label(&format!("{} of {} — {}", step + 1, STEPS.len(), STEPS[step]));
+                g.title.set_label(&tr_format!("{} of {} — {}", step + 1, STEPS.len(), tr(STEPS[step])));
                 g.back.set_sensitive(step > 0 && step < 5);
                 g.next.set_visible(step < 5);
-                g.next.set_label(if step == 4 { "Finish" } else { "Next" });
+                g.next.set_label(if step == 4 { tr("Finish") } else { tr("Next") });
                 if let Some(win) = weak.upgrade() {
                     win.guide_refresh(&g);
                 }
@@ -258,7 +263,7 @@ impl Window {
             preview_btn.connect_clicked(move |_| {
                 if let Some(win) = weak.upgrade() {
                     if win.imp().busy.get() || !win.device_ready() {
-                        win.show_toast("The scanner is not ready");
+                        win.show_toast(tr("The scanner is not ready"));
                     } else {
                         win.imp().guide_action.set(true);
                         win.start_preview();
@@ -299,16 +304,21 @@ impl Window {
                     gio::prelude::ActionGroupExt::activate_action(&win, "show-in-files", Some(&dir.display().to_string().to_variant()));
                 }
             });
-            let show = show.clone();
-            again_btn.connect_clicked(move |_| show(0));
+            let weak = self.downgrade();
+            again_btn.connect_clicked(move |_| {
+                if let Some(win) = weak.upgrade() {
+                    win.roll_name_dialog(false, true);
+                }
+            });
         }
 
         // The status follows what the window is doing.
         {
             let (g, weak) = (g.clone(), self.downgrade());
+            let panel = content.clone().upcast::<gtk::Widget>();
             glib::timeout_add_local(std::time::Duration::from_millis(500), move || {
                 let Some(win) = weak.upgrade() else { return glib::ControlFlow::Break };
-                if win.imp().guide.borrow().is_none() {
+                if win.imp().guide.borrow().as_ref() != Some(&panel) {
                     return glib::ControlFlow::Break;
                 }
                 win.guide_refresh(&g);
@@ -358,7 +368,7 @@ impl Window {
                 let t = TYPES[(g.type_row.selected() as usize).min(3)].1;
                 let Some(profile) = g.stocks.borrow().get(g.stock_row.selected() as usize).cloned() else { return false };
                 if imp.roll_root.borrow().is_none() && self.ensure_roll_and_frame(false).is_none() {
-                    self.show_toast("Could not create a roll");
+                    self.show_toast(tr("Could not create a roll"));
                     return false;
                 }
                 if let Some(roll) = imp.roll.borrow_mut().as_mut() {
@@ -368,6 +378,9 @@ impl Window {
                 self.schedule_autosave();
                 let sel = *imp.selected_frame.borrow();
                 self.load_params_for(sel);
+                if !t.supports_infrared() {
+                    self.show_toast(super::scan_settings::infrared_warning());
+                }
                 true
             }
             1 => {
@@ -383,7 +396,7 @@ impl Window {
             }
             2 => {
                 if !imp.preview_ready.get() {
-                    self.show_toast("Preview the film first");
+                    self.show_toast(tr("Preview the film first"));
                     return false;
                 }
                 true
@@ -391,7 +404,7 @@ impl Window {
             3 => true,
             4 => {
                 if self.guide_scanned() == 0 {
-                    self.show_toast("Scan at least one frame first");
+                    self.show_toast(tr("Scan at least one frame first"));
                     return false;
                 }
                 true
@@ -411,13 +424,13 @@ impl Window {
             2 => {
                 let frames = imp.roll.borrow().as_ref().map_or(0, |r| r.frames.iter().filter(|f| f.preview.is_some()).count());
                 let text = if !self.device_ready() {
-                    "No scanner is ready. Choose one in the main menu, or check that it is switched on and connected.".to_owned()
+                    tr("No scanner is ready. Choose one in the main menu, or check that it is switched on and connected.").to_owned()
                 } else if imp.busy.get() {
-                    format!("Previewing…{}", self.stuck_hint())
+                    tr_format!("Previewing…{}", self.stuck_hint())
                 } else if imp.preview_ready.get() {
-                    format!("Preview ready. {frames} frame(s) found. Check the frame rectangles on the picture, then press Next.")
+                    tr_format!("Preview ready. {frames} frame(s) found. Check the frame rectangles on the picture, then press Next.", frames = frames)
                 } else {
-                    "Press Preview Film.".to_owned()
+                    tr("Press Preview Film.").to_owned()
                 };
                 g.preview_status.set_label(&text);
                 // Always clickable: leaving explains what is missing, rather than a greyed button that says nothing.
@@ -435,10 +448,12 @@ impl Window {
                 let manual = imp.manual_advance.get();
                 // A one-frame window sees one frame at a time: the count comes from step 1.
                 let total = if manual { total.max(g.frames_row.value() as usize) } else { total };
-                g.scan_status.set_label(&format!(
+                g.scan_status.set_label(&tr_format!(
                     "{scanned} of {total} frame(s) scanned.{}{}",
-                    if imp.busy.get() { " Scanning…" } else { "" },
-                    if manual { "\nThis scanner takes one frame at a time: after each scan, move the film to the next frame and press Scan Next Frame in the banner." } else { "" }
+                    if imp.busy.get() { tr(" Scanning…") } else { "" },
+                    if manual { tr("\nAfter each scan, advance the film and choose the final scan in the banner. A preview runs first.") } else { "" },
+                    scanned = scanned,
+                    total = total
                 ));
                 if imp.busy.get() {
                     let hint = self.stuck_hint();
@@ -450,7 +465,11 @@ impl Window {
             }
             5 => {
                 let dir = self.export_folder(&self.export_settings());
-                g.done_label.set_label(&format!("{} frame(s) scanned. The raw scans are in the roll, and the exported pictures are in\n{}", self.guide_scanned(), dir.display()));
+                g.done_label.set_label(&tr_format!(
+                    "{} frame(s) scanned. The raw scans are in the roll, and the exported pictures are in\n{}",
+                    self.guide_scanned(),
+                    dir.display()
+                ));
             }
             _ => {
                 g.next.set_sensitive(true);
@@ -461,7 +480,7 @@ impl Window {
     /// What to say when the scanner has gone quiet in the middle of a job.
     fn stuck_hint(&self) -> &'static str {
         let silent = self.imp().last_scan_event.get().is_some_and(|t| t.elapsed() > std::time::Duration::from_secs(30));
-        if silent { "\nThe scanner has not answered for 30 seconds. Press Stop, switch the scanner off and on again, and try again." } else { "" }
+        if silent { tr("\nThe scanner has not answered for 30 seconds. Press Stop, switch the scanner off and on again, and try again.") } else { "" }
     }
 
     /// Three thumbnails of the picture in the three looks; clicking one applies it to the roll.
@@ -482,7 +501,7 @@ impl Window {
             let pic = gtk::Picture::for_paintable(&texture);
             pic.set_content_fit(gtk::ContentFit::Contain);
             pic.set_size_request(160, 110);
-            let label = gtk::Label::new(Some(look.name()));
+            let label = gtk::Label::new(Some(tr(look.name())));
             let inner = gtk::Box::new(gtk::Orientation::Vertical, 6);
             inner.append(&pic);
             inner.append(&label);

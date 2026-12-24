@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="guide" id="index" xml:lang="es">
+  <info>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Digitaliza negativos y diapositivas. Conserva los originales y cambia el revelado cuando quieras.</desc>
+  </info>
+  <title>Negative Vibes</title>
+  <p>Digitaliza negativos y diapositivas. Conserva los originales y cambia el revelado cuando quieras.</p>
+  <links type="topic" group="start"><title>Primeros pasos</title></links>
+  <links type="topic" group="scan"><title>Escaneo</title></links>
+  <links type="topic" group="develop"><title>Revelado</title></links>
+  <links type="topic" group="output"><title>Guardar y compartir</title></links>
+  <links type="topic" group="reference"><title>Referencia y ayuda</title></links>
+</page>

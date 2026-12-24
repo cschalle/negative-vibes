@@ -4,6 +4,7 @@
 //! strokes belong to the frame and are kept as fractions of the scan, so
 //! they hold at any zoom, in the loupe, and in an export.
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 use nv_process::Stroke;
@@ -77,7 +78,7 @@ impl Window {
             _ => return,
         }
         if params.dust.mode == nv_process::DustMode::Off {
-            self.show_toast("Dust removal is off: turn it on in the Detail page to see the masks work");
+            self.show_toast(tr("Dust removal is off: turn it on in the Detail page to see the masks work"));
         }
         self.commit_params(params);
         self.queue_overlay();

@@ -7,7 +7,8 @@
     <desc>Let the guide take you from film to finished pictures.</desc>
   </info>
   <title>Scan your first roll</title>
-  <p>The quickest way to scan is the <gui>Scan a Roll</gui> guide. It opens when the application starts, and you can open it again from the main menu.</p>
+  <p>Click <gui>New Roll…</gui> or press <keyseq><key>Ctrl</key><key>N</key></keyseq> and give the roll a name. Save and Create writes the current roll to disk before opening an empty one. Use the pencil to rename a roll without moving its folder. Choose its .nvroll folder with <keyseq><key>Ctrl</key><key>O</key></keyseq> to reopen it.</p>
+  <p>To scan step by step, choose <gui>Scan a Roll…</gui> in the main menu. You can also set the guide to open at startup in Preferences.</p>
   <steps>
     <item><p>Put the film in its holder and the holder in the scanner. Switch the scanner on and wait until the window says the scanner is ready.</p></item>
     <item><p>In <gui>Film</gui>, choose the type of film (colour negative, black and white negative, slide or Kodachrome slide), the film stock if it is listed, and how many frames there are. Press <gui>Next</gui>.</p></item>

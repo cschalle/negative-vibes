@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="orientation" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Corrige la orientación de uno o varios negativos.</desc>
+  </info>
+  <title>Giros y encuadre</title>
+  <p>Selecciona los fotogramas y usa <key>Ctrl+←</key> o <key>Ctrl+→</key> para girarlos un cuarto de vuelta. El menú contextual también permite voltearlos en horizontal o vertical.</p>
+  <p>En <gui>Conversión</gui>, usa <gui>Enderezar</gui> para corregir unos grados. El revelado amplía ligeramente la imagen para cubrir las esquinas. Comprueba los bordes a tamaño completo.</p>
+</page>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="dust" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Elige la detección por infrarrojos o por software.</desc>
+  </info>
+  <title>Polvo y arañazos</title>
+  <p>Para un negativo de color, en <gui>Escáner</gui> activa <gui>Capturar infrarrojos</gui> antes de digitalizar si el controlador lo permite. Después abre <gui>Detalle</gui> y revisa las marcas antes de aplicar la corrección.</p>
+  <p>Para negativos en blanco y negro o diapositivas, incluido Kodachrome, la detección infrarroja está bloqueada aunque el archivo ya contenga el canal IR. En estos casos, y si falta el canal, puedes seleccionar la detección por software. Empieza con poca sensibilidad para conservar la textura. En el menú inferior puedes proteger un detalle, reparar una mota o retirar una máscara.</p>
+  <p>La alineación automática busca las motas compartidas por las dos pasadas. Para las marcas grandes, el programa toma el grano de zonas limpias cercanas. Revisa el resultado al 100 %. Si prefieres retocar la foto en otro editor, <link xref="export">exporta la foto con su máscara</link>.</p>
+</page>

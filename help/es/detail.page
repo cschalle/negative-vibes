@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="detail" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Evalúa los cambios al tamaño real.</desc>
+  </info>
+  <title>Nitidez y ruido</title>
+  <p>Usa <key>Ctrl+1</key> para examinar los píxeles y la lupa para comparar texturas. En <gui>Detalle</gui> ajusta primero la reducción de ruido y aumenta la nitidez poco a poco. Si aparecen halos, reduce la intensidad.</p>
+  <p>La corrección del desenfoque del escáner depende de la resolución de captura. Un archivo importado puede carecer de ese dato.</p>
+</page>

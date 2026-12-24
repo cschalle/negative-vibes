@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="preferences" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="reference"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Elige idioma, aspecto y valores para nuevos carretes.</desc>
+  </info>
+  <title>Preferencias e idioma</title>
+  <p>Abre <gui>Preferencias</gui> con <key>Ctrl+,</key>. Selecciona castellano, català, inglés o el idioma del sistema y reinicia la aplicación. Puedes cambiar el aspecto general y activar el asistente inicial.</p>
+  <p>Revisa los valores de escaneo y exportación para carretes nuevos. Un carrete guardado conserva sus propios ajustes. Los perfiles de película siguen disponibles al cambiar de idioma.</p>
+</page>

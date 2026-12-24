@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="google-photos" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Configura la subida opcional a una biblioteca de Google.</desc>
+  </info>
+  <title>Google Fotos</title>
+  <p>En <gui>Preferencias</gui> abre Google Fotos e inicia sesión si quieres añadir fotos a la biblioteca. Si la compilación no tiene un cliente OAuth instalado, introduce los datos de tu propio cliente de escritorio. Las credenciales y permisos de Google son independientes de Immich.</p>
+  <p>Comprueba las opciones de subida y creación de álbum en <gui>Exportar</gui>. Puedes mantener solo la copia local desactivando el envío. El estado de la subida se muestra junto al archivo en la cola.</p>
+</page>

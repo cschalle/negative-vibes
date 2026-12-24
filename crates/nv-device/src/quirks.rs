@@ -43,6 +43,10 @@ pub struct DeviceQuirks {
     #[serde(rename = "ir-registered", default)]
     pub ir_registered: bool,
 
+    /// The separate IR source must be acquired in RGB mode.
+    #[serde(rename = "ir-via-rgb", default)]
+    pub ir_via_rgb: bool,
+
     #[serde(rename = "exposure-option")]
     pub exposure_option: Option<String>,
 

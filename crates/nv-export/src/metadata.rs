@@ -27,6 +27,12 @@ pub struct Metadata {
     pub credit: String,
     pub source: String,
     pub instructions: String,
+    pub place: String,
+    /// Decimal latitude, longitude. Kept in the roll even for private places.
+    pub gps: String,
+    pub private_location: bool,
+    /// A manual scanner name, mainly for imported files.
+    pub scanner: String,
     pub city: String,
     pub province: String,
     pub country: String,
@@ -56,6 +62,10 @@ impl Metadata {
             credit: t(&self.credit),
             source: t(&self.source),
             instructions: t(&self.instructions),
+            place: t(&self.place),
+            gps: t(&self.gps),
+            private_location: self.private_location,
+            scanner: t(&self.scanner),
             city: t(&self.city),
             province: t(&self.province),
             country: t(&self.country),
@@ -66,9 +76,111 @@ impl Metadata {
         }
     }
 
+    pub fn coordinates(&self) -> Option<[f64; 2]> {
+        parse_coordinates(&self.gps)
+    }
+
+    /// The one boundary shared by local files, XMP sidecars and cloud metadata.
+    pub fn for_export(&self) -> Self {
+        let mut m = self.cleaned();
+        if m.private_location {
+            m.place.clear();
+            m.city.clear();
+            m.province.clear();
+            m.country.clear();
+            m.gps.clear();
+        }
+        m
+    }
+
     /// Keywords as typed, separated by commas or semicolons.
     pub fn parse_keywords(text: &str) -> Vec<String> {
         text.split([',', ';', '\n']).map(|k| k.trim().to_owned()).filter(|k| !k.is_empty()).collect()
+    }
+}
+
+/// Parse pasted coordinates without contacting a map service. Prefer an
+/// explicit OpenStreetMap marker over the centre of its viewport.
+pub fn parse_coordinates(text: &str) -> Option<[f64; 2]> {
+    let text = text.trim();
+    let (a, b) = if text.starts_with("https://www.openstreetmap.org/") || text.starts_with("https://openstreetmap.org/") {
+        let marker = |key| text.split(['?', '&', '#']).find_map(|part| part.strip_prefix(key));
+        match (marker("mlat="), marker("mlon=")) {
+            (Some(a), Some(b)) => (a, b),
+            (None, None) => {
+                let mut centre = marker("map=")?.split('/').skip(1);
+                (centre.next()?, centre.next()?)
+            }
+            _ => return None,
+        }
+    } else {
+        let text = text.strip_prefix("geo:").map_or(text, |gps| gps.split('?').next().unwrap_or_default());
+        text.split_once(';').or_else(|| text.split_once(',')).or_else(|| text.split_once(char::is_whitespace))?
+    };
+    let number = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok();
+    let (lat, lon) = (number(a)?, number(b)?);
+    (lat.abs() <= 90.0 && lon.abs() <= 180.0).then_some([lat, lon])
+}
+
+fn xmp_coordinate(value: f64, positive: char, negative: char) -> String {
+    let direction = if value < 0.0 { negative } else { positive };
+    let minutes = (value.abs() * 60.0 * 1_000_000.0).round() as u64;
+    let degrees = minutes / 60_000_000;
+    let fraction = (minutes % 60_000_000) as f64 / 1_000_000.0;
+    format!("{degrees},{fraction:.6}{direction}")
+}
+
+/// Only explicitly edited fields override the roll. An empty string is a
+/// real per-frame value; None means to keep following the roll.
+macro_rules! overrides {
+    ($($field:ident: $ty:ty),+ $(,)?) => {
+        #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+        #[serde(default)]
+        pub struct Overrides {
+            $(#[serde(skip_serializing_if="Option::is_none")] pub $field: Option<$ty>,)+
+        }
+        impl Metadata {
+            /// A mixed selection shows only common fields. Editing a single
+            /// row must not copy unrelated values from the first photograph.
+            pub fn retain_common(&mut self, other: &Self) {
+                $(if self.$field != other.$field { self.$field = Default::default(); })+
+            }
+        }
+        impl Overrides {
+            pub fn is_empty(&self) -> bool { $(self.$field.is_none())&&+ }
+            pub fn apply_to(&self, meta: &mut Metadata) {
+                $(if let Some(value) = &self.$field { meta.$field = value.clone(); })+
+            }
+            pub fn edit(&mut self, before: &Metadata, after: &Metadata, roll: &Metadata) {
+                $(if before.$field != after.$field {
+                    self.$field = (after.$field != roll.$field).then(|| after.$field.clone());
+                })+
+            }
+            pub fn clear_changes(&mut self, before: &Metadata, after: &Metadata) {
+                $(if before.$field != after.$field { self.$field = None; })+
+            }
+        }
+    };
+}
+
+overrides! {
+    creator:String, title:String, headline:String, caption:String, keywords:Vec<String>,
+    copyright:String, credit:String, source:String, instructions:String, place:String,
+    city:String, province:String, country:String, gps:String, private_location:bool,
+    date_taken:String, camera:String, lens:String, film_stock:String, scanner:String,
+}
+
+impl Overrides {
+    /// A reused place replaces the entire previous address, including
+    /// coordinates that were different and therefore invisible in a group.
+    /// None restores inheritance when updating the whole roll.
+    pub fn replace_location(&mut self, place: Option<&Metadata>) {
+        self.place = place.map(|m| m.place.clone());
+        self.city = place.map(|m| m.city.clone());
+        self.province = place.map(|m| m.province.clone());
+        self.country = place.map(|m| m.country.clone());
+        self.gps = place.map(|m| m.gps.clone());
+        self.private_location = place.map(|m| m.private_location);
     }
 }
 
@@ -103,7 +215,19 @@ pub fn valid_date(s: &str) -> bool {
             }
         }
     };
-    ok_date && ok_time
+    let real_day = if let [year, month, day] = parts.as_slice() {
+        let y = year.parse::<u32>().unwrap_or_default();
+        let limit = match *month {
+            "02" if y.is_multiple_of(4) && (!y.is_multiple_of(100) || y.is_multiple_of(400)) => 29,
+            "02" => 28,
+            "04" | "06" | "09" | "11" => 30,
+            _ => 31,
+        };
+        day.parse::<u32>().is_ok_and(|d| d <= limit)
+    } else {
+        true
+    };
+    ok_date && ok_time && real_day && parts[0] != "0000"
 }
 
 /// What the app knows about one frame being exported.
@@ -146,7 +270,7 @@ fn list(tag: &str, kind: &str, items: &[String]) -> String {
 
 /// The XMP packet for a frame: the person's fields, then what the app knows.
 pub fn xmp_packet(meta: &Metadata, frame: &FrameInfo) -> Vec<u8> {
-    let m = meta.cleaned();
+    let m = meta.for_export();
     let mut p = String::new();
     let mut put = |s: String| p.push_str(&s);
     // Dublin Core.
@@ -172,6 +296,7 @@ pub fn xmp_packet(meta: &Metadata, frame: &FrameInfo) -> Vec<u8> {
         ("photoshop:Credit", &m.credit),
         ("photoshop:Source", &m.source),
         ("photoshop:Instructions", &m.instructions),
+        ("Iptc4xmpCore:Location", &m.place),
         ("photoshop:City", &m.city),
         ("photoshop:State", &m.province),
         ("photoshop:Country", &m.country),
@@ -180,6 +305,10 @@ pub fn xmp_packet(meta: &Metadata, frame: &FrameInfo) -> Vec<u8> {
         if !v.is_empty() {
             put(format!("<{tag}>{}</{tag}>", esc(v)));
         }
+    }
+    if let Some([lat, lon]) = m.coordinates() {
+        put(format!("<exif:GPSLatitude>{}</exif:GPSLatitude>", xmp_coordinate(lat, 'N', 'S')));
+        put(format!("<exif:GPSLongitude>{}</exif:GPSLongitude>", xmp_coordinate(lon, 'E', 'W')));
     }
     if !m.date_taken.is_empty() {
         put(format!("<exif:DateTimeOriginal>{}</exif:DateTimeOriginal>", esc(&m.date_taken)));
@@ -203,8 +332,10 @@ pub fn xmp_packet(meta: &Metadata, frame: &FrameInfo) -> Vec<u8> {
     if !frame.scan_date.is_empty() {
         put(format!("<xmp:CreateDate>{}</xmp:CreateDate>", esc(&frame.scan_date)));
     }
-    if !frame.scanner.is_empty() {
-        put(format!("<nv:Scanner>{}</nv:Scanner>", esc(&frame.scanner)));
+    let scanner = if m.scanner.is_empty() { &frame.scanner } else { &m.scanner };
+    if !scanner.is_empty() {
+        put(format!("<nv:Scanner>{}</nv:Scanner>", esc(scanner)));
+        put(format!("<tiff:Model>{}</tiff:Model>", esc(scanner)));
     }
     if let Some(dpi) = frame.resolution_dpi {
         put(format!("<nv:ScanResolution>{dpi}</nv:ScanResolution>"));
@@ -224,6 +355,8 @@ pub fn xmp_packet(meta: &Metadata, frame: &FrameInfo) -> Vec<u8> {
 xmlns:dc=\"http://purl.org/dc/elements/1.1/\" \
 xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" \
 xmlns:xmpRights=\"http://ns.adobe.com/xap/1.0/rights/\" \
+xmlns:tiff=\"http://ns.adobe.com/tiff/1.0/\" \
+xmlns:Iptc4xmpCore=\"http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/\" \
 xmlns:photoshop=\"http://ns.adobe.com/photoshop/1.0/\" \
 xmlns:exif=\"http://ns.adobe.com/exif/1.0/\" \
 xmlns:nv=\"{NV_NAMESPACE}\">\n{p}\n</rdf:Description>\n\
@@ -350,6 +483,7 @@ mod tests {
             camera: "Nikon FM2".into(),
             lens: "50mm f/1.8".into(),
             film_stock: "Kodak Portra 400".into(),
+            ..Default::default()
         }
     }
 
@@ -410,11 +544,60 @@ mod tests {
     }
 
     #[test]
+    fn offline_map_paste_uses_the_marker_or_the_map_centre() {
+        assert_eq!(parse_coordinates("https://www.openstreetmap.org/?mlat=41.98&mlon=2.82#map=12/41.9/2.5"), Some([41.98, 2.82]));
+        assert_eq!(parse_coordinates("https://openstreetmap.org/#map=15/41.3/-2.0"), Some([41.3, -2.]));
+        assert_eq!(parse_coordinates("geo:41.5,-2.25?z=12"), Some([41.5, -2.25]));
+        assert!(parse_coordinates("https://openstreetmap.org/?mlon=0#map=15/41/2").is_none());
+    }
+
+    #[test]
+    fn replacing_an_address_clears_an_old_fix_without_erasing_other_overrides() {
+        let home = Metadata { city: "Girona".into(), gps: "41.98, 2.82".into(), ..Default::default() };
+        let mut patch = Overrides { caption: Some("Flowers".into()), gps: Some("1.0, 2.0".into()), ..Default::default() };
+        let away = Metadata { place: "Elsewhere".into(), private_location: true, ..Default::default() };
+        patch.replace_location(Some(&away));
+        let mut m = home.clone();
+        patch.apply_to(&mut m);
+        assert!(m.city.is_empty() && m.gps.is_empty() && m.for_export().place.is_empty());
+        assert_eq!(m.caption, "Flowers");
+        patch.replace_location(None);
+        let mut restored = home.clone();
+        patch.apply_to(&mut restored);
+        assert_eq!(restored.gps, home.gps);
+        assert_eq!(restored.caption, "Flowers");
+    }
+
+    #[test]
+    fn overrides_follow_roll_and_private_places_never_leave_the_roll() {
+        let roll = Metadata { caption: "Shared".into(), city: "Girona".into(), ..Default::default() };
+        let mut edit = roll.clone();
+        edit.date_taken = "1982-03".into();
+        edit.place = "Port".into();
+        edit.gps = "41,5; -2,25".into();
+        let mut patch = Overrides::default();
+        patch.edit(&roll, &edit, &roll);
+        let mut next = Metadata { caption: "Changed".into(), ..roll };
+        patch.apply_to(&mut next);
+        assert_eq!(next.caption, "Changed");
+        assert_eq!(next.coordinates(), Some([41.5, -2.25]));
+        let packet = |m: &Metadata| String::from_utf8(xmp_packet(m, &FrameInfo::default())).unwrap();
+        let xmp = packet(&next);
+        assert!(xmp.contains("41,30.000000N") && xmp.contains("2,15.000000W") && xmp.contains("Port"));
+        next.private_location = true;
+        let xmp = packet(&next);
+        assert!(xmp.contains("1982-03") && !xmp.contains("GPS") && !xmp.contains("Girona") && !xmp.contains("Port"));
+        for bad in ["91,0", "0,-181", "NaN,2", "1.2"] {
+            assert!(parse_coordinates(bad).is_none());
+        }
+    }
+
+    #[test]
     fn dates_are_checked() {
         for good in ["", "1987", "1987-06", "1987-06-15", "1987-06-15T14:30", "1987-06-15T14:30:59"] {
             assert!(valid_date(good), "{good}");
         }
-        for bad in ["87", "1987-13", "1987-06-32", "June 1987", "1987-06-15T25:00", "1987-06T10:00", "1987-6-5"] {
+        for bad in ["2023-02-29", "1998-04-31", "0000", "87", "1987-13", "1987-06-32", "June 1987", "1987-06-15T25:00", "1987-06T10:00", "1987-6-5"] {
             assert!(!valid_date(bad), "{bad}");
         }
     }

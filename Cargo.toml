@@ -13,6 +13,7 @@ members = [
     "crates/nv-export",
     "crates/nv-calibrate",
     "crates/nv-gphotos",
+    "crates/nv-immich",
     "crates/nv-cli",
     "crates/nv-sane-portal",
     "crates/nv-portal-proto",

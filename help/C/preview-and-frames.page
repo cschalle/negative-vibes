@@ -7,16 +7,18 @@
     <desc>Find the frames, and scan strips one frame at a time.</desc>
   </info>
   <title>Preview the film and choose the frames</title>
+  <p>Use Ctrl-click to select individual frames or Shift-click for a range. Right-click a thumbnail or press Shift+F10 to rotate, duplicate, rate, export or edit metadata for the selection. Adjustments to several frames affect only the controls you change. Brush strokes stay on one picture. Use Ctrl+Z before changing the selection to undo a group edit.</p>
   <p>A preview is a quick, small scan of the whole scanning window. You use it to see the film and to say which part of it to scan at full quality.</p>
   <section id="preview"><title>Making a preview</title>
     <p>Press <gui>Preview</gui> in the header bar (or <keyseq><key>Ctrl</key><key>R</key></keyseq>). While the scanner works, the button becomes <gui>Stop</gui>. The preview resolution can be changed in <guiseq><gui>Preferences</gui><gui>Scanning</gui></guiseq>.</p>
   </section>
   <section id="frames"><title>Frames</title>
     <p>Each picture on the film is a frame in the list on the left. Press <gui>Detect Frames</gui> (<keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq>) to find them on a preview, or <gui>Add Frame</gui> to add one yourself. Choose the <gui>Frame</gui> tool in the bottom bar and drag on the picture to draw or redraw the rectangle that will be scanned. Drag a corner or an edge of the rectangle to resize it, or drag inside it to move it. Hold <key>Shift</key> while resizing to keep its shape.</p>
+    <p>Each row shows the saved resolution and bit depth. <gui>IR</gui> means an infrared channel was saved. A preview is labelled separately. Where the resolution is unknown, the row shows the pixel dimensions if available.</p>
     <p>The frame menu (the three dots under the list) can duplicate, keep, reject or delete a frame. A duplicate has the same rectangle but no scan, which is useful to scan a frame again with other settings.</p>
   </section>
   <section id="one-at-a-time"><title>Scanners that take one frame at a time</title>
-    <p>Some scanners, such as the OpticFilm 8100, 8200i and 8300i, see one frame of the strip at a time. After each scan a banner asks you to move the film to the next frame. Move it, then press <gui>Scan Next Frame</gui>. The next preview is made and, when you are scanning all frames, scanned at once.</p>
+    <p>Some scanners, such as the OpticFilm 8100, 8200i and 8300i, see one frame of the strip at a time. After each scan a banner asks you to move the film to the next frame. After moving the holder, choose <gui>Preview only</gui> to check the framing or <gui>Preview → Final scan</gui> to run both steps automatically. Each step shows its resolution. In <gui>Scan All</gui> the banner offers the full sequence. You can click an earlier frame and edit it while the scanner works on the new frame.</p>
   </section>
   <section id="scan-or-preview"><title>Preview or scan on the screen</title>
     <p>After a frame has been scanned, the picture shows the scan, not the preview. To go back to the preview, for instance to draw the rectangle again, choose <gui>Show Preview or Scan</gui> in the frame menu. Choose it again to return to the scan.</p>

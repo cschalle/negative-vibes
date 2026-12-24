@@ -7,6 +7,7 @@
     <desc>What the application does, and what a new roll starts with.</desc>
   </info>
   <title>Preferences</title>
+  <p>Choose the system language, English, Spanish or Catalan. Restart the application to apply a language change.</p>
   <p>Choose <gui>Preferences</gui> in the main menu (<keyseq><key>Ctrl</key><key>,</key></keyseq>). Changes are saved as you make them.</p>
   <terms>
     <item><title><gui>General</gui></title><p>Whether the guide opens at the start, whether to preview as soon as the scanner is ready, whether to export after each scan and open the picture, a sound when a scan is finished, the colour of dust marks, and a button to restore the defaults.</p></item>

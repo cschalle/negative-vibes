@@ -7,6 +7,7 @@
     <desc>Make TIFF, JPEG, PNG and DNG files from your scans.</desc>
   </info>
   <title>Export pictures</title>
+  <p>You can send this batch to <link xref="immich">Immich</link> and exclude all locations, without changing the saved places in the roll.</p>
   <p>Press <gui>Export</gui> (<keyseq><key>Ctrl</key><key>E</key></keyseq>) to make pictures from the scans. The scan is developed again every time, so you can export the same frame with different settings as often as you like.</p>
   <terms>
     <item><title><gui>Preset</gui></title><p>Settings for a purpose: <gui>Archive</gui>, <gui>Share</gui>, <gui>Print</gui> or <gui>Google Photos</gui>.</p></item>
@@ -17,6 +18,7 @@
     <item><title><gui>Send to Google Photos</gui></title><p>Adds each picture to your library once it is written. See <link xref="google-photos"/>.</p></item>
     <item><title><gui>Export After Each Scan</gui></title><p>Makes the picture as soon as a scan is saved.</p></item>
   </terms>
+  <p>To retouch the photo in another editor, enable <gui>Photo and dust mask</gui>. Each frame gets its own local folder with a full-size, 16-bit sRGB TIFF without dust repair and a matching PNG. White selects repair targets and black protects the rest. Invert the mask if your editor uses the opposite convention. This choice applies to the current export only and keeps both files local.</p>
   <section id="names"><title>File names</title>
     <p>The file name is made from a template. <code>{roll}</code> is the name of the roll, <code>{frame}</code> the number of the frame (<code>{frame:03}</code> pads it with zeros to three digits), <code>{label}</code> the frame's label, or its number if it has none, <code>{film}</code> the film and <code>{date}</code> today's date. Anything else is copied as typed. A name that exists already gets (2), (3) and so on added: nothing is overwritten.</p>
   </section>

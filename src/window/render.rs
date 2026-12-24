@@ -1,22 +1,14 @@
 //! Rendering the canvas from the editing proxy, off the UI thread, and the
 //! histogram of what was rendered.
 
-use std::sync::Arc;
-
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 use gtk::gdk;
-use nv_process::{DEFAULT_PROXY_PIXELS, Histogram, Proxy};
+use nv_process::Histogram;
 
 use super::Window;
 
 impl Window {
-    /// Decode the scan on the canvas into a proxy (small scans: right here).
-    pub(super) fn rebuild_proxy(&self) {
-        let proxy = self.imp().scan_buf.borrow().as_ref().map(|b| Arc::new(Proxy::from_raw(b, DEFAULT_PROXY_PIXELS)));
-        *self.imp().proxy.borrow_mut() = proxy;
-    }
-
     /// Render the proxy with the current parameters. Only one render runs at
     /// a time; changes that arrive meanwhile collapse into one more render
     /// with the latest parameters, so a dragged slider never queues up work.
@@ -32,6 +24,7 @@ impl Window {
         imp.render_busy.set(true);
         imp.render_dirty.set(false);
         let cache = imp.render_cache.clone();
+        let generation = imp.load_gen.get();
 
         let weak = self.downgrade();
         glib::MainContext::default().spawn_local(async move {
@@ -43,7 +36,14 @@ impl Window {
             .await;
             let Some(win) = weak.upgrade() else { return };
             win.imp().render_busy.set(false);
-            if let Ok((w, h, rgb, hist, levels)) = done {
+            if win.imp().load_gen.get() == generation
+                && let Some(loading) = win.imp().loading_picture.borrow().as_ref()
+            {
+                loading.stop();
+            }
+            if win.imp().load_gen.get() == generation
+                && let Ok((w, h, rgb, hist, levels)) = done
+            {
                 win.show_rgb8(w, h, &rgb);
                 *win.imp().histogram.borrow_mut() = Some(hist);
                 *win.imp().levels.borrow_mut() = Some(levels);

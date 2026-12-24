@@ -125,6 +125,24 @@ fn tiles_with_dust_removal_agree_with_the_whole_picture() {
     assert!(whole != untouched, "dust removal changed nothing");
 }
 
+#[test]
+fn an_existing_ir_plane_is_ignored_when_exporting_other_film_types() {
+    use nv_process::{ImageType, tiles::render_toned_region};
+    let raw = nv_store::RawReader::read(&root().join("tests/fixtures/plustek8200i/tulip-600.pnm")).unwrap();
+    let proxy = Proxy::from_raw(&raw, usize::MAX);
+    assert!(proxy.ir.is_some());
+    let mut params = default_params_for(&builtin_profiles()[0]);
+    for kind in [ImageType::BwNegative, ImageType::Positive, ImageType::Kodachrome] {
+        params.image_type = kind;
+        let mut frozen = freeze(&proxy, &params);
+        assert!(frozen.dust.ir_shift.is_none(), "registered infrared on {kind:?}");
+        let band = |p: &nv_process::ProcessParams| render_toned_region(&raw, p, 0, 0, proxy.width, 128, 2);
+        let corrected = band(&frozen);
+        frozen.dust.mode = DustMode::Off;
+        assert!(corrected == band(&frozen), "infrared changed the exported pixels of {kind:?}");
+    }
+}
+
 /// A heal stroke lands at the same place in a tiled export as in the
 /// whole-picture render.
 #[test]

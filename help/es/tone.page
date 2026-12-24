@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="tone" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Ajusta sombras, luces y contraste después de la captura.</desc>
+  </info>
+  <title>Exposición y tono</title>
+  <p>En <gui>Conversión</gui> corrige la exposición del revelado. En <gui>Tono</gui>, ajusta niveles, tonos medios y curvas. Observa el histograma y revisa las zonas más oscuras y más claras antes de aplicar cambios a varias imágenes.</p>
+  <p>Elige <gui>Carrete</gui> para cambiar los valores comunes. Elige <gui>Fotograma</gui> para una excepción individual. Los cambios se guardan junto al original y se pueden volver a exportar.</p>
+</page>

@@ -4,6 +4,7 @@
 //! reduced copy and leaves noise reduction out; this is where sharpening,
 //! grain reduction and dust repair are judged.
 
+use crate::i18n::tr;
 use std::time::Duration;
 
 use adw::prelude::*;
@@ -29,7 +30,7 @@ impl Window {
         let picture = gtk::Picture::builder().content_fit(gtk::ContentFit::ScaleDown).can_shrink(false).width_request(SIZE as i32).height_request(SIZE as i32).build();
         let frame =
             gtk::Frame::builder().child(&picture).halign(gtk::Align::End).valign(gtk::Align::End).margin_end(12).margin_bottom(12).visible(false).css_classes(["card"]).build();
-        frame.set_tooltip_text(Some("1:1 at the scan's resolution, with every filter at full quality"));
+        frame.set_tooltip_text(Some(tr("1:1 at the scan's resolution, with every filter at full quality")));
         *self.imp().loupe_picture.borrow_mut() = Some(picture);
         frame
     }
@@ -235,12 +236,12 @@ impl Window {
         // ordinary preview already shows more than the eye can use.
         if self.angle().abs() >= 0.005 {
             hide();
-            self.show_toast("The full-quality view needs the straightening set to zero");
+            self.show_toast(tr("The full-quality view needs the straightening set to zero"));
             return;
         }
         let Some(z) = imp.zoom.get().filter(|z| *z >= 1.0) else {
             hide();
-            self.show_toast("Zoom to 1:1 or more for the full-quality view");
+            self.show_toast(tr("Zoom to 1:1 or more for the full-quality view"));
             return;
         };
         // The visible part of the picture, in pixels of the picture as shown.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="film-types" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="start"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Tria la conversió adequada abans d’escanejar.</desc>
+  </info>
+  <title>Identificar la pel·lícula</title>
+  <p>Fes servir <gui>Negatiu en color</gui> per a una tira amb màscara taronja i <gui>Negatiu en blanc i negre</gui> per als negatius monocroms. Una diapositiva ja mostra l’escena en positiu. Tria Kodachrome si la pel·lícula està identificada així.</p>
+  <p>A <gui>Conversió</gui>, selecciona el perfil de pel·lícula si el coneixes. El perfil genèric serveix com a punt de partida. La captura i la neteja per infraroigs requereixen <gui>Negatiu en color</gui>. Per als altres tipus, tria la neteja per programari.</p>
+</page>

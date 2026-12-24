@@ -69,9 +69,8 @@ impl Roll {
         Some(self.frames.remove(pos))
     }
 
-    /// Insert a copy of a frame right after it: same crop, orientation and
-    /// preview, but no raw scan (that is what the copy is for: scanning it
-    /// again with other settings). Returns the new frame's index.
+    /// Insert an independent edit after this frame. Files are immutable
+    /// while shared; a rescan of either frame will get its own file.
     pub fn duplicate_frame(&mut self, index: u32) -> Option<u32> {
         let pos = self.frames.iter().position(|f| f.index == index)?;
         let new_index = self.frames.iter().map(|f| f.index).max().unwrap_or(0) + 1;
@@ -81,8 +80,17 @@ impl Roll {
         copy.geometry = src.geometry.clone();
         copy.preview = src.preview.clone();
         copy.preview_size = src.preview_size;
+        copy.preview_dpi = src.preview_dpi;
         copy.overrides = src.overrides.clone();
-        copy.state = if copy.preview.is_some() { FrameState::Previewed } else { FrameState::Empty };
+        copy.metadata = src.metadata.clone();
+        copy.raw = src.raw.clone();
+        copy.state = if copy.raw.is_some() {
+            FrameState::Scanned
+        } else if copy.preview.is_some() {
+            FrameState::Previewed
+        } else {
+            FrameState::Empty
+        };
         self.frames.insert(pos + 1, copy);
         Some(new_index)
     }
@@ -132,11 +140,16 @@ pub struct Frame {
     /// so a frame can be scanned without loading the preview.
     #[serde(default)]
     pub preview_size: Option<[u32; 2]>,
+    /// Resolution at capture time. Older rolls only recorded pixel dimensions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preview_dpi: Option<u32>,
     pub raw: Option<RawRef>,
     /// Processing settings this frame has set for itself; everything else
     /// follows the roll.
     #[serde(default)]
     pub overrides: nv_process::Settings,
+    #[serde(default, skip_serializing_if = "nv_export::metadata::Overrides::is_empty")]
+    pub metadata: nv_export::metadata::Overrides,
 }
 
 impl Frame {
@@ -150,8 +163,10 @@ impl Frame {
             geometry: Geometry::default(),
             preview: None,
             preview_size: None,
+            preview_dpi: None,
             raw: None,
             overrides: nv_process::Settings::default(),
+            metadata: Default::default(),
         }
     }
 }
@@ -190,6 +205,8 @@ pub struct RawRef {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ScanSettings {
+    #[serde(default)]
+    pub scanner: String,
     pub resolution_dpi: u32,
     pub depth: u8,
     pub channels: u8,
@@ -229,7 +246,7 @@ mod tests {
     }
 
     #[test]
-    fn duplicate_copies_geometry_not_the_scan() {
+    fn duplicate_keeps_the_preview_and_geometry() {
         let mut roll = Roll::new("t");
         roll.add_frame();
         roll.add_frame();
@@ -237,6 +254,7 @@ mod tests {
             let f = roll.frame_mut(1).unwrap();
             f.geometry.crop = Some([1, 2, 3, 4]);
             f.preview = Some("frame-01.prev.tif".into());
+            f.preview_dpi = Some(900);
             f.state = FrameState::Scanned;
         }
         let n = roll.duplicate_frame(1).unwrap();
@@ -246,6 +264,7 @@ mod tests {
         let copy = roll.frame(3).unwrap();
         assert_eq!(copy.geometry.crop, Some([1, 2, 3, 4]));
         assert_eq!(copy.preview.as_deref(), Some("frame-01.prev.tif"));
+        assert_eq!(copy.preview_dpi, Some(900));
         assert!(copy.raw.is_none());
         assert_eq!(copy.state, FrameState::Previewed);
     }
@@ -273,7 +292,7 @@ mod tests {
         roll.frame_mut(2).unwrap().preview = Some("p.tif".into());
         roll.frame_mut(2).unwrap().raw = Some(RawRef {
             filename: "frame-02.tif".into(),
-            scan: ScanSettings { resolution_dpi: 600, depth: 16, channels: 3, scanned_at: String::new() },
+            scan: ScanSettings { scanner: String::new(), resolution_dpi: 600, depth: 16, channels: 3, scanned_at: String::new() },
             has_ir: false,
             width_px: 1,
             height_px: 1,

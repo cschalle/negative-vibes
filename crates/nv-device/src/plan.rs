@@ -47,7 +47,7 @@ impl AcquisitionPlan {
             resolution_dpi,
             depth: *caps.depths.iter().max().unwrap_or(&8),
             mode,
-            options: vec![],
+            options: film_options(caps),
             neutralise: caps.neutralise.clone(),
             preview_mode: caps.has_preview_option,
         }
@@ -57,8 +57,12 @@ impl AcquisitionPlan {
     pub fn scan(caps: &DeviceCapabilities, resolution_dpi: u32, with_ir: bool) -> Self {
         let mode = if with_ir && caps.ir != IrStyle::None { ir_mode_string(caps) } else { "Color".to_owned() };
         let kind = if with_ir && caps.ir != IrStyle::None { PlanKind::RgbPlusIr } else { PlanKind::Plain };
-        Self { kind, resolution_dpi, depth: *caps.depths.iter().max().unwrap_or(&8), mode, options: vec![], neutralise: caps.neutralise.clone(), preview_mode: false }
+        Self { kind, resolution_dpi, depth: *caps.depths.iter().max().unwrap_or(&8), mode, options: film_options(caps), neutralise: caps.neutralise.clone(), preview_mode: false }
     }
+}
+
+fn film_options(caps: &DeviceCapabilities) -> Vec<(String, OptionSetting)> {
+    caps.film_source_value.iter().map(|value| ("source".to_owned(), OptionSetting::String(value.clone()))).collect()
 }
 
 fn preview_mode_string(_caps: &DeviceCapabilities) -> String {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="preview-and-frames" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="scan"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Selecciona, gira, duplica y revela varias fotos juntas.</desc>
+  </info>
+  <title>Organizar los fotogramas</title>
+  <p>Pulsa <key>F9</key> si no ves la lista de la izquierda. Haz clic para abrir una foto. Mantén <key>Ctrl</key> al pulsar otras para añadirlas o quitarlas. Usa <gui>Mayús</gui> para seleccionar un intervalo. El recuento encima de la lista indica a cuántas afecta la edición.</p>
+  <p>El botón derecho o <key>Mayús+F10</key> abre las acciones sobre la selección. Puedes girar, voltear, duplicar, marcar, cambiar metadatos o exportar. Con una foto, pulsa <key>F2</key> para cambiar su nombre. Un duplicado tiene ajustes independientes y comparte el original hasta que se vuelve a escanear.</p>
+  <p>Con varias fotos, el inspector trabaja sobre <gui>Selección</gui>. Solo se propagan los parámetros que modificas. Las pinceladas se quedan en la foto que estás viendo. Para deshacer el último cambio conjunto usa <key>Ctrl+Z</key> antes de cambiar de selección.</p>
+  <p>En una vista previa de varias fotos, pulsa <gui>Detectar fotogramas</gui> y revisa los rectángulos. Arrastra los bordes para ajustarlos. El botón derecho sobre la imagen vuelve a seleccionar toda la ventana de escaneo.</p>
+</page>

@@ -45,15 +45,20 @@ impl Window {
     pub(super) fn set_angle(&self, degrees: f32) {
         let imp = self.imp();
         let degrees = degrees.clamp(-nv_process::straighten::MAX_ANGLE, nv_process::straighten::MAX_ANGLE);
-        match *imp.selected_frame.borrow() {
-            Some(idx) if imp.roll.borrow().as_ref().is_some_and(|r| r.frame(idx).is_some()) => {
-                if let Some(f) = imp.roll.borrow_mut().as_mut().and_then(|r| r.frame_mut(idx)) {
-                    f.geometry.angle = degrees;
+        let indices = self.selected_indices();
+        if indices.is_empty() {
+            imp.loose_angle.set(degrees);
+        } else {
+            self.remember_group();
+            if let Some(roll) = imp.roll.borrow_mut().as_mut() {
+                for &idx in &indices {
+                    if let Some(f) = roll.frame_mut(idx) {
+                        f.geometry.angle = degrees;
+                    }
                 }
-                self.schedule_autosave();
-                self.spawn_thumbnails(vec![idx]);
             }
-            _ => imp.loose_angle.set(degrees),
+            self.schedule_autosave();
+            self.spawn_thumbnails(indices);
         }
         self.refresh_canvas();
         self.schedule_hq();
@@ -91,18 +96,21 @@ impl Window {
 
     fn turn(&self, op: DisplayOp) {
         let imp = self.imp();
-        let next = self.orientation().then(op).canonical();
-        match *imp.selected_frame.borrow() {
-            Some(idx) if imp.roll.borrow().as_ref().is_some_and(|r| r.frame(idx).is_some()) => {
+        let indices = self.selected_indices();
+        if indices.is_empty() {
+            imp.loose_orientation.set(self.orientation().then(op).canonical());
+        } else {
+            self.remember_group();
+            for &idx in &indices {
+                let next = self.orientation_of(idx).then(op).canonical();
                 if let Some(f) = imp.roll.borrow_mut().as_mut().and_then(|r| r.frame_mut(idx)) {
                     f.geometry.rotation = next.rotation;
                     f.geometry.flip_h = next.flip_h;
                     f.geometry.flip_v = next.flip_v;
                 }
-                self.schedule_autosave();
-                self.spawn_thumbnails(vec![idx]);
             }
-            _ => imp.loose_orientation.set(next),
+            self.schedule_autosave();
+            self.spawn_thumbnails(indices);
         }
         // The picture changes shape: redraw, resize the canvas and the rectangle.
         self.refresh_canvas();

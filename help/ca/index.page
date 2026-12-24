@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="guide" id="index" xml:lang="ca">
+  <info>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Digitalitza negatius i diapositives. Conserva els originals i canvia el revelatge quan vulguis.</desc>
+  </info>
+  <title>Negative Vibes</title>
+  <p>Digitalitza negatius i diapositives. Conserva els originals i canvia el revelatge quan vulguis.</p>
+  <links type="topic" group="start"><title>Primers passos</title></links>
+  <links type="topic" group="scan"><title>Escaneig</title></links>
+  <links type="topic" group="develop"><title>Revelatge</title></links>
+  <links type="topic" group="output"><title>Desar i compartir</title></links>
+  <links type="topic" group="reference"><title>Referència i ajuda</title></links>
+</page>

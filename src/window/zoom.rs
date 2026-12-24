@@ -5,6 +5,7 @@
 //! the zoom, so the scrolled window provides the panning and the frame
 //! overlay's geometry keeps working: its widget is always exactly the image.
 
+use crate::i18n::tr;
 use std::time::Duration;
 
 use adw::prelude::*;
@@ -45,7 +46,7 @@ impl Window {
                 overlay.set_halign(gtk::Align::Fill);
                 overlay.set_valign(gtk::Align::Fill);
                 pic.set_content_fit(gtk::ContentFit::Contain);
-                "Fit".to_owned()
+                tr("Fit").to_owned()
             }
         };
         if let Some(l) = imp.zoom_label.borrow().as_ref() {

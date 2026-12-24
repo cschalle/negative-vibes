@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="troubleshooting" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="reference"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Revisa conexión, selección, infrarrojos y permisos.</desc>
+  </info>
+  <title>Resolver problemas</title>
+  <p>Si falta el escáner, comprueba el cable y cierra otros programas que estén usando el dispositivo. Vuelve a elegirlo desde el menú. El paquete estándar usa SANE y la edición experimental necesita un portal de escáner compatible.</p>
+  <p>Si no aparece el botón para escanear, abre la vista previa de un fotograma. Para escanear uno nuevo, avanza la película antes de pulsar de nuevo <gui>Vista previa</gui>. No muevas la tira entre las pasadas de una misma captura.</p>
+  <p>Si no hay infrarrojos, comprueba el controlador y el tipo de película. Si falla un envío a Immich, conserva la exportación local y revisa la URL, el certificado y los permisos de la clave. Para volver a un trabajo anterior, abre su carpeta .nvroll con <key>Ctrl+O</key>.</p>
+</page>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="dust" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Tria la detecció per infraroigs o per programari.</desc>
+  </info>
+  <title>Pols i ratllades</title>
+  <p>Per a un negatiu en color, a <gui>Escàner</gui> activa <gui>Captura els infraroigs</gui> abans de digitalitzar si el controlador ho permet. Després obre <gui>Detall</gui> i revisa les marques abans d’aplicar la correcció.</p>
+  <p>Per a negatius en blanc i negre o diapositives, inclòs el Kodachrome, es bloqueja la detecció per infraroigs encara que el fitxer ja contingui el canal IR. En aquests casos, i si falta el canal, pots triar la detecció per programari. Comença amb poca sensibilitat per conservar la textura. Al menú inferior pots protegir un detall, reparar una brossa o retirar una màscara.</p>
+  <p>L’alineació automàtica busca les motes comunes a les dues passades. Per a les marques grans, el programa agafa el gra de zones netes properes. Revisa el resultat al 100 %. Si prefereixes retocar la foto amb un altre editor, <link xref="export">exporta la foto amb la màscara</link>.</p>
+</page>

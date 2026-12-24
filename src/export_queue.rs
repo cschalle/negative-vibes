@@ -44,6 +44,8 @@ pub struct ExportJob {
     /// What a DNG says about the picture and its scan.
     pub dng: Option<nv_export::dng::DngInfo>,
     pub settings: ExportSettings,
+    /// One-off local retouching export, never sent to an upload service.
+    pub dust_pair: bool,
     /// Folder (created if missing) and file name without extension.
     pub dir: PathBuf,
     pub stem: String,
@@ -63,6 +65,7 @@ pub enum ExportEvent {
     Done {
         id: u64,
         report: ExportReport,
+        mask: Option<PathBuf>,
     },
     Failed {
         id: u64,
@@ -87,6 +90,7 @@ pub enum ExportEvent {
     },
     /// An album was made for the roll `title`.
     AlbumCreated {
+        job_id: u64,
         title: String,
         id: String,
     },
@@ -175,7 +179,7 @@ impl Google {
     /// Send `path` to Google Photos, making the roll's album first if it has none.
     fn upload(&mut self, events: &Sender<ExportEvent>, id: u64, path: &std::path::Path, spec: &UploadSpec) {
         let _ = events.send_blocking(ExportEvent::Uploading { id });
-        let result = self.try_upload(events, path, spec);
+        let result = self.try_upload(events, id, path, spec);
         let _ = events.send_blocking(match result {
             Ok(item) => ExportEvent::Uploaded { id, url: item.product_url },
             Err(nv_gphotos::Error::NotSignedIn) => ExportEvent::UploadFailed { id, message: "Sign in to Google Photos again".into(), sign_in_needed: true },
@@ -183,12 +187,12 @@ impl Google {
         });
     }
 
-    fn try_upload(&mut self, events: &Sender<ExportEvent>, path: &std::path::Path, spec: &UploadSpec) -> nv_gphotos::Result<nv_gphotos::UploadedItem> {
+    fn try_upload(&mut self, events: &Sender<ExportEvent>, job_id: u64, path: &std::path::Path, spec: &UploadSpec) -> nv_gphotos::Result<nv_gphotos::UploadedItem> {
         let mut album = None;
         if let Some((title, known)) = &spec.album {
             album = match self.albums.get(title).cloned().or_else(|| known.clone()) {
                 Some(a) => Some(a),
-                None => Some(self.make_album(events, spec, title)?),
+                None => Some(self.make_album(events, job_id, spec, title)?),
             };
         }
         let first = self.client(spec).upload_file(path, &spec.description, album.as_deref());
@@ -196,17 +200,17 @@ impl Google {
             // The album may have been deleted in Google Photos: make another and try once more.
             (Err(nv_gphotos::Error::Http { status: 400 | 404, .. }), Some((title, _))) if album.is_some() => {
                 self.albums.remove(title);
-                let fresh = self.make_album(events, spec, title)?;
+                let fresh = self.make_album(events, job_id, spec, title)?;
                 self.client(spec).upload_file(path, &spec.description, Some(&fresh))
             }
             (other, _) => other,
         }
     }
 
-    fn make_album(&mut self, events: &Sender<ExportEvent>, spec: &UploadSpec, title: &str) -> nv_gphotos::Result<String> {
+    fn make_album(&mut self, events: &Sender<ExportEvent>, job_id: u64, spec: &UploadSpec, title: &str) -> nv_gphotos::Result<String> {
         let id = self.client(spec).create_album(title)?;
         self.albums.insert(title.to_owned(), id.clone());
-        let _ = events.send_blocking(ExportEvent::AlbumCreated { title: title.to_owned(), id: id.clone() });
+        let _ = events.send_blocking(ExportEvent::AlbumCreated { job_id, title: title.to_owned(), id: id.clone() });
         Ok(id)
     }
 }
@@ -235,11 +239,11 @@ fn worker(rx: Receiver<Cmd>, events: Sender<ExportEvent>, control: Arc<Control>,
         *control.running.lock().unwrap_or_else(|e| e.into_inner()) = None;
         control.cancelled.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
         let uploadable = match (&result, &job.upload) {
-            (Ok(report), Some(spec)) => Some((report.path.clone(), spec.clone())),
+            (Ok((report, None)), Some(spec)) => Some((report.path.clone(), spec.clone())),
             _ => None,
         };
         let event = match result {
-            Ok(report) => ExportEvent::Done { id, report },
+            Ok((report, mask)) => ExportEvent::Done { id, report, mask },
             Err(nv_export::ExportError::Cancelled) => ExportEvent::Cancelled { id },
             Err(e) => ExportEvent::Failed { id, message: e.to_string() },
         };
@@ -250,7 +254,7 @@ fn worker(rx: Receiver<Cmd>, events: Sender<ExportEvent>, control: Arc<Control>,
     }
 }
 
-fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Result<ExportReport, nv_export::ExportError> {
+fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Result<(ExportReport, Option<PathBuf>), nv_export::ExportError> {
     let io = |e: String| nv_export::ExportError::Io(std::io::Error::other(e));
     std::fs::create_dir_all(&job.dir)?;
     let raw = nv_store::RawReader::read(&job.raw).map_err(|e| io(format!("could not read the scan: {e}")))?;
@@ -275,11 +279,6 @@ fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Re
         None => raw,
     };
 
-    // The measured values are fixed from a reduced copy, as in the editor.
-    let proxy = Proxy::from_raw(&raw, DEFAULT_PROXY_PIXELS);
-    let frozen = freeze(&proxy, &params);
-
-    let dest = unique_path(&job.dir, &job.stem, job.settings.format.extension());
     let id = job.id;
     let last = std::cell::Cell::new(-1.0f32);
     let progress = |f: f32| {
@@ -288,7 +287,14 @@ fn run(job: &ExportJob, events: &Sender<ExportEvent>, cancel: &AtomicBool) -> Re
             let _ = events.send_blocking(ExportEvent::Progress { id, fraction: f });
         }
     };
-    export_image_full(&raw, &frozen, job.orientation, job.angle, job.xmp.as_deref(), job.dng.as_ref(), &job.settings, &dest, &progress, cancel)
+    if job.dust_pair {
+        return nv_export::export_dust_pair(&raw, &params, job.orientation, job.angle, &job.dir, &job.stem, &progress, cancel).map(|(photo, mask)| (photo, Some(mask)));
+    }
+    // The measured values are fixed from a reduced copy, as in the editor.
+    let proxy = Proxy::from_raw(&raw, DEFAULT_PROXY_PIXELS);
+    let frozen = freeze(&proxy, &params);
+    let dest = unique_path(&job.dir, &job.stem, job.settings.format.extension());
+    export_image_full(&raw, &frozen, job.orientation, job.angle, job.xmp.as_deref(), job.dng.as_ref(), &job.settings, &dest, &progress, cancel).map(|report| (report, None))
 }
 
 #[cfg(test)]
@@ -313,6 +319,7 @@ mod tests {
             xmp: None,
             dng: None,
             settings: ExportSettings { bit_depth: 8, ..Default::default() },
+            dust_pair: false,
             dir: dir.to_owned(),
             stem: "roll-01".into(),
             upload: None,
@@ -509,7 +516,7 @@ mod tests {
                 ExportEvent::Done { id, .. } => Some(format!("done{id}")),
                 ExportEvent::Uploading { id } => Some(format!("uploading{id}")),
                 ExportEvent::Uploaded { id, url } => Some(format!("uploaded{id}:{}", url.as_deref().unwrap_or(""))),
-                ExportEvent::AlbumCreated { title, id } => Some(format!("album {title}={id}")),
+                ExportEvent::AlbumCreated { title, id, .. } => Some(format!("album {title}={id}")),
                 _ => None,
             })
             .collect();

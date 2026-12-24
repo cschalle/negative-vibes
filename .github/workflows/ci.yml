@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -44,10 +45,11 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Tests
-        run: cargo test --all
+        timeout-minutes: 25
+        run: cargo test --locked --workspace
 
   meson:
     name: Meson build
@@ -60,7 +62,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            ninja-build python3-pip \
+            ninja-build python3-pip xvfb xauth dbus-x11 \
             libgtk-4-dev \
             libadwaita-1-dev \
             libsane-dev \
@@ -91,3 +93,60 @@ jobs:
 
       - name: Test
         run: meson test -C _build --print-errorlogs
+
+      - name: Check both translations
+        run: |
+          msgfmt --check -o /dev/null po/ca.po
+          msgfmt --check -o /dev/null po/es.po
+
+      - name: Test GTK selection, scanning, metadata and Immich on a virtual display
+        env:
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          GTK_A11Y: none
+          LANGUAGE: ca
+        run: |
+          export CARGO_TARGET_DIR="$PWD/_build/cargo-target"
+          export CARGO_HOME="$PWD/_build/cargo-home"
+          xvfb-run -a -s "-screen 0 1600x1000x24" dbus-run-session -- \
+            cargo test --locked -p negative-vibes edit_selection_during_scan -- --ignored
+
+      - name: Stop and resume a real application process with the SANE test driver
+        shell: bash
+        env:
+          GDK_BACKEND: x11
+          GSK_RENDERER: cairo
+          GTK_A11Y: none
+          LANGUAGE: es
+          NV_SANE_ALLOW_VIRTUAL: '1'
+          NV_AUTOSCAN: scan
+          NV_AUTOSCAN_STOP: '1'
+        run: |
+          set -euo pipefail
+          profile=$(mktemp -d)
+          trap 'rm -rf -- "$profile"' EXIT
+          export XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data"
+          export XDG_CACHE_HOME="$profile/cache" SANE_CONFIG_DIR="$profile/sane"
+          mkdir -p "$SANE_CONFIG_DIR" "$XDG_CONFIG_HOME" "$profile/pictures"
+          printf 'XDG_PICTURES_DIR="%s/pictures"\n' "$profile" > "$XDG_CONFIG_HOME/user-dirs.dirs"
+          echo test > "$SANE_CONFIG_DIR/dll.conf"
+          cat > "$SANE_CONFIG_DIR/test.conf" <<'OPTIONS'
+          number_of_devices 1
+          test-picture "Color pattern"
+          read-delay true
+          read-delay-duration 5000
+          br_x 36.0
+          br_y 24.0
+          OPTIONS
+          timeout 90s xvfb-run -a dbus-run-session -- _build/src/negative-vibes 2>&1 | tee "$profile/scan.log"
+          grep 'NV_AUTOSCAN_STOP: stopped after' "$profile/scan.log"
+          grep 'NV_AUTOSCAN: exported' "$profile/scan.log"
+          python3 - "$profile/pictures" <<'PY'
+          import json, pathlib, sys
+          photos = pathlib.Path(sys.argv[1])
+          roll, = photos.glob('Negative Vibes/*.nvroll/roll.json')
+          frame, = json.loads(roll.read_text())['frames']
+          assert frame['state'] == 'exported' and frame['raw']['scan']['scanner']
+          tiff, = photos.glob('Scans/*/*.tif')
+          assert tiff.stat().st_size > 0
+          PY

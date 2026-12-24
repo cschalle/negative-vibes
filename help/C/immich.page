@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="immich">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Set up a server, choose an album and send a copy of an export.</desc>
+  </info>
+  <title>Send pictures to Immich</title>
+  <p>Open <gui>Immich…</gui> and enter your server URL. Use HTTPS. Choose your Immich email address and password, an API key, an access token or a saved session. Only an API key or session token can be remembered in the system keyring.</p>
+  <p>Choose your library or an album. You can create an album or edit the name and description of one you manage. Your account or API key must have access to those operations.</p>
+  <p>In <gui>Export</gui>, review the account and album. Enable <gui>Send this export to Immich</gui> for this batch. The local file stays on disk. Existing pictures keep their metadata unless you choose to update duplicates.</p>
+  <p>Use the export queue to retry a failed operation with the same server and account. When the upload succeeded and only the album or metadata update failed, the application retries the remaining step. Disconnecting removes the saved local sign-in. Revoke the key or session on your server if needed.</p>
+</page>

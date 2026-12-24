@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="tone" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Ajusta les ombres, les llums i el contrast després de la captura.</desc>
+  </info>
+  <title>Exposició i to</title>
+  <p>A <gui>Conversió</gui> corregeix l’exposició del revelatge. A <gui>To</gui>, ajusta els nivells, els tons mitjans i les corbes. Observa l’histograma i revisa les zones més fosques i més clares abans d’aplicar canvis a diverses imatges.</p>
+  <p>Tria <gui>Rodet</gui> per canviar els valors comuns. Tria <gui>Fotograma</gui> per a una excepció individual. Els canvis es desen al costat de l’original i pots tornar a exportar la imatge.</p>
+</page>

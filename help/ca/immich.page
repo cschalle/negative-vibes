@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="immich" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Connecta un compte, gestiona àlbums i controla cada enviament.</desc>
+  </info>
+  <title>Enviar fotos a l’Immich</title>
+  <p>Obre <gui>Immich…</gui> i introdueix l’URL del servidor. Fes servir HTTPS. Tria correu i contrasenya de l’Immich, clau API, testimoni d’accés o una sessió desada. La contrasenya s’intercanvia per una sessió. Si tries recordar l’accés, la clau o el testimoni es desa a l’anell de claus del sistema.</p>
+  <p>Tria la biblioteca o un àlbum. Pots crear un àlbum amb el nom del rodet, seleccionar-ne un d’existent o desar canvis al nom i a la descripció. Cal que el compte o la clau tingui els permisos corresponents.</p>
+  <p>A <gui>Exporta</gui>, revisa <gui>Compte i àlbum…</gui> i activa <gui>Envia aquesta exportació a l’Immich</gui>. La còpia local es conserva. Els duplicats mantenen les metadades tret que n’activis l’actualització. Si la data és parcial es conserva a l’XMP i a la descripció. La cronologia del servidor pot fer servir la data d’escaneig.</p>
+  <p>Si hi ha un error, obre la cua i torna-ho a provar. Una foto ja rebuda pot tenir pendent només l’àlbum o les dades. Mantén el mateix compte i el mateix servidor. Desconnectar retira l’accés local desat. Pots revocar la clau a l’Immich.</p>
+</page>

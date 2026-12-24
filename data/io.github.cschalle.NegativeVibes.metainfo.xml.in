@@ -7,12 +7,17 @@
   <name>Negative Vibes</name>
   <summary>Scan film negatives and slides</summary>
 
+  <summary xml:lang="es">Escanea negativos y diapositivas</summary>
+  <summary xml:lang="ca">Escaneja negatius i diapositives</summary>
+
   <description>
     <p>
       Negative Vibes is a GNOME application for scanning colour and
       black-and-white photographic negatives and slides on any film-capable
       scanner that SANE supports.
     </p>
+    <p xml:lang="es">Negative Vibes permite escanear negativos y diapositivas en GNOME con escáneres de película compatibles con SANE.</p>
+    <p xml:lang="ca">Negative Vibes permet escanejar negatius i diapositives al GNOME amb escàners de pel·lícula compatibles amb el SANE.</p>
     <p>
       It provides a non-destructive workflow: the raw linear scan (including
       the infrared channel for dust removal when the scanner supports it) is
@@ -21,10 +26,14 @@
       overrides make it easy to produce a consistent set of scans from a
       single roll of film.
     </p>
+    <p xml:lang="es">Conserva el original y el canal infrarrojo cuando está disponible. Ajusta un carrete o una selección de fotogramas mientras escaneas el siguiente.</p>
+    <p xml:lang="ca">Conserva l’original i el canal infraroig quan està disponible. Ajusta un rodet o una selecció de fotogrames mentre escaneges el següent.</p>
     <p>
       Finished pictures can be exported as TIFF, JPEG, PNG or DNG, and
-      optionally sent to Google Photos as they are written.
+      optionally sent to Immich or Google Photos.
     </p>
+    <p xml:lang="es">Añade metadatos, exporta en TIFF, JPEG, PNG o DNG y envía las fotos a Immich o Google Fotos si lo deseas.</p>
+    <p xml:lang="ca">Afegeix metadades, exporta en TIFF, JPEG, PNG o DNG i envia les fotos a l’Immich o a Google Fotos si ho vols.</p>
   </description>
 
   <launchable type="desktop-id">@APP_ID@.desktop</launchable>
