@@ -511,7 +511,7 @@ impl Window {
                 if let Err(e) = store.record_export(&record) {
                     self.show_toast(&tr_format!("Could not record the export: {e}", e = e));
                 }
-                self.rebuild_frame_list();
+                self.refresh_frame_row(job.frame);
                 self.schedule_autosave();
             }
         } else if let Ok(mut store) = RollStore::open(&job.roll_root)

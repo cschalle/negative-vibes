@@ -7,5 +7,5 @@
   </info>
   <title>Identificar la película</title>
   <p>Usa <gui>Negativo en color</gui> para una tira con máscara naranja y <gui>Negativo en B/N</gui> para negativos en blanco y negro. Una diapositiva ya muestra la escena en positivo. Elige Kodachrome si la película está identificada como tal.</p>
-  <p>En <gui>Conversión</gui>, selecciona el perfil de la película si lo conoces. El perfil genérico sirve como punto de partida. Para negativos de plata y Kodachrome, consulta la limpieza por software.</p>
+  <p>En <gui>Conversión</gui>, selecciona el perfil de la película si lo conoces. El perfil genérico sirve como punto de partida. La captura y la limpieza por infrarrojos requieren <gui>Negativo en color</gui>. Para los demás tipos, elige la limpieza por software.</p>
 </page>

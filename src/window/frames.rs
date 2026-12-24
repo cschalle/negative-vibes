@@ -124,7 +124,12 @@ impl Window {
     /// buffer and remains usable throughout the scan and the disk write.
     pub(super) fn set_busy(&self, busy: bool) {
         self.imp().busy.set(busy);
-        self.rebuild_frame_list();
+        // Only the scan target changed. Leave the focused editor and
+        // controls in all the other rows in place, including on cancel.
+        let target = if busy { self.imp().scan_target.get() } else { self.imp().scan_target.take() };
+        if let Some(idx) = target {
+            self.refresh_frame_row(idx);
+        }
         if busy {
             self.set_scan_controls_sensitive(false, false);
         } else {
@@ -144,13 +149,13 @@ impl Window {
         }
     }
 
-    /// Preview needs a scanner; Scan also needs a preview to frame.
+    /// With the holder at the next frame, Scan gets its own fresh preview.
     pub(super) fn update_scan_controls(&self) {
         if self.imp().busy.get() {
             return;
         }
         let ready = self.device_ready();
-        self.set_scan_controls_sensitive(ready, ready && self.imp().preview_ready.get());
+        self.set_scan_controls_sensitive(ready, ready && (self.imp().preview_ready.get() || self.advancing()));
     }
 
     // ── Selection and loading ─────────────────────────────────────────────────
@@ -167,6 +172,7 @@ impl Window {
         self.imp().stroke_points.borrow_mut().clear();
         let Some(src) = self.frame_source(idx) else {
             self.clear_canvas();
+            self.load_params_for(Some(idx));
             self.set_page(if self.imp().scan_target.get() == Some(idx) {
                 "canvas"
             } else if self.device_ready() {
@@ -309,56 +315,68 @@ impl Window {
     }
 
     pub(super) fn select_relative(&self, step: isize) {
-        let Some(roll) = self.imp().roll.borrow().clone() else { return };
+        let roll_ref = self.imp().roll.borrow();
+        let Some(roll) = roll_ref.as_ref() else { return };
         let cur = self.selected().and_then(|i| roll.frames.iter().position(|f| f.index == i));
         let next = match cur {
             Some(p) => p as isize + step,
             None => 0,
         };
-        if let Some(f) = usize::try_from(next).ok().and_then(|p| roll.frames.get(p)) {
-            self.select_frame(f.index);
+        if let Some(idx) = usize::try_from(next).ok().and_then(|p| roll.frames.get(p)).map(|f| f.index) {
+            drop(roll_ref);
+            self.select_frame(idx);
         }
     }
 
     // ── The list ──────────────────────────────────────────────────────────────
 
+    fn update_frame_row(&self, row: &gtk::ListBoxRow, frame: &Frame) {
+        let (idx, weak) = (frame.index, self.downgrade());
+        let on_toggle = move |negative: bool| {
+            let Some(win) = weak.upgrade() else { return };
+            if negative {
+                win.imp().thumb_negative.borrow_mut().insert(idx);
+            } else {
+                win.imp().thumb_negative.borrow_mut().remove(&idx);
+            }
+            win.spawn_thumbnails(vec![idx]);
+        };
+        let imp = self.imp();
+        let negative = imp.thumb_negative.borrow().contains(&idx);
+        let pictures = fill_frame_row(row, frame, imp.thumbs.borrow().get(&idx), negative, imp.scan_target.get() == Some(idx), on_toggle);
+        imp.thumb_widgets.borrow_mut().insert(idx, pictures);
+    }
+
+    pub(super) fn refresh_frame_row(&self, idx: u32) {
+        let Some(list) = self.imp().frame_list.borrow().clone() else { return };
+        let roll = self.imp().roll.borrow();
+        let Some(roll) = roll.as_ref() else { return };
+        if let Some((pos, frame)) = roll.frames.iter().enumerate().find(|(_, f)| f.index == idx)
+            && let Some(row) = list.row_at_index(pos as i32)
+        {
+            self.update_frame_row(&row, frame);
+        }
+    }
+
     pub(super) fn rebuild_frame_list(&self) {
         let Some(list) = self.imp().frame_list.borrow().clone() else { return };
         self.imp().suppress_select.set(true);
-        let mut widgets = self.imp().thumb_widgets.borrow_mut();
-        widgets.clear();
+        self.imp().thumb_widgets.borrow_mut().clear();
         let mut pos = 0;
         if let Some(roll) = self.imp().roll.borrow().as_ref() {
-            let thumbs = self.imp().thumbs.borrow();
-            let negatives = self.imp().thumb_negative.borrow();
             for frame in &roll.frames {
-                let (idx, weak) = (frame.index, self.downgrade());
-                let on_toggle = move |negative: bool| {
-                    let Some(win) = weak.upgrade() else { return };
-                    {
-                        let mut set = win.imp().thumb_negative.borrow_mut();
-                        if negative {
-                            set.insert(idx);
-                        } else {
-                            set.remove(&idx);
-                        }
-                    }
-                    win.spawn_thumbnails(vec![idx]);
-                };
                 let row = list.row_at_index(pos).unwrap_or_else(|| {
                     let row = gtk::ListBoxRow::new();
                     list.append(&row);
                     row
                 });
-                let pictures = fill_frame_row(&row, frame, thumbs.get(&idx), negatives.contains(&idx), self.imp().scan_target.get() == Some(idx), on_toggle);
-                widgets.insert(idx, pictures);
+                self.update_frame_row(&row, frame);
                 pos += 1;
             }
         }
         while let Some(row) = list.row_at_index(pos) {
             list.remove(&row);
         }
-        drop(widgets);
         self.imp().suppress_select.set(false);
         self.sync_list_selection();
     }
@@ -550,6 +568,7 @@ impl Window {
                 }
                 f.preview = Some(name);
                 f.preview_size = Some(size);
+                f.preview_dpi = Some(win.imp().acquisition_dpi.get());
                 f.state = FrameState::Previewed;
             }
             if win.selected() == Some(idx) {
@@ -561,7 +580,6 @@ impl Window {
                     win.show_frame_rect(&src);
                 }
             }
-            win.imp().scan_target.set(None);
             win.set_busy(false);
             win.spawn_thumbnails(vec![idx]);
             if win.save_roll().is_some() {
@@ -600,6 +618,7 @@ impl Window {
 
         let mut fresh = Vec::new();
         if let Some(roll) = imp.roll.borrow_mut().as_mut() {
+            let preview_dpi = roll.frame(idx).and_then(|f| f.preview_dpi);
             // Redoing detection replaces earlier unscanned cuts of this preview.
             roll.frames.retain(|f| f.index == idx || f.preview.as_deref() != Some(&preview) || f.raw.is_some());
             if let Some(f) = roll.frame_mut(idx) {
@@ -611,6 +630,7 @@ impl Window {
                 let mut f = Frame::new(next);
                 f.preview = Some(preview.clone());
                 f.preview_size = Some([iw as u32, ih as u32]);
+                f.preview_dpi = preview_dpi;
                 f.state = FrameState::Previewed;
                 f.geometry.crop = Some(crop_of(*r));
                 pos += 1;
@@ -819,10 +839,10 @@ impl Window {
             let done = gio::spawn_blocking(move || {
                 jobs.into_iter()
                     .map(|(idx, src, dest)| {
-                        let r = RawReader::read(&src)
-                            .and_then(|b| {
+                        let r = RawReader::read_for_import(&src)
+                            .and_then(|(b, has_ir)| {
                                 RawWriter::write_scan(&b, &dest)?;
-                                Ok((b.width, b.effective_height(), b.depth, b.channels))
+                                Ok((b.width, b.effective_height(), b.depth, b.channels, has_ir))
                             })
                             .map_err(|e| e.to_string());
                         (idx, src, dest, r)
@@ -842,7 +862,7 @@ impl Window {
                 for (idx, src, dest, result) in done {
                     let stem = src.file_stem().map(|s| s.to_string_lossy().into_owned());
                     match result {
-                        Ok((w, h, depth, channels)) => {
+                        Ok((w, h, depth, channels, has_ir)) => {
                             let mut f = Frame::new(idx);
                             f.label = stem;
                             f.state = FrameState::Scanned;
@@ -855,7 +875,7 @@ impl Window {
                                     channels,
                                     scanned_at: now_iso(),
                                 },
-                                has_ir: false,
+                                has_ir,
                                 width_px: w,
                                 height_px: h,
                             });
@@ -936,6 +956,37 @@ fn positive_thumbnail(src: &Source, mut params: nv_process::ProcessParams) -> Op
     Some((small.width as u32, small.height as u32, rgba))
 }
 
+/// Describe the saved capture, independently of the resolution chosen for the next scan.
+fn scan_quality(frame: &Frame, scanning: bool) -> String {
+    if scanning {
+        return tr("Scanning…").to_owned();
+    }
+    let Some(raw) = &frame.raw else {
+        if frame.preview.is_none() {
+            return tr("No preview yet").to_owned();
+        }
+        let preview = tr("Preview");
+        return match (frame.preview_dpi, frame.preview_size) {
+            (Some(dpi), _) => format!("{preview}\n{}", super::scan_settings::dpi_label(dpi)),
+            (_, Some([w, h])) => format!("{preview}\n{w}×{h} px"),
+            _ => preview.to_owned(),
+        };
+    };
+    // Imported files have no recorded scan resolution.
+    let mut quality = match raw.scan.resolution_dpi {
+        0 => format!("{}×{} px", raw.width_px, raw.height_px),
+        dpi => super::scan_settings::dpi_label(dpi),
+    };
+    if matches!(raw.scan.depth, 8 | 16) {
+        quality.push('\n');
+        quality.push_str(if raw.scan.depth == 16 { tr("16 bit") } else { tr("8 bit") });
+    }
+    if raw.has_ir {
+        quality.push_str(" · IR");
+    }
+    quality
+}
+
 fn fill_frame_row(
     row: &gtk::ListBoxRow,
     frame: &Frame,
@@ -981,6 +1032,8 @@ fn fill_frame_row(
     label.set_tooltip_text(Some(&title));
     label.add_css_class("heading");
     summary.append(&label);
+    let quality = gtk::Label::builder().label(scan_quality(frame, scanning)).xalign(0.0).wrap(true).css_classes(["caption", "dim-label"]).build();
+    summary.append(&quality);
     summary.append(&status);
     row_box.append(&summary);
     if frame.rating == Some(1) {
@@ -1010,4 +1063,46 @@ fn fill_frame_row(
         label.set_label(&tr_format!("{title} (rejected)", title = title));
     }
     (picture, placeholder)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scan_quality_tracks_the_frame_from_preview_to_export() {
+        let mut frame = Frame::new(1);
+        assert_eq!(scan_quality(&frame, false), tr("No preview yet"));
+        frame.preview = Some("preview.tif".into());
+        frame.state = FrameState::Previewed;
+        assert_eq!(scan_quality(&frame, false), tr("Preview"));
+        frame.preview_size = Some([1284, 885]);
+        assert_eq!(scan_quality(&frame, false), format!("{}\n1284×885 px", tr("Preview")));
+        frame.preview_dpi = Some(900);
+        assert_eq!(scan_quality(&frame, false), format!("{}\n{}", tr("Preview"), super::super::scan_settings::dpi_label(900)));
+        assert_eq!(scan_quality(&frame, true), tr("Scanning…"));
+        frame.raw = Some(nv_store::RawRef {
+            filename: "scan.tif".into(),
+            scan: nv_store::model::ScanSettings { scanner: String::new(), resolution_dpi: 3600, depth: 16, channels: 4, scanned_at: String::new() },
+            has_ir: true,
+            width_px: 5100,
+            height_px: 3400,
+        });
+        frame.state = FrameState::Exported;
+        assert_eq!(scan_quality(&frame, false), format!("{}\n{} · IR", super::super::scan_settings::dpi_label(3600), tr("16 bit")));
+    }
+
+    #[test]
+    fn scan_quality_uses_pixels_for_imports_without_resolution() {
+        let mut frame = Frame::new(1);
+        frame.state = FrameState::Scanned;
+        frame.raw = Some(nv_store::RawRef {
+            filename: "import.tif".into(),
+            scan: nv_store::model::ScanSettings { scanner: String::new(), resolution_dpi: 0, depth: 8, channels: 3, scanned_at: String::new() },
+            has_ir: false,
+            width_px: 864,
+            height_px: 645,
+        });
+        assert_eq!(scan_quality(&frame, false), format!("864×645 px\n{}", tr("8 bit")));
+    }
 }

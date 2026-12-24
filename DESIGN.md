@@ -358,8 +358,9 @@ a few tenths of a pixel on synthetic offsets up to 12 px, and finds essentially 
 - **Multi-frame preview** (flatbeds with film guides, strip feeders): one preview shows several
   frames; frame detection finds them.
 - **Manual advance** (OpticFilm 8100/8200i/8300i): the scanner sees one frame window and the
-  holder is pushed by hand. Scan All becomes a guided loop: scan, a banner "Move the holder to
-  the next frame" with **Scan Next Frame**, then preview and scan again.
+  holder is pushed by hand. After a scan, move the film and choose **Preview only** or
+  **Preview → Final scan**. Each step displays its resolution. In **Scan All** the banner
+  offers the complete sequence for the next frame.
 
 The quirks file declares the kind; without an entry a device whose full scan area is smaller
 than 40 × 30 mm is treated as manual advance. Pressing a scanner button to continue the loop is
@@ -674,9 +675,10 @@ the same filtering and repair. It is the tool for silver B&W negatives and for s
 infrared. On the B&W test negative it still marks some sunglass reflections and glass
 highlights at the default; that is its known limit.
 
-**Which film.** Silver B&W film blocks infrared, so dust removal defaults to Off for B&W
-negatives. Kodachrome's dyes block infrared like the picture, so its dust is always looked for in
-the colour.
+**Which film.** Only colour negatives allow infrared acquisition and automatic infrared
+dust removal. The effective image type of the frame being scanned controls the lamp, even
+when another frame is being edited. For B&W negatives and slides, including Kodachrome, the
+app warns the user and leaves software detection available as an explicit choice.
 
 **Brush masks.** Three canvas tools: **Protect** (leave the picture alone here: stars,
 eyelashes), **Heal** (repair here, whether or not anything was detected, and with no infrared)
@@ -987,7 +989,7 @@ the bottom. The Scan a Roll guide docks beside the picture in a third split view
 | Scanner chosen, not answering | "Scanner Not Responding", naming the scanner, with **Try Again** (suggested) and **Choose a Different Scanner…**, then the same two buttons |
 | Scanner found, no frames | "Insert Film and Preview" with a large **Preview** button and the film type toggle above it |
 | Previewing, scanning | The canvas fills in as data arrives; Preview becomes **Stop**; the progress says which pass is running |
-| Scan finished | A toast; on a manual-advance scanner the banner "Move the holder to the next frame" with **Scan Next Frame**. A scanned frame shows its scan, and *Show Preview or Scan* in the frame's menu swaps back to the preview |
+| Scan finished | A toast and the saved resolution, bit depth and IR status in the frame list. Manual holders show the next-frame actions (§5.7). A scanned frame shows its scan, and *Show Preview or Scan* in the frame's menu swaps back to the preview |
 | Scanner error | A dialog in plain words; scan, preview and roll errors wait for an answer, confirmations are toasts |
 | Roll opened without its scanner | Everything works except acquisition |
 

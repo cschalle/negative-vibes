@@ -15,6 +15,7 @@
 #   recommended-dpi — suggested scan resolution (effective, not hardware maximum)
 #   ir             — infrared mode: "multi-frame", "rgbi", "separate-scan", or "none"
 #   ir-registered  — true if IR and colour passes share geometry (no alignment needed)
+#   ir-via-rgb     — use RGB mode to read a dedicated infrared source
 #   exposure-option — name of the SANE exposure option (factor, linear)
 #   neutralise     — map of option names to disable before scanning (false = set to 0/off)
 #   preview-dpi    — fastest useful preview resolution
@@ -28,6 +29,9 @@ match = { backend = "genesys", model = "OpticFilm 8200i" }
 holder = "manual-advance"
 recommended-dpi = 3600
 preview-dpi = 900
+# On the GL845 the infrared source can stall or return an I/O error
+# in Gray mode. Read its middle CCD line in Color mode instead.
+ir-via-rgb = true
 optical-dpi = [900, 1800, 3600, 7200]
 
 [[device]]

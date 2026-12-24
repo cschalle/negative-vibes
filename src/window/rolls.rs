@@ -174,7 +174,6 @@ impl Window {
             self.end_batch();
             self.close_guide();
             self.take_advance();
-            imp.advance_pending.set(false);
             imp.raw_only.set(false);
             imp.batch_raw_only.set(false);
         }

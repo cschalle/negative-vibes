@@ -103,16 +103,18 @@ impl Window {
         self.refresh_canvas();
     }
 
-    /// Dust removal needs an infrared plane: say so when the scan on the
-    /// canvas has none, and do not offer controls that would do nothing.
+    /// Software detection is opt-in. An existing IR plane is only usable on
+    /// a colour negative, even when the file was imported or reclassified.
     pub(super) fn update_dust_availability(&self) {
         let imp = self.imp();
         let has_ir = imp.proxy.borrow().as_ref().is_some_and(|p| p.ir.is_some());
         let software = imp.dust_method_row.borrow().as_ref().is_some_and(|r| r.selected() == 1);
-        // Software detection works on any scan; infrared needs the plane.
-        let kodachrome = imp.proc_params.borrow().as_ref().is_some_and(|p| p.image_type == nv_process::params::ImageType::Kodachrome);
-        // Kodachrome's dyes block infrared, so the plane cannot show its dust.
-        let usable = (has_ir && !kodachrome) || software;
+        let allowed = self.selection_allows_ir();
+        let usable = (has_ir && allowed) || software;
+        if let Some(method) = imp.dust_method_row.borrow().as_ref() {
+            method.set_visible(allowed || software);
+            method.set_sensitive(allowed);
+        }
         for r in [
             imp.dust_mode_row.borrow().as_ref().map(|r| r.upcast_ref::<gtk::Widget>().clone()),
             imp.dust_detection_row.borrow().as_ref().map(|r| r.upcast_ref::<gtk::Widget>().clone()),
@@ -123,8 +125,8 @@ impl Window {
             r.set_sensitive(usable);
         }
         if let Some(n) = imp.dust_note_row.borrow().as_ref() {
-            n.set_subtitle(if kodachrome { tr("Kodachrome blocks infrared like the picture, so use the software method") } else { tr("This scan has no infrared plane") });
-            n.set_visible((!has_ir || kodachrome) && !software);
+            n.set_subtitle(if allowed { tr("This scan has no infrared plane") } else { super::scan_settings::infrared_warning() });
+            n.set_visible(!usable);
         }
         if let Some(d) = imp.dust_defect_row.borrow().as_ref() {
             d.set_visible(software);

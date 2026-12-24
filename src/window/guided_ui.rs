@@ -378,6 +378,9 @@ impl Window {
                 self.schedule_autosave();
                 let sel = *imp.selected_frame.borrow();
                 self.load_params_for(sel);
+                if !t.supports_infrared() {
+                    self.show_toast(super::scan_settings::infrared_warning());
+                }
                 true
             }
             1 => {
@@ -448,11 +451,7 @@ impl Window {
                 g.scan_status.set_label(&tr_format!(
                     "{scanned} of {total} frame(s) scanned.{}{}",
                     if imp.busy.get() { tr(" Scanning…") } else { "" },
-                    if manual {
-                        tr("\nThis scanner takes one frame at a time: after each scan, move the film to the next frame and press Scan Next Frame in the banner.")
-                    } else {
-                        ""
-                    },
+                    if manual { tr("\nAfter each scan, advance the film and choose the final scan in the banner. A preview runs first.") } else { "" },
                     scanned = scanned,
                     total = total
                 ));

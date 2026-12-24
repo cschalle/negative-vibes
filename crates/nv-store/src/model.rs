@@ -80,6 +80,7 @@ impl Roll {
         copy.geometry = src.geometry.clone();
         copy.preview = src.preview.clone();
         copy.preview_size = src.preview_size;
+        copy.preview_dpi = src.preview_dpi;
         copy.overrides = src.overrides.clone();
         copy.metadata = src.metadata.clone();
         copy.raw = src.raw.clone();
@@ -139,6 +140,9 @@ pub struct Frame {
     /// so a frame can be scanned without loading the preview.
     #[serde(default)]
     pub preview_size: Option<[u32; 2]>,
+    /// Resolution at capture time. Older rolls only recorded pixel dimensions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preview_dpi: Option<u32>,
     pub raw: Option<RawRef>,
     /// Processing settings this frame has set for itself; everything else
     /// follows the roll.
@@ -159,6 +163,7 @@ impl Frame {
             geometry: Geometry::default(),
             preview: None,
             preview_size: None,
+            preview_dpi: None,
             raw: None,
             overrides: nv_process::Settings::default(),
             metadata: Default::default(),
@@ -249,6 +254,7 @@ mod tests {
             let f = roll.frame_mut(1).unwrap();
             f.geometry.crop = Some([1, 2, 3, 4]);
             f.preview = Some("frame-01.prev.tif".into());
+            f.preview_dpi = Some(900);
             f.state = FrameState::Scanned;
         }
         let n = roll.duplicate_frame(1).unwrap();
@@ -258,6 +264,7 @@ mod tests {
         let copy = roll.frame(3).unwrap();
         assert_eq!(copy.geometry.crop, Some([1, 2, 3, 4]));
         assert_eq!(copy.preview.as_deref(), Some("frame-01.prev.tif"));
+        assert_eq!(copy.preview_dpi, Some(900));
         assert!(copy.raw.is_none());
         assert_eq!(copy.state, FrameState::Previewed);
     }

@@ -37,12 +37,19 @@ impl Window {
     pub(super) fn set_selection(&self, frames: Vec<u32>, focus: Option<u32>) {
         let imp = self.imp();
         let multi = frames.len() > 1;
+        let same_focus = self.selected() == focus && focus.is_some();
         if *imp.selected_frames.borrow() != frames {
             imp.group_history.replace(GroupHistory::default());
         }
         let count = frames.len();
         imp.selected_frames.replace(frames);
         imp.selected_frame.replace(focus);
+        // Extending a selection need not change the image on the canvas.
+        // Refresh the infrared guard even when no new image will be loaded.
+        if same_focus {
+            self.update_dust_availability();
+            self.update_scan_size();
+        }
         if let Some(label) = imp.selection_label.borrow().as_ref() {
             label.set_label(&if multi { tr_format!("{count} selected", count = count) } else { tr("Frames").to_owned() });
         }
@@ -81,6 +88,10 @@ impl Window {
     }
 
     pub(super) fn setup_selection(&self, list: &gtk::ListBox, host: &gtk::Box, menu: &gio::Menu) {
+        // In multiple mode GTK's single-click activation adds the row before
+        // moving focus. Use native selection instead: click replaces, Ctrl
+        // toggles, Shift extends, and the focused row supplies the canvas.
+        list.set_activate_on_single_click(false);
         let weak = self.downgrade();
         list.connect_selected_rows_changed(move |list| {
             let Some(win) = weak.upgrade() else { return };
@@ -123,7 +134,12 @@ impl Window {
                 popover.set_has_arrow(false);
                 popover.set_parent(&host);
                 popover.set_pointing_to(Some(&gdk::Rectangle::new(point.x() as i32, point.y() as i32, 1, 1)));
-                popover.connect_closed(|popover| popover.unparent());
+                // GTK closes the menu before resolving the item's win.*
+                // action through its parents. Keep that chain until idle.
+                popover.connect_closed(|popover| {
+                    let popover = popover.clone();
+                    glib::idle_add_local_once(move || popover.unparent());
+                });
                 popover.popup();
             }
         };

@@ -16,7 +16,7 @@ pub struct ScanArgs {
     #[arg(long, default_value = "600")]
     dpi: u32,
 
-    /// Also capture the infrared channel.
+    /// Also capture the infrared channel (colour negatives only).
     #[arg(long)]
     ir: bool,
 
@@ -46,10 +46,10 @@ pub struct ScanArgs {
     #[arg(long)]
     render: bool,
 
-    /// Image type for --render: colour-negative | bw-negative | positive | kodachrome.
+    /// Film type for scanning and rendering: colour-negative | bw-negative | positive | kodachrome.
     /// Use `positive` for slides.
-    #[arg(long, default_value = "colour-negative")]
-    image_type: String,
+    #[arg(long, default_value = "colour-negative", value_parser = crate::parse_image_type)]
+    image_type: nv_process::params::ImageType,
 
     /// Built-in film profile id for --render.
     #[arg(long, default_value = "generic-colour-negative")]
@@ -69,7 +69,17 @@ fn parse_area(s: &str) -> Result<[f64; 4], String> {
     }
 }
 
+impl ScanArgs {
+    pub(super) fn capture_infrared(&self) -> bool {
+        self.ir && self.image_type.supports_infrared()
+    }
+}
+
 pub fn run(args: ScanArgs) -> anyhow::Result<()> {
+    let with_ir = args.capture_infrared();
+    if args.ir && !with_ir {
+        eprintln!("Scanning without infrared. Infrared is only available for colour negatives.");
+    }
     let worker = AcquireWorker::spawn(args.quirks.clone());
     worker.probe();
 
@@ -82,13 +92,13 @@ pub fn run(args: ScanArgs) -> anyhow::Result<()> {
         }
         other => other?,
     };
-    println!("Scanning on {device_name} @ {} dpi (ir={})…", args.dpi, args.ir);
+    println!("Scanning on {device_name} @ {} dpi (ir={})…", args.dpi, with_ir);
 
     let passes = nv_acquire::passes::PassPlan { samples: args.samples, long_exposure: args.long_exposure, max_offset: 20 }.normalised();
     if !passes.is_single() {
         println!("{} passes: {} sample(s){}", passes.total_scans(), passes.samples, passes.long_exposure.map_or(String::new(), |e| format!(" at each of exposure 1 and {e}")));
     }
-    worker.start_scan_with(device_name, args.dpi, args.ir, args.area, passes);
+    worker.start_scan_with(device_name, args.dpi, with_ir, args.area, passes);
 
     let buf = collect_scan(&worker.evt_rx, &args.output)?;
 
@@ -100,9 +110,9 @@ pub fn run(args: ScanArgs) -> anyhow::Result<()> {
         let render_args = crate::render::RenderArgs {
             input: args.output.clone(),
             output: Some(rendered_path),
-            image_type: args.image_type.clone(),
+            image_type: args.image_type,
             profile: args.profile.clone(),
-            dust: "off".into(), // a scan from this command has no infrared plane
+            dust: "off".into(),
             dust_method: "infrared".into(),
             dust_detection: 12,
             dust_defect: "dark".into(),

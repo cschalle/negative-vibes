@@ -7,7 +7,10 @@
   </info>
   <title>Escanejar mentre edites</title>
   <p>Al menú <gui>Tria un escàner…</gui> comprova el model, les resolucions i la disponibilitat d’infraroigs. Obre l’inspector amb <key>Maj+F9</key> i entra a <gui>Escàner</gui> per ajustar els punts per polzada. La vista prèvia fa servir una resolució baixa disponible.</p>
+  <p>Abans d’escanejar, comprova el tipus d’imatge a <gui>Conversió</gui>. Només <gui>Negatiu en color</gui> permet capturar infraroigs. Per als negatius en blanc i negre i les diapositives, inclòs el Kodachrome, l’aplicació avisa i omet la passada infraroja.</p>
   <p>Al Plustek OpticFilm 8200i original, el controlador genesys pot oferir dues fonts de transparències. Mantén quieta la pel·lícula fins que acabi la passada infraroja. Si el controlador només ofereix color, encara pots fer la neteja per programari.</p>
   <p>Durant la captura, la fila de destinació mostra un indicador. Pots seleccionar i editar fotos anteriors sense canviar la destinació de l’escaneig. Per interrompre’l, prem <gui>Atura</gui>. Espera que acabi l’escriptura abans de canviar de rodet.</p>
-  <p>Amb un portanegatius manual, mou la tira quan aparegui l’avís i prem el botó per escanejar el següent. Amb una vista prèvia múltiple pots escanejar només la selecció. Diverses mostres ajuden a reduir el soroll. La multiexposició necessita control de l’exposició de l’escàner.</p>
+  <p>Cada fila indica la resolució i la profunditat de color desades. La marca <gui>IR</gui> confirma que s’ha desat el canal infraroig. Les vistes prèvies s’identifiquen per separat. Si no es coneix la resolució, es mostren les dimensions en píxels quan estan disponibles.</p>
+  <p>Amb un portanegatius manual, mou la tira quan aparegui l’avís. Tria <gui>Només vista prèvia</gui> per comprovar l’enquadrament o <gui>Vista prèvia → Escaneig final</gui> per fer totes dues passades automàticament. Cada pas indica la resolució. En l’escaneig per lots, l’avís ofereix la seqüència completa.</p>
+  <p>Amb una vista prèvia múltiple pots escanejar només la selecció. Diverses mostres ajuden a reduir el soroll. La multiexposició necessita control de l’exposició de l’escàner.</p>
 </page>

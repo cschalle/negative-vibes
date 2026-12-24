@@ -42,6 +42,7 @@ pub fn freeze(proxy: &Proxy, params: &ProcessParams) -> ProcessParams {
     // The offset of the infrared is a property of the scan: measure it once on
     // the proxy, and every tile uses that.
     if p.dust.mode != DustMode::Off
+        && p.uses_infrared()
         && p.dust.align
         && p.dust.ir_shift.is_none()
         && let Some(ir) = &proxy.ir
@@ -82,8 +83,7 @@ pub fn render_block(raw: &FrameBuf, frozen: &ProcessParams, x0: usize, y0: usize
 /// the same case and is counted here too, since its kernel reaches ten pixels
 /// either side.
 fn tile_toned(raw: &FrameBuf, frozen: &ProcessParams, x0: usize, y0: usize, w: usize, h: usize) -> Vec<f32> {
-    let dust_possible = raw.channels == 4 || frozen.dust.method == crate::dust::DustMethod::Software || !frozen.dust.include.is_empty();
-    let dust = if frozen.dust.mode != DustMode::Off && dust_possible { TILE_MARGIN } else { 0 };
+    let dust = if frozen.dust_active(raw.channels == 4) { TILE_MARGIN } else { 0 };
     let margin = dust.max(crate::detail::margin(&frozen.detail, 1)).max(crate::deconv::margin(&frozen.deconv));
     if margin == 0 {
         return render_toned(&Proxy::from_raw_region(raw, x0, y0, w, h), frozen);

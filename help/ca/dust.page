@@ -6,6 +6,6 @@
     <desc>Tria la detecció per infraroigs o per programari.</desc>
   </info>
   <title>Pols i ratllades</title>
-  <p>A <gui>Escàner</gui> activa <gui>Captura els infraroigs</gui> abans de digitalitzar si el controlador ho permet. Després obre <gui>Detall</gui> i revisa les marques abans d’aplicar la correcció.</p>
-  <p>Per a pel·lícula de plata, Kodachrome o un fitxer sense canal infraroig, fes servir la detecció per programari. Comença amb poca sensibilitat per conservar la textura. Al menú inferior pots protegir un detall, reparar una brossa o retirar una màscara.</p>
+  <p>Per a un negatiu en color, a <gui>Escàner</gui> activa <gui>Captura els infraroigs</gui> abans de digitalitzar si el controlador ho permet. Després obre <gui>Detall</gui> i revisa les marques abans d’aplicar la correcció.</p>
+  <p>Per a negatius en blanc i negre o diapositives, inclòs el Kodachrome, es bloqueja la detecció per infraroigs encara que el fitxer ja contingui el canal IR. En aquests casos, i si falta el canal, pots triar la detecció per programari. Comença amb poca sensibilitat per conservar la textura. Al menú inferior pots protegir un detall, reparar una brossa o retirar una màscara.</p>
 </page>

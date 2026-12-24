@@ -103,7 +103,7 @@ mod imp {
                 glib::idle_add_local_once(move || gio::prelude::ActionGroupExt::activate_action(&w, "guided", None));
             }
 
-            self.pump_events();
+            self.pump_events(&window);
 
             if let Some(worker) = self.worker.get() {
                 worker.probe();
@@ -242,14 +242,24 @@ mod imp {
             app.add_action(&cancel);
         }
 
-        pub fn pump_events(&self) {
-            let app = self.obj().clone();
+        fn pump_events(&self, window: &crate::window::Window) {
+            use std::time::{Duration, Instant};
+
+            let window = window.downgrade();
             let rx = self.worker.get().unwrap().evt_rx.clone();
 
             glib::MainContext::default().spawn_local(async move {
+                let mut start = Instant::now();
                 while let Ok(event) = rx.recv().await {
-                    if let Some(win) = app.main_window() {
-                        win.handle_scan_event(event);
+                    let Some(win) = window.upgrade() else { break };
+                    win.handle_scan_event(event);
+                    // A fast backend can keep recv() ready for an entire
+                    // scan. Give GTK a turn for input, rendering and Stop.
+                    if start.elapsed() >= Duration::from_millis(3) {
+                        if !rx.is_empty() {
+                            glib::timeout_future(Duration::from_millis(1)).await;
+                        }
+                        start = Instant::now();
                     }
                 }
             });

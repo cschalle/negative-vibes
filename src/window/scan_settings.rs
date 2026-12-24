@@ -18,6 +18,14 @@ pub(super) fn dpi_label(dpi: u32) -> String {
     tr_format!("{dpi} ppi", dpi = dpi)
 }
 
+pub(super) fn infrared_warning() -> &'static str {
+    tr("Infrared is only available for colour negatives. Use software dust removal.")
+}
+
+pub(super) fn infrared_description() -> &'static str {
+    tr("For dust and scratch removal on colour negatives only. Adds a second pass.")
+}
+
 /// "11.8 MB" or "482 MB": a size a person can read.
 pub fn human_bytes(b: u64) -> String {
     let mb = b as f64 / (1024.0 * 1024.0);
@@ -56,6 +64,9 @@ impl Window {
         self.fill_resolutions();
         let manual = first.holder == nv_device::HolderKind::ManualAdvance;
         self.imp().manual_advance.set(manual);
+        if !manual {
+            self.take_advance();
+        }
         if let Some(b) = self.imp().detect_btn.borrow().as_ref() {
             b.set_visible(!manual);
         }
@@ -143,17 +154,40 @@ impl Window {
         super::guided_ui::fit_dpi(&self.imp().device_resolutions.borrow(), requested)
     }
 
-    /// Kodachrome's dyes block infrared as the picture does, so its infrared
-    /// plane cannot find dust and capturing it only costs a second pass.
-    fn film_blocks_ir(&self) -> bool {
-        self.imp().proc_params.borrow().as_ref().is_some_and(|p| p.image_type == nv_process::params::ImageType::Kodachrome)
+    /// An inspector change affects every selected frame. A mixed selection
+    /// cannot enable infrared, even if the focused negative supports it.
+    pub(super) fn selection_allows_ir(&self) -> bool {
+        let imp = self.imp();
+        if !imp.proc_params.borrow().as_ref().is_some_and(|p| p.image_type.supports_infrared()) {
+            return false;
+        }
+        let selected = imp.selected_frames.borrow();
+        if selected.len() < 2 {
+            return true;
+        }
+        let roll = imp.roll.borrow();
+        let Some(roll) = roll.as_ref() else { return false };
+        selected.iter().all(|i| {
+            roll.frame(*i).is_some_and(|f| f.overrides.image_type.or(roll.settings.process.image_type).unwrap_or(nv_process::params::ImageType::ColourNegative).supports_infrared())
+        })
     }
 
-    /// Whether the next final scan also captures infrared: the scanner can,
-    /// the film lets infrared through, and the roll (else the session) wants it.
+    fn ir_requested(&self) -> bool {
+        self.imp().roll.borrow().as_ref().and_then(|r| r.settings.with_ir).unwrap_or_else(|| self.imp().with_ir.get())
+    }
+
+    /// The reserved frame, not the one being edited, determines the actual
+    /// passes. Recheck for each frame of a batch, including manual advance.
     pub fn scan_with_ir(&self) -> bool {
-        let blocked = self.imp().scan_target.get().map_or_else(|| self.film_blocks_ir(), |i| self.effective_params(i).image_type == nv_process::params::ImageType::Kodachrome);
-        self.imp().device_ir.get() && !blocked && self.imp().roll.borrow().as_ref().and_then(|r| r.settings.with_ir).unwrap_or_else(|| self.imp().with_ir.get())
+        self.imp().device_ir.get()
+            && self.ir_requested()
+            && self.imp().scan_target.get().map_or_else(|| self.selection_allows_ir(), |i| self.effective_params(i).image_type.supports_infrared())
+    }
+
+    pub(super) fn warn_if_ir_skipped(&self) {
+        if self.imp().device_ir.get() && self.ir_requested() && !self.scan_with_ir() {
+            self.show_toast(tr("Scanning without infrared. Only colour negatives support infrared."));
+        }
     }
 
     /// How the next final scan is made up of passes: the roll's choice, else the
@@ -230,12 +264,7 @@ impl Window {
         let size = adw::ActionRow::builder().title(tr("File Size")).subtitle("").build();
         size.add_css_class("property");
         group.add(&row);
-        let ir = adw::SwitchRow::builder()
-            .title(tr("Capture Infrared"))
-            .subtitle(tr("For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared."))
-            .active(true)
-            .visible(false)
-            .build();
+        let ir = adw::SwitchRow::builder().title(tr("Capture Infrared")).subtitle(infrared_description()).visible(false).build();
         group.add(&ir);
         let samples = adw::SpinRow::builder().title(tr("Samples")).adjustment(&gtk::Adjustment::new(1.0, 1.0, nv_acquire::passes::MAX_SAMPLES as f64, 1.0, 1.0, 0.0)).build();
         let me = adw::SwitchRow::builder().title(tr("Multi-Exposure")).subtitle(tr("Adds a longer exposure for cleaner shadows in dense film")).visible(false).build();
@@ -285,6 +314,13 @@ impl Window {
             if win.imp().updating_ui.get() {
                 return;
             }
+            if !win.selection_allows_ir() {
+                if r.is_active() {
+                    r.set_active(false);
+                    win.show_toast(infrared_warning());
+                }
+                return;
+            }
             let on = r.is_active();
             if let Some(roll) = win.imp().roll.borrow_mut().as_mut() {
                 roll.settings.with_ir = Some(on);
@@ -324,6 +360,7 @@ impl Window {
         row.set_selected(at as u32);
         self.imp().updating_ui.set(false);
         self.update_scan_size();
+        self.refresh_advance_banner();
     }
 
     /// The roll (and the session) scans at `dpi` from now on.
@@ -334,23 +371,21 @@ impl Window {
         }
         self.schedule_autosave();
         self.update_scan_size();
+        self.refresh_advance_banner();
     }
 
     /// "1714 × 1150 px, 11.3 MB at 16 bit" for the rectangle on the preview.
     pub(super) fn update_scan_size(&self) {
         self.update_passes_rows();
+        let allowed = self.selection_allows_ir();
+        let capture_ir = allowed && self.ir_requested();
         if let Some(r) = self.imp().ir_row.borrow().as_ref() {
-            // The roll's choice is kept while Kodachrome is selected, and comes back with other film.
-            let blocked = self.film_blocks_ir();
+            // Preserve the roll's preference for its colour negatives.
             let was_updating = self.imp().updating_ui.replace(true);
-            r.set_active(!blocked && self.imp().roll.borrow().as_ref().and_then(|x| x.settings.with_ir).unwrap_or_else(|| self.imp().with_ir.get()));
+            r.set_active(capture_ir);
             self.imp().updating_ui.set(was_updating);
-            r.set_sensitive(!blocked);
-            r.set_subtitle(if blocked {
-                tr("Not used for Kodachrome: its dyes block infrared, so the plane cannot show dust. Use software dust removal.")
-            } else {
-                tr("For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared.")
-            });
+            r.set_sensitive(allowed);
+            r.set_subtitle(if allowed { infrared_description() } else { infrared_warning() });
         }
         let Some(row) = self.imp().scan_size_row.borrow().clone() else { return };
         let Some(window) = self.imp().film_window_mm.get() else {
@@ -358,7 +393,7 @@ impl Window {
             return;
         };
         let (w, h, bytes) = scan_size(window, self.frame_rect(), self.scan_dpi());
-        if self.scan_with_ir() {
+        if self.imp().device_ir.get() && capture_ir {
             // The infrared plane is one more sample per pixel.
             row.set_subtitle(&tr_format!("{w} × {h} px, {} as 16-bit colour and infrared", human_bytes(bytes / 3 * 4), w = w, h = h));
         } else {

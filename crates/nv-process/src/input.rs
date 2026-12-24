@@ -276,9 +276,8 @@ mod pipeline_tests {
         assert_eq!(neg_with, crate::convert(&proxy, &p));
     }
 
-    /// Kodachrome converts like a slide, and never trusts the infrared plane.
     #[test]
-    fn kodachrome_is_a_slide_that_does_not_use_infrared() {
+    fn only_colour_negatives_use_infrared_even_with_a_manual_mask() {
         let (w, h) = (96usize, 96usize);
         let pixels: Vec<f32> = (0..w * h)
             .flat_map(|i| {
@@ -301,16 +300,15 @@ mod pipeline_tests {
         // Mark mode paints what was found, so we can see what each type looked at.
         p.dust.mode = crate::dust::DustMode::Mark;
         p.dust.method = crate::dust::DustMethod::Infrared;
-        let at = (41 * w + 41) * 3;
-        let marked = |t: ImageType, method: crate::dust::DustMethod| {
-            let mut q = p.clone();
-            q.image_type = t;
-            q.dust.method = method;
-            let out = crate::render_toned_q(&proxy, &q, crate::Quality::Preview);
-            out[at..at + 3] == q.dust.mark
-        };
-        assert!(marked(ImageType::Positive, crate::dust::DustMethod::Infrared), "a slide must find dust in the plane");
-        assert!(!marked(ImageType::Kodachrome, crate::dust::DustMethod::Infrared), "Kodachrome must not trust the plane");
+        let ir_spot = (41 * w + 41) * 3;
+        let brush = (24 * w + 24) * 3;
+        p.dust.include.push(crate::Stroke { points: vec![[0.25, 0.25]], radius: 0.02 });
+        for kind in [ImageType::ColourNegative, ImageType::BwNegative, ImageType::Positive, ImageType::Kodachrome] {
+            p.image_type = kind;
+            let out = crate::render_toned_q(&proxy, &p, crate::Quality::Preview);
+            assert_eq!(out[ir_spot..ir_spot + 3] == p.dust.mark, kind == ImageType::ColourNegative, "{kind:?}");
+            assert_eq!(out[brush..brush + 3], p.dust.mark, "manual mask lost on {kind:?}");
+        }
         assert!(ImageType::Kodachrome.is_positive() && ImageType::Positive.is_positive() && !ImageType::ColourNegative.is_positive());
     }
 }

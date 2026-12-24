@@ -4,7 +4,7 @@ use super::*;
 use std::time::{Duration, Instant};
 
 #[track_caller]
-fn wait_for(ready: impl Fn() -> bool) {
+pub(super) fn wait_for(ready: impl Fn() -> bool) {
     let start = Instant::now();
     while !ready() {
         assert!(start.elapsed() < Duration::from_secs(45), "UI did not settle");
@@ -13,7 +13,7 @@ fn wait_for(ready: impl Fn() -> bool) {
     }
 }
 
-fn snapshot(widget: &impl IsA<gtk::Window>, name: &str) {
+pub(super) fn snapshot(widget: &impl IsA<gtk::Window>, name: &str) {
     let Some(dir) = std::env::var_os("NV_UI_SNAPSHOTS") else { return };
     let widget = widget.upcast_ref::<gtk::Window>();
     let start = Instant::now();
@@ -27,7 +27,7 @@ fn snapshot(widget: &impl IsA<gtk::Window>, name: &str) {
     }
 }
 
-fn feed_image(win: &Window, value: u8) {
+pub(super) fn feed_image(win: &Window, value: u8) {
     win.handle_scan_event(ScanEvent::ScanStarted { width_px: 96, height_px: Some(64), bytes_per_line: 96 * 3, depth: 8, channels: 3 });
     win.handle_scan_event(ScanEvent::DataChunk { offset: 0, data: vec![value; 96 * 64 * 3] });
 }
@@ -86,12 +86,22 @@ fn edit_selection_during_scan_and_switch_rolls() {
         if idx == 3 {
             let list = imp.frame_list.borrow().clone().unwrap();
             assert!(list.is_sensitive());
+            assert!(!list.activates_on_single_click());
             win.select_frame(1);
+            wait_for(|| win.has_image());
+            assert_eq!(win.selected_indices(), [1]);
+            let mut first = imp.proc_params.borrow().clone().unwrap();
+            first.conversion.exposure = 0.5;
+            win.commit_params(first);
+            win.handle_scan_event(ScanEvent::Progress(0.75));
+            assert_eq!(win.effective_params(1).conversion.exposure, 0.5);
+            assert_ne!(win.effective_params(3).conversion.exposure, 0.5);
+            assert_eq!(imp.scan_target.get(), Some(3));
             list.select_row(Some(&list.row_at_index(1).unwrap()));
             assert_eq!(win.selected_indices(), [1, 2]);
             wait_for(|| win.has_image());
             assert!(!win.create_named_roll(&dir, "Busy", false));
-            gio::prelude::ActionGroupExt::activate_action(&win, "rotate-right", None);
+            rotate_from_context_menu(&win);
             assert_eq!([win.orientation_of(1).rotation, win.orientation_of(2).rotation, win.orientation_of(3).rotation], [1, 1, 0]);
             let mut params = imp.proc_params.borrow().clone().unwrap();
             params.conversion.exposure = 1.25;
@@ -101,6 +111,7 @@ fn edit_selection_during_scan_and_switch_rolls() {
             }
             assert_ne!(win.effective_params(3).conversion.exposure, 1.25);
             win.do_undo();
+            assert_eq!(win.effective_params(1).conversion.exposure, 0.5);
             assert_ne!(win.effective_params(2).conversion.exposure, 1.25);
             win.do_undo();
             assert_eq!(win.orientation_of(1).rotation, 0);
@@ -110,13 +121,17 @@ fn edit_selection_during_scan_and_switch_rolls() {
             assert_eq!(win.effective_params(1).conversion.exposure, 1.25);
             snapshot(&win, "scanning");
         }
+        let first = imp.thumb_widgets.borrow()[&1].0.clone();
         win.handle_scan_event(ScanEvent::ScanDone);
         wait_for(|| !imp.busy.get());
+        if idx == 3 {
+            assert_eq!(imp.thumb_widgets.borrow()[&1].0, first);
+            assert_eq!(imp.scan_target.get(), None);
+        }
     }
     assert_eq!(win.selected_indices(), [1, 2]);
     assert_eq!(imp.frame_list.borrow().as_ref().unwrap().selected_rows().len(), 2);
     assert!(!imp.preview_ready.get());
-    check_context_menu(&win);
     check_metadata(&win);
     check_mixed_locations(&win);
     imp.roll.borrow_mut().as_mut().unwrap().settings.export.folder = Some(dir.join("exports"));
@@ -181,8 +196,88 @@ fn edit_selection_during_scan_and_switch_rolls() {
     assert!(imp.canvas_picture.borrow().as_ref().unwrap().paintable().is_some());
     assert!(imp.last_rgb.borrow().2.len() > 300_000);
     snapshot(&win, "tulipes");
+    super::batch::check_advance_buttons(&win);
+    check_infrared_guard(&win);
     win.close();
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// A scanner and an imported four-channel file both offer IR. Film type
+/// must still gate acquisition and detection independently of the editor.
+fn check_infrared_guard(win: &Window) {
+    use nv_process::{DustMethod, params::ImageType};
+    let imp = win.imp();
+    assert_eq!(win.ensure_roll_and_frame(false), Some(1));
+    win.set_scope(history::Scope::Frame);
+    let mut buf = nv_image::FrameBuf::new(96, Some(64), 8, 4);
+    buf.append(&[150; 96 * 64 * 4]);
+    win.load_frame_buf_for_test(buf);
+    let film = imp.image_type_row.borrow().clone().unwrap();
+    let ir = imp.ir_row.borrow().clone().unwrap();
+    let method = imp.dust_method_row.borrow().clone().unwrap();
+    let mode = imp.dust_mode_row.borrow().clone().unwrap();
+    let note = imp.dust_note_row.borrow().clone().unwrap();
+    let toast = || imp.notification.borrow().as_ref().unwrap().title().unwrap();
+    ir.set_active(true);
+    assert!(win.scan_with_ir() && ir.is_sensitive() && mode.is_sensitive());
+    for (index, kind) in [(1, ImageType::BwNegative), (2, ImageType::Positive), (3, ImageType::Kodachrome)] {
+        film.set_selected(index);
+        assert_eq!(win.effective_params(1).image_type, kind);
+        assert_eq!(toast(), scan_settings::infrared_warning());
+        assert!(!win.scan_with_ir() && !ir.is_active() && !ir.is_sensitive());
+        assert!(!method.is_sensitive() && !mode.is_sensitive());
+        assert!(note.property::<bool>("visible"));
+        assert_eq!(note.subtitle().as_deref(), Some(scan_settings::infrared_warning()));
+        ir.set_active(true);
+        assert!(!ir.is_active() && !win.scan_with_ir());
+        win.start_final_scan_of(1, None);
+        assert!(!win.scan_with_ir());
+        assert_eq!(toast(), tr("Scanning without infrared. Only colour negatives support infrared."));
+        win.handle_scan_event(ScanEvent::Cancelled);
+    }
+    // Blocking IR does not edit the preference or silently run another filter.
+    assert_eq!(win.effective_params(1).dust.method, DustMethod::Infrared);
+    film.set_selected(0);
+    assert!(ir.is_active() && win.scan_with_ir() && mode.is_sensitive());
+    win.do_undo();
+    assert!(!ir.is_active() && !mode.is_sensitive());
+    note.activatable_widget().and_downcast::<gtk::Button>().unwrap().emit_clicked();
+    assert_eq!(win.effective_params(1).dust.method, DustMethod::Software);
+    assert!(mode.is_sensitive() && !method.is_sensitive());
+    method.set_selected(0);
+    assert_eq!(method.selected(), 1);
+    assert_eq!(win.effective_params(1).dust.method, DustMethod::Software);
+
+    // The preview being scanned may belong to a different film type.
+    imp.roll.borrow_mut().as_mut().unwrap().add_frame();
+    win.start_final_scan_of(2, None);
+    assert!(win.scan_with_ir() && !ir.is_active());
+    win.handle_scan_event(ScanEvent::Cancelled);
+    film.set_selected(0);
+    imp.roll.borrow_mut().as_mut().unwrap().frame_mut(2).unwrap().overrides.image_type = Some(ImageType::Positive);
+    win.set_selection(vec![1, 2], Some(1));
+    assert!(!ir.is_sensitive() && !method.is_sensitive());
+    win.select_only(Some(1));
+    assert!(ir.is_active() && method.is_sensitive());
+    win.start_final_scan_of(2, None);
+    assert!(!win.scan_with_ir() && ir.is_active());
+    win.handle_scan_event(ScanEvent::Cancelled);
+
+    // Choosing B&W before the next preview must apply to the empty frame,
+    // even on a roll which already contains colour images.
+    win.start_preview();
+    feed_image(win, 120);
+    win.handle_scan_event(ScanEvent::ScanDone);
+    wait_for(|| !imp.busy.get());
+    win.add_frame();
+    let blank = win.selected().unwrap();
+    film.set_selected(1);
+    assert_eq!(win.effective_params(blank).image_type, ImageType::BwNegative);
+    assert_eq!(win.effective_params(1).image_type, ImageType::ColourNegative);
+    win.start_preview();
+    assert_eq!(imp.scan_target.get(), Some(blank));
+    assert!(!win.scan_with_ir() && !ir.is_sensitive());
+    win.handle_scan_event(ScanEvent::Cancelled);
 }
 
 #[path = "../../tests/support/immich.rs"]
@@ -336,7 +431,7 @@ fn check_immich_queue(win: &Window) {
     imp.immich_album.take();
 }
 
-fn check_context_menu(win: &Window) {
+fn rotate_from_context_menu(win: &Window) {
     let imp = win.imp();
     let split = imp.outer_split.borrow().clone().unwrap();
     let was_visible = split.shows_sidebar();
@@ -359,7 +454,10 @@ fn check_context_menu(win: &Window) {
     let popup = find(&split.sidebar().unwrap(), &|w: &gtk::PopoverMenu| w.is_visible()).unwrap();
     assert_eq!(win.selected_indices(), [1, 2]);
     assert!(popup.menu_model().is_some_and(|m| m.n_items() >= 3));
+    // GTK closes the popover before asking its ancestor for the action.
     popup.popdown();
+    popup.activate_action("win.rotate-right", None).unwrap();
+    wait_for(|| popup.parent().is_none());
     split.set_show_sidebar(was_visible);
 }
 

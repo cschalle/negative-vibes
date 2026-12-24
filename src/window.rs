@@ -27,7 +27,7 @@ pub(crate) mod imp {
         pub progress_label: RefCell<Option<gtk::Label>>,
         /// "pass 2 of 3" while a multi-pass acquisition runs; empty otherwise.
         pub pass_text: RefCell<String>,
-        pub advance_banner: RefCell<Option<adw::Banner>>,
+        pub advance_banner: RefCell<Option<super::batch::AdvanceBanner>>,
 
         // ── Inspector widget handles ───────────────────────────────────────
         pub image_type_row: RefCell<Option<adw::ComboRow>>,
@@ -200,6 +200,8 @@ pub(crate) mod imp {
         pub scan_kind: Cell<ScanKind>,
         /// Both preview and final acquisitions are isolated from the editor.
         pub incoming_buf: RefCell<Option<nv_image::FrameBuf>>,
+        /// Throttle the progressively rendered preview, even for short reads.
+        pub last_preview_draw: Cell<Option<std::time::Instant>>,
         /// The infrared plane of a final scan in progress (a second frame).
         pub final_ir: RefCell<Option<nv_image::FrameBuf>>,
         /// The data now arriving is the infrared frame.
@@ -215,8 +217,8 @@ pub(crate) mod imp {
         pub long_exposure: Cell<Option<f32>>,
         pub device_exposure: Cell<bool>,
         pub passes_rows: RefCell<Option<(adw::SpinRow, adw::SwitchRow, adw::SpinRow)>>,
-        /// Resolution of the final scan in flight, for the roll metadata.
-        pub final_dpi: Cell<u32>,
+        /// Resolution of the preview or final scan in flight, for the roll metadata.
+        pub acquisition_dpi: Cell<u32>,
         /// True once a preview has completed, which is what enables Scan.
         pub preview_ready: Cell<bool>,
         /// Frame rectangle drawn on the preview, as fractions of the image
@@ -236,8 +238,6 @@ pub(crate) mod imp {
         pub busy: Cell<bool>,
         /// Set while the list is changed by code, not by the user.
         pub suppress_select: Cell<bool>,
-        /// The next preview belongs to a new frame (manual-advance flow).
-        pub advance_pending: Cell<bool>,
         /// The device's holder moves by hand between frames.
         pub manual_advance: Cell<bool>,
         pub autosave_id: RefCell<Option<glib::SourceId>>,
@@ -491,7 +491,7 @@ impl Window {
         let info_label = gtk::Label::builder().css_classes(["dim-label", "numeric"]).build();
 
         let progress_bar = gtk::ProgressBar::builder().hexpand(true).valign(gtk::Align::Center).visible(false).build();
-        let progress_label = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption", "dim-label"]).visible(false).build();
+        let progress_label = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["caption"]).visible(false).build();
         progress_bar.bind_property("visible", &progress_label, "visible").sync_create().build();
         let progress_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).hexpand(true).valign(gtk::Align::Center).build();
         progress_box.append(&progress_label);
@@ -637,12 +637,7 @@ impl Window {
         canvas_overlay.add_overlay(&frame_overlay);
         let canvas_scroll = gtk::ScrolledWindow::builder().hexpand(true).vexpand(true).child(&canvas_overlay).build();
 
-        let advance_banner = adw::Banner::new(tr("Move the holder to the next frame"));
-        advance_banner.set_button_label(Some(tr("Scan Next Frame")));
-        advance_banner.set_revealed(false);
-
         let canvas_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
-        canvas_box.append(&advance_banner);
         let loupe = self.build_loupe();
         let viewport_overlay = gtk::Overlay::new();
         viewport_overlay.set_child(Some(&canvas_scroll));
@@ -680,6 +675,7 @@ impl Window {
         // ── Toolbar view ──────────────────────────────────────────────────
         let toolbar_view = adw::ToolbarView::new();
         toolbar_view.add_top_bar(&header);
+        toolbar_view.add_top_bar(&self.build_advance_banner());
         // The Scan a Roll guide docks beside the picture, so it never needs a window of its own
         // (the compositor, not the app, decides where a Wayland window goes).
         let guide_split = adw::OverlaySplitView::new();
@@ -875,7 +871,6 @@ impl Window {
         *self.imp().scan_btn.borrow_mut() = Some(scan_btn.clone());
         *self.imp().progress_bar.borrow_mut() = Some(progress_bar);
         *self.imp().progress_label.borrow_mut() = Some(progress_label);
-        *self.imp().advance_banner.borrow_mut() = Some(advance_banner.clone());
 
         // Initialise default processing params (generic colour negative).
         let profiles = builtin_profiles();
@@ -956,19 +951,6 @@ impl Window {
             }
         });
 
-        let win_weak = self.downgrade();
-        advance_banner.connect_button_clicked(move |banner| {
-            banner.set_revealed(false);
-            if let Some(win) = win_weak.upgrade() {
-                win.imp().advance_pending.set(true);
-                // In a Scan All loop the next frame is scanned as soon as it is previewed.
-                if win.imp().batch_loop.get() {
-                    win.imp().auto_scan_next.set(true);
-                }
-                win.start_preview();
-            }
-        });
-
         // ── Undo/redo GActions ────────────────────────────────────────────
         let undo_action = gio::SimpleAction::new("undo", None);
         let win_weak = self.downgrade();
@@ -993,6 +975,8 @@ impl Window {
         self.setup_batch();
         self.setup_orientation();
         self.setup_preferences();
+        self.update_dust_availability();
+        self.update_scan_size();
         self.setup_frames();
         self.setup_reference();
         self.setup_selection(&frame_list, &sidebar_box, &frame_menu);
@@ -1237,8 +1221,7 @@ impl Window {
         inspector_box.append(&histogram_area);
         // ── Detail page: dust and scratches ───────────────────────────────
         let detail_page = adw::PreferencesPage::new();
-        let dust_group =
-            adw::PreferencesGroup::builder().title(tr("Dust and Scratches")).description(tr("Found in the infrared plane, which dust blocks and the picture does not")).build();
+        let dust_group = adw::PreferencesGroup::builder().title(tr("Dust and Scratches")).build();
         let dust_mode_row = adw::ComboRow::builder().title(tr("Mode")).model(&gtk::StringList::new(&[tr("Off"), tr("Correct"), tr("Mark")])).selected(1).build();
         let dust_detection_row = adw::SpinRow::builder()
             .title(tr("Detection"))
@@ -1252,17 +1235,24 @@ impl Window {
             .subtitle(tr("Infrared needs the infrared plane; software looks for specks in the picture itself"))
             .model(&gtk::StringList::new(&[tr("Infrared"), tr("Software")]))
             .build();
+        // Never start software detection just because the film type changed.
+        // Offer it explicitly when the stored infrared method is unavailable.
+        let software = gtk::Button::builder().label(tr("Software")).valign(gtk::Align::Center).build();
+        let method = dust_method_row.clone();
+        software.connect_clicked(move |_| method.set_selected(1));
+        dust_note_row.add_suffix(&software);
+        dust_note_row.set_activatable_widget(Some(&software));
         let dust_defect_row = adw::ComboRow::builder()
             .title(tr("Defect Type"))
             .subtitle(tr("Dust on the film is dark in the scan"))
             .model(&gtk::StringList::new(&[tr("Dark"), tr("Bright"), tr("Both")]))
             .visible(false)
             .build();
-        dust_group.add(&dust_mode_row);
+        dust_group.add(&dust_note_row);
         dust_group.add(&dust_method_row);
+        dust_group.add(&dust_mode_row);
         dust_group.add(&dust_defect_row);
         dust_group.add(&dust_detection_row);
-        dust_group.add(&dust_note_row);
         detail_page.add(&dust_group);
 
         let mask_group = adw::PreferencesGroup::builder()
@@ -1470,11 +1460,21 @@ impl Window {
                 win.on_params_changed();
             }
         });
-        for row in [&dust_method_row, &dust_defect_row, &noise_row] {
+        let weak = self.downgrade();
+        dust_method_row.connect_selected_notify(move |row| {
+            let Some(win) = weak.upgrade().filter(|w| !w.imp().updating_ui.get()) else { return };
+            if row.selected() == 0 && !win.selection_allows_ir() {
+                row.set_selected(1);
+                win.show_toast(scan_settings::infrared_warning());
+                return;
+            }
+            win.on_params_changed();
+            win.update_dust_availability();
+        });
+        for row in [&dust_defect_row, &noise_row] {
             let weak = self.downgrade();
             row.connect_selected_notify(move |_| {
                 if let Some(win) = weak.upgrade() {
-                    win.update_dust_availability();
                     win.on_params_changed();
                 }
             });
@@ -1576,14 +1576,12 @@ impl Window {
         // ── Connect inspector signals ─────────────────────────────────────
         let win_weak = self.downgrade();
         image_type_row.connect_selected_notify(move |_| {
-            if let Some(win) = win_weak.upgrade() {
-                win.on_params_changed();
-                win.update_dust_availability();
-                // Kodachrome has no use for the infrared pass. While the widgets are
-                // being filled from a frame, load_params_for refreshes this itself.
-                if !win.imp().updating_ui.get() {
-                    win.update_scan_size();
-                }
+            let Some(win) = win_weak.upgrade().filter(|w| !w.imp().updating_ui.get()) else { return };
+            win.on_params_changed();
+            win.update_dust_availability();
+            win.update_scan_size();
+            if !win.selection_allows_ir() {
+                win.show_toast(scan_settings::infrared_warning());
             }
         });
         let win_weak = self.downgrade();
@@ -1680,6 +1678,18 @@ impl Window {
                     self.schedule_autosave();
                 }
                 self.update_scan_size();
+            } else if let Some(idx) = self.selected()
+                && self.imp().roll.borrow().as_ref().and_then(|r| r.frame(idx)).is_some_and(|f| f.raw.is_none() && f.preview.is_none())
+            {
+                // A new frame on an existing roll can have its own film type
+                // before its preview. Do not lose that choice on acquisition.
+                let old = self.effective_params(idx);
+                if old.image_type != new_params.image_type {
+                    let mut new = old.clone();
+                    new.image_type = new_params.image_type;
+                    self.record_edit(&old, &new);
+                    self.imp().proc_params.replace(Some(new));
+                }
             }
             return;
         }
@@ -1952,6 +1962,8 @@ impl Window {
         if let Some(old) = old {
             self.record_edit(&old, &params);
         }
+        self.update_dust_availability();
+        self.update_scan_size();
         self.refresh_canvas();
     }
 
@@ -2024,6 +2036,8 @@ impl Window {
         if let Some(old) = old {
             self.record_edit_in(&old, &params, scope);
         }
+        self.update_dust_availability();
+        self.update_scan_size();
         self.refresh_canvas();
     }
 
@@ -2316,23 +2330,12 @@ impl Window {
         }
     }
 
-    /// The "move the holder" banner is up: the picture in the window is the next frame, not the
-    /// one just scanned. Close the banner, and say so, so that a Preview or a Scan pressed
-    /// instead of its button still makes a new frame and cannot overwrite the last one.
-    fn take_advance(&self) -> bool {
-        let banner = self.imp().advance_banner.borrow();
-        let Some(b) = banner.as_ref().filter(|b| b.is_revealed()) else { return false };
-        b.set_revealed(false);
-        true
-    }
-
     fn start_preview(&self) {
         let imp = self.imp();
         if imp.busy.get() || !self.device_ready() {
             return;
         }
-        let advance = self.take_advance() || imp.advance_pending.get();
-        imp.advance_pending.set(false);
+        let advance = self.take_advance();
         // Preview on a finished frame always starts another one. Reserve the
         // destination now, before the user can navigate to an earlier image.
         let scanned = self.selected().is_some_and(|idx| imp.roll.borrow().as_ref().and_then(|r| r.frame(idx)).is_some_and(|f| f.raw.is_some()));
@@ -2341,12 +2344,12 @@ impl Window {
             return;
         };
         imp.scan_target.set(Some(idx));
-        imp.last_scan_event.set(Some(std::time::Instant::now()));
         imp.scan_kind.set(imp::ScanKind::Preview);
-        imp.acquiring.set(true);
-        self.set_busy(true);
+        imp.acquisition_dpi.set(self.preview_dpi());
+        self.begin_acquisition();
         if self.frame_source(idx).is_none() {
             self.clear_canvas();
+            self.load_params_for(Some(idx));
             self.set_page("canvas");
         }
         if let Some(app) = self.application() {
@@ -2362,16 +2365,14 @@ impl Window {
 
     /// Scan the frame on the canvas, inside the rectangle drawn on it.
     pub(super) fn start_final_scan(&self) {
-        if !self.imp().preview_ready.get() {
-            return;
-        }
         // Scan pressed with the holder still to be moved: preview the next frame, which gets a
         // frame of its own, and scan that. Scanning now would replace the last frame's scan.
-        if self.take_advance() {
-            self.imp().advance_pending.set(true);
+        if self.advancing() {
             self.imp().auto_scan_next.set(true);
-            self.show_toast(tr("Previewing the next frame first"));
             self.start_preview();
+            return;
+        }
+        if !self.imp().preview_ready.get() {
             return;
         }
         // Make sure there is a roll and a frame to put the result in before
@@ -2390,13 +2391,12 @@ impl Window {
 
     /// Start the final scan of frame `idx` over `area` of the scanner window.
     pub(super) fn start_final_scan_of(&self, idx: u32, area: Option<[f64; 4]>) {
-        self.imp().last_scan_event.set(Some(std::time::Instant::now()));
         self.imp().scan_target.set(Some(idx));
         self.imp().scan_area.set(area);
-        self.imp().final_dpi.set(self.final_scan_dpi());
+        self.imp().acquisition_dpi.set(self.final_scan_dpi());
         self.imp().scan_kind.set(imp::ScanKind::Final);
-        self.imp().acquiring.set(true);
-        self.set_busy(true);
+        self.begin_acquisition();
+        self.warn_if_ir_skipped();
         if let Some(app) = self.application() {
             app.activate_action("scan", None);
         }
@@ -2417,6 +2417,7 @@ impl Window {
 
         let mut roll_ref = self.imp().roll.borrow_mut();
         let roll = roll_ref.as_mut()?;
+        let old_len = roll.frames.len();
         let selected = *self.imp().selected_frame.borrow();
         let idx = match selected.filter(|i| roll.frame(*i).is_some()) {
             Some(i) if !new_frame => i,
@@ -2426,9 +2427,14 @@ impl Window {
                 None => roll.add_frame().index,
             },
         };
+        let added = roll.frames.len() != old_len;
         drop(roll_ref);
         self.select_only(Some(idx));
-        self.rebuild_frame_list();
+        if added {
+            self.rebuild_frame_list();
+        } else {
+            self.sync_list_selection();
+        }
         Some(idx)
     }
     fn add_frame(&self) {
@@ -2460,6 +2466,7 @@ impl Window {
                     self.imp().device_exposure.set(false);
                     self.imp().film_window_mm.set(None);
                     self.imp().manual_advance.set(false);
+                    self.take_advance();
                     if let Some(t) = self.imp().header_title.borrow().as_ref() {
                         t.set_subtitle("");
                     }
@@ -2530,12 +2537,7 @@ impl Window {
                 let buf = FrameBuf::with_stride(width_px, height_px, depth, channels, bytes_per_line);
                 self.imp().receiving_ir.set(false);
                 self.imp().incoming_buf.replace(Some(buf));
-                if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
-                    pb.set_visible(true);
-                    pb.set_fraction(0.0);
-                }
-                let what = if self.imp().scan_kind.get() == imp::ScanKind::Final { tr("Colour scan running") } else { tr("Preview running") };
-                self.set_progress_label(what);
+                self.imp().last_preview_draw.set(None);
             }
 
             ScanEvent::DataChunk { data, .. } => {
@@ -2550,8 +2552,9 @@ impl Window {
                         && self.selected() == imp.scan_target.get()
                         && !self.has_image()
                         && buf.rows_available() > 0
-                        && buf.rows_available() % 32 == 0
+                        && imp.last_preview_draw.get().is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(80))
                     {
+                        imp.last_preview_draw.set(Some(std::time::Instant::now()));
                         let h = buf.rows_available().min(buf.effective_height());
                         self.show_rgb8(buf.width as usize, h as usize, &buf.to_rgb8());
                     }
@@ -2565,7 +2568,11 @@ impl Window {
                     self.imp().stop_at.set(Some(std::time::Instant::now()));
                     self.stop();
                 }
-                if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
+                // Large RGB + IR scans can deliver thousands of chunks.
+                // Don't relayout a bar for sub-pixel changes.
+                if let Some(pb) = self.imp().progress_bar.borrow().as_ref()
+                    && (p >= 1.0 || (pb.fraction() - f64::from(p)).abs() >= 0.001)
+                {
                     pb.set_fraction(p as f64);
                 }
             }
@@ -2618,7 +2625,7 @@ impl Window {
                 if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
                     pb.set_fraction(0.0);
                 }
-                self.set_progress_label(tr("IR scan running"));
+                self.set_scan_phase(tr("IR scan running"));
             }
 
             ScanEvent::InfraredUnavailable(reason) => {
@@ -2636,7 +2643,7 @@ impl Window {
                 } else {
                     tr_format!("pass {} of {total}", index + 1, total = total)
                 };
-                self.set_progress_label(tr("Scan starting"));
+                self.set_scan_phase(tr("Final scan"));
             }
 
             ScanEvent::Merging => {
@@ -2644,9 +2651,15 @@ impl Window {
                 self.set_progress_label(tr("Merging the passes…"));
             }
 
-            ScanEvent::ColorFrameDone | ScanEvent::IrFrameDone => {
-                self.imp().receiving_ir.set(false);
+            ScanEvent::ColorFrameDone => {
+                self.imp().pass_text.borrow_mut().clear();
+                self.set_scan_phase(tr("IR scan running"));
+                if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
+                    pb.set_fraction(0.0);
+                }
             }
+
+            ScanEvent::IrFrameDone => self.imp().receiving_ir.set(false),
 
             ScanEvent::ButtonPressed(button) => {
                 self.on_button_pressed(button);
@@ -2706,18 +2719,46 @@ impl Window {
         }
     }
 
-    /// Say what the scanner is doing above the progress bar, with the pass it is on if any.
+    // The scanner may spend some time warming up before ScanStarted arrives.
+    fn begin_acquisition(&self) {
+        let imp = self.imp();
+        imp.last_scan_event.set(Some(std::time::Instant::now()));
+        imp.acquiring.set(true);
+        self.set_busy(true);
+        if let Some(pb) = imp.progress_bar.borrow().as_ref() {
+            pb.set_fraction(0.0);
+            pb.set_visible(true);
+        }
+        match imp.scan_kind.get() {
+            imp::ScanKind::Preview => self.set_progress_label(&self.preview_status()),
+            imp::ScanKind::Final => self.set_scan_phase(tr("Final scan")),
+        }
+    }
+
+    fn set_scan_phase(&self, phase: &str) {
+        self.set_progress_label(&format!("{phase} · {}", scan_settings::dpi_label(self.imp().acquisition_dpi.get())));
+    }
+
+    /// Keep the acquisition's frame number visible while editing a different one.
     fn set_progress_label(&self, what: &str) {
         let pass = self.imp().pass_text.borrow();
-        let text = if pass.is_empty() { what.to_owned() } else { format!("{what} ({pass})") };
+        let mut text = match self.imp().scan_target.get() {
+            Some(idx) => format!("{} · {what}", tr_format!("Frame {idx}", idx = idx)),
+            None => what.to_owned(),
+        };
+        if !pass.is_empty() {
+            text.push_str(&format!(" ({pass})"));
+        }
         if let Some(l) = self.imp().progress_label.borrow().as_ref() {
             l.set_text(&text);
+            l.set_tooltip_text(Some(&text));
         }
     }
 
     /// A scan was asked for but the application had no ready scanner to give it to:
     /// do not leave the window waiting for something that was never started.
     pub fn scanner_not_ready(&self) {
+        self.end_batch();
         self.abort_acquisition();
         self.show_toast(tr("The scanner is not ready"));
     }
@@ -2727,9 +2768,11 @@ impl Window {
         *self.imp().final_ir.borrow_mut() = None;
         self.imp().receiving_ir.set(false);
         self.imp().pass_text.borrow_mut().clear();
-        let target = self.imp().scan_target.take();
+        let target = self.imp().scan_target.get();
         self.imp().scan_kind.set(imp::ScanKind::Preview);
-        self.imp().advance_pending.set(false);
+        if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
+            pb.set_visible(false);
+        }
         if target == self.selected() && !self.has_image() && self.selected().and_then(|i| self.frame_source(i)).is_none() {
             self.clear_canvas();
             self.set_page(if self.device_ready() { "insert-film" } else { "no-scanner" });
@@ -2748,6 +2791,7 @@ impl Window {
             display.beep();
         }
         let Some(buf) = self.imp().incoming_buf.borrow_mut().take() else {
+            self.end_batch();
             self.abort_acquisition();
             return;
         };
@@ -2757,11 +2801,12 @@ impl Window {
             ir = None;
         }
         let has_ir = ir.is_some() || buf.channels == 4;
-        let dpi = self.imp().final_dpi.get();
+        let dpi = self.imp().acquisition_dpi.get();
         let frame_idx = self.imp().scan_target.get();
         let root = self.imp().roll_root.borrow().clone();
         let (Some(frame_idx), Some(root)) = (frame_idx, root) else {
             self.show_toast(tr("Scan finished but there is no roll to save it in"));
+            self.end_batch();
             self.abort_acquisition();
             return;
         };
@@ -2851,7 +2896,6 @@ impl Window {
                 });
             }
         }
-        self.rebuild_frame_list();
         self.save_roll();
     }
 
@@ -3076,6 +3120,9 @@ impl Window {
         if let Some(b) = self.imp().scan_btn.borrow().as_ref() {
             b.set_sensitive(scan);
         }
+        if let Some(b) = self.imp().next_frame_btn.borrow().as_ref() {
+            b.set_sensitive(preview);
+        }
     }
 
     fn show_toast(&self, msg: &str) {
@@ -3092,12 +3139,6 @@ impl Window {
             toast.set_use_markup(false);
             self.imp().notification.replace(Some(toast.clone()));
             o.add_toast(toast);
-        }
-    }
-
-    pub fn show_advance_banner(&self) {
-        if let Some(b) = self.imp().advance_banner.borrow().as_ref() {
-            b.set_revealed(true);
         }
     }
 }

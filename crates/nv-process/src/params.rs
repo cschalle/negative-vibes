@@ -18,6 +18,11 @@ pub enum ImageType {
 }
 
 impl ImageType {
+    /// Only colour negatives can use the infrared pass and its dust mask.
+    pub fn supports_infrared(self) -> bool {
+        self == ImageType::ColourNegative
+    }
+
     /// Slides, which are not inverted.
     pub fn is_positive(self) -> bool {
         matches!(self, ImageType::Positive | ImageType::Kodachrome)
@@ -84,7 +89,7 @@ pub struct ProcessParams {
     pub profile: FilmProfile,
     pub conversion: ConversionParams,
     pub tone: ToneParams,
-    /// Infrared dust removal (stage 2).
+    /// Dust removal (stage 2).
     #[serde(default)]
     pub dust: DustParams,
     /// Deconvolution against the scanner's measured spread function (stage 3b),
@@ -100,4 +105,15 @@ pub struct ProcessParams {
     /// The scanner's IT8 profile, for slides (F§11).
     #[serde(default)]
     pub input: Option<crate::input::InputProfile>,
+}
+
+impl ProcessParams {
+    pub(crate) fn uses_infrared(&self) -> bool {
+        self.image_type.supports_infrared() && self.dust.method == crate::DustMethod::Infrared
+    }
+
+    /// The render and its tile margins must agree, including for manual repairs.
+    pub(crate) fn dust_active(&self, has_ir: bool) -> bool {
+        self.dust.mode != crate::DustMode::Off && (self.dust.method == crate::DustMethod::Software || (has_ir && self.uses_infrared()) || !self.dust.include.is_empty())
+    }
 }

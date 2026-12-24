@@ -11,7 +11,7 @@
   <terms>
     <item><title><gui>Mode</gui></title><p><gui>Off</gui> does nothing. <gui>Correct</gui> repairs what it finds. <gui>Mark</gui> paints what it finds in the colour chosen in the preferences, so that you can see it, without repairing it.</p></item>
     <item><title><gui>Detection</gui></title><p>A higher number finds smaller and fainter marks, and starts to find things that are not dust.</p></item>
-    <item><title><gui>Method</gui></title><p><gui>Infrared</gui> uses the infrared scan, which sees dust but not the picture. <gui>Software</gui> looks for specks in the picture itself, and is the method for black and white film, Kodachrome and scans with no infrared. <gui>Defect Type</gui> says whether dust is dark or light in the scan.</p></item>
+    <item><title><gui>Method</gui></title><p><gui>Infrared</gui> needs a colour negative and a saved infrared channel. Other film types cannot use that channel even on imported scans. Choose <gui>Software</gui> to look for specks in the picture itself. <gui>Defect Type</gui> says whether dust is dark or light in the scan.</p></item>
   </terms>
   <p>Small marks are filled in smoothly from what is around them. Scratches and hairs are filled in from matching parts of the picture, so that the grain carries on through the repair.</p>
   <section id="masks"><title>Painting masks</title>

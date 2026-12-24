@@ -26,7 +26,9 @@ impl AcquireWorker {
     /// Spawn the worker thread.  `quirks_path` is the path to `devices.toml`.
     pub fn spawn(quirks_path: PathBuf) -> Self {
         let (cmd_tx, cmd_rx) = async_channel::unbounded::<WorkerCmd>();
-        let (evt_tx, evt_rx) = async_channel::unbounded::<ScanEvent>();
+        // Backpressure during a slow redraw keeps a second copy of a large
+        // scan out of the queue. Normal reads are 64 KiB, merged chunks 256 KiB.
+        let (evt_tx, evt_rx) = async_channel::bounded::<ScanEvent>(32);
 
         let thread =
             std::thread::Builder::new().name("nv-sane-worker".to_owned()).spawn(move || run_worker(cmd_rx, evt_tx, quirks_path)).expect("failed to spawn SANE worker thread");
@@ -84,10 +86,24 @@ impl Drop for AcquireWorker {
     /// cancel, so this does not wait for the scan to complete.
     fn drop(&mut self) {
         let _ = self.cmd_tx.send_blocking(WorkerCmd::Quit);
+        // Release a sender blocked on a full queue before waiting for it.
+        self.evt_rx.close();
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
     }
+}
+
+#[test]
+fn drop_releases_a_worker_with_a_full_event_queue() {
+    let (cmd_tx, cmd_rx) = async_channel::unbounded();
+    let (events, evt_rx) = async_channel::bounded(1);
+    events.try_send(ScanEvent::ScanDone).unwrap();
+    let receiver = evt_rx.clone();
+    drop(AcquireWorker { cmd_tx, evt_rx, thread: None });
+    assert!(matches!(cmd_rx.try_recv(), Ok(WorkerCmd::Quit)));
+    assert!(matches!(events.try_send(ScanEvent::Cancelled), Err(async_channel::TrySendError::Closed(_))));
+    assert!(matches!(receiver.try_recv(), Ok(ScanEvent::ScanDone)));
 }
 
 // ── Worker thread ─────────────────────────────────────────────────────────────
@@ -497,7 +513,7 @@ fn do_scan(
         let mut infrared = plan;
         if let Some(source) = caps.ir_source_value {
             infrared.options = vec![("source".into(), OptionSetting::String(source))];
-            infrared.mode = "Gray".into();
+            infrared.mode = if qk.is_some_and(|q| q.ir_via_rgb) { "Color" } else { "Gray" }.into();
         } else {
             infrared.mode = "Infrared".into();
         }
@@ -626,21 +642,67 @@ impl ReadError {
 /// Genesys resets geometry and depth, so apply the full plan again.
 fn scan_infrared(handle: &dyn ScannerHandle, plan: &AcquisitionPlan, area: Option<[f64; 4]>, evt_tx: &Sender<ScanEvent>, commands: &Commands) -> Result<(), ReadError> {
     let _ = evt_tx.send_blocking(ScanEvent::ColorFrameDone);
+    check_cancelled(handle, commands)?;
     apply_plan_options(handle, plan)?;
     if let Some(area) = area {
         apply_area(handle, area).map_err(ReadError::Failed)?;
     }
+    // Color describes the transport, not the lamp. Never treat a second
+    // visible-light pass as IR if a driver ignored or reset the source.
+    let rgb_ir = plan.mode == "Color";
+    if rgb_ir {
+        let expected = plan.options.iter().find_map(|(name, value)| match value {
+            OptionSetting::String(s) if name == "source" => Some(s),
+            _ => None,
+        });
+        let source = handle.all_options()?.into_iter().find(|opt| opt.name == "source");
+        let actual = source.map(|opt| handle.get_option(&opt)).transpose()?;
+        if !matches!(actual, Some(nv_sane::OptionValue::String(s)) if Some(&s) == expected) {
+            return Err(ReadError::Failed("The scanner did not switch to the infrared source".into()));
+        }
+    }
     check_cancelled(handle, commands)?;
     handle.start()?;
     let p = handle.get_parameters()?;
-    if p.format != FrameFormat::Gray || !p.last_frame {
-        return Err(ReadError::Failed("Expected a single grey infrared plane".into()));
+    let extract = rgb_ir && p.format == FrameFormat::Rgb;
+    if (!extract && p.format != FrameFormat::Gray) || !p.last_frame || !matches!(p.depth, 8 | 16) || p.pixels_per_line == 0 {
+        return Err(ReadError::Failed("Unexpected infrared frame format".into()));
+    }
+    let sample = usize::from(p.depth / 8);
+    let stride = p.pixels_per_line * sample;
+    if p.bytes_per_line < stride * usize::from(p.format.channels()) {
+        return Err(ReadError::Failed("Invalid infrared row length".into()));
     }
     let meta =
         FrameMeta { format: p.format, width_px: p.pixels_per_line as u32, height_px: p.lines.map(|h| h as u32), bytes_per_line: p.bytes_per_line, depth: p.depth, is_last: true };
-    let _ = evt_tx.send_blocking(ScanEvent::IrFrameStarted { width_px: meta.width_px, height_px: meta.height_px, bytes_per_line: meta.bytes_per_line, depth: meta.depth });
+    let bytes_per_line = if extract { stride } else { p.bytes_per_line };
+    let _ = evt_tx.send_blocking(ScanEvent::IrFrameStarted { width_px: meta.width_px, height_px: meta.height_px, bytes_per_line, depth: meta.depth });
+    let mut row = Vec::new();
+    let mut written = 0;
     let mut sink = |offset, data: &[u8]| {
-        let _ = evt_tx.send_blocking(ScanEvent::DataChunk { offset, data: data.to_vec() });
+        if extract {
+            // SANE reads can split a sample or include row padding. Keep at
+            // most one partial row instead of a second full-size RGB scan.
+            row.extend_from_slice(data);
+            let mut rows = row.chunks_exact(p.bytes_per_line);
+            let mut plane = Vec::with_capacity(rows.len() * stride);
+            for line in &mut rows {
+                // The green line is the middle of the three CCD lines and
+                // the default grey sensor. Preserve the native sample bytes.
+                for pixel in line[..3 * stride].chunks_exact(3 * sample) {
+                    plane.extend_from_slice(&pixel[sample..2 * sample]);
+                }
+            }
+            if !plane.is_empty() {
+                let consumed = row.len() - rows.remainder().len();
+                row.drain(..consumed);
+                let offset = written;
+                written += plane.len();
+                let _ = evt_tx.send_blocking(ScanEvent::DataChunk { offset, data: plane });
+            }
+        } else {
+            let _ = evt_tx.send_blocking(ScanEvent::DataChunk { offset, data: data.to_vec() });
+        }
     };
     let mut progress = |f| {
         let _ = evt_tx.send_blocking(ScanEvent::Progress(f));
@@ -1010,8 +1072,10 @@ mod genesys_tests {
     struct Scanner {
         settings: Rc<RefCell<Vec<(String, String)>>>,
         ir: Rc<Cell<bool>>,
-        read: Rc<Cell<bool>>,
+        read: Rc<Cell<usize>>,
         fail_ir: bool,
+        rgb_ir: bool,
+        reset_source: bool,
     }
 
     impl ScannerBackend for Scanner {
@@ -1055,8 +1119,10 @@ mod genesys_tests {
             Ok(opts)
         }
 
-        fn get_option(&self, _: &OptionDescriptor) -> nv_sane::Result<OptionValue> {
-            unreachable!()
+        fn get_option(&self, desc: &OptionDescriptor) -> nv_sane::Result<OptionValue> {
+            assert_eq!(desc.name, "source");
+            let ir = self.ir.get() && !self.reset_source;
+            Ok(OptionValue::String(if ir { "Transparency Adapter Infrared" } else { "Transparency Adapter" }.into()))
         }
 
         fn set_option(&self, desc: &OptionDescriptor, value: &OptionValue) -> nv_sane::Result<SetInfo> {
@@ -1068,7 +1134,7 @@ mod genesys_tests {
         }
 
         fn start(&self) -> nv_sane::Result<()> {
-            self.read.set(false);
+            self.read.set(0);
             if self.ir.get() && self.fail_ir {
                 return Err(nv_sane::SaneError::Status { code: 9, message: "lamp failed".into() });
             }
@@ -1076,12 +1142,24 @@ mod genesys_tests {
         }
 
         fn get_parameters(&self) -> nv_sane::Result<Parameters> {
+            if self.ir.get() && self.rgb_ir {
+                return Ok(Parameters { last_frame: true, bytes_per_line: 14, pixels_per_line: 2, lines: Some(2), depth: 16, format: FrameFormat::Rgb });
+            }
             let format = if self.ir.get() { FrameFormat::Gray } else { FrameFormat::Rgb };
             Ok(Parameters { last_frame: true, bytes_per_line: format.channels() as usize * 4, pixels_per_line: 2, lines: Some(1), depth: 16, format })
         }
 
         fn read(&self, buf: &mut [u8]) -> nv_sane::Result<usize> {
-            if self.read.replace(true) {
+            let offset = self.read.get();
+            if self.ir.get() && self.rgb_ir {
+                // Three-byte reads split 16-bit samples and cross row boundaries.
+                let data = [1, 2, 11, 12, 5, 6, 1, 2, 13, 14, 5, 6, 0, 0, 1, 2, 21, 22, 5, 6, 1, 2, 23, 24, 5, 6, 0, 0];
+                let n = 3.min(data.len() - offset);
+                buf[..n].copy_from_slice(&data[offset..offset + n]);
+                self.read.set(offset + n);
+                return Ok(n);
+            }
+            if self.read.replace(1) != 0 {
                 return Ok(0);
             }
             let len = self.get_parameters()?.bytes_per_line;
@@ -1093,10 +1171,13 @@ mod genesys_tests {
     }
 
     fn scan(ir: bool, fail_ir: bool) -> (Scanner, Vec<ScanEvent>) {
-        let scanner = Scanner { fail_ir, ..Default::default() };
+        scan_with(Scanner { fail_ir, ..Default::default() }, ir, &Quirks::default())
+    }
+
+    fn scan_with(scanner: Scanner, ir: bool, quirks: &Quirks) -> (Scanner, Vec<ScanEvent>) {
         let (events, rx) = async_channel::unbounded();
         let (_tx, commands) = async_channel::unbounded();
-        do_scan(&scanner, &Quirks::default(), &events, &Commands::new(commands), "genesys:libusb:001:009", 1800, ir, Some([0.1, 0.2, 0.7, 0.9]), PassPlan::SINGLE);
+        do_scan(&scanner, quirks, &events, &Commands::new(commands), "genesys:libusb:001:009", 1800, ir, Some([0.1, 0.2, 0.7, 0.9]), PassPlan::SINGLE);
         (scanner, std::iter::from_fn(|| rx.try_recv().ok()).collect())
     }
 
@@ -1126,6 +1207,35 @@ mod genesys_tests {
         let meta = FrameMeta { format: FrameFormat::Gray, width_px: 2, height_px: Some(2), bytes_per_line: 4, depth: 16, is_last: true };
         let result = read_frame(&scanner, &meta, &Commands::new(rx), &mut |_, _| {}, &mut |_| {});
         assert!(matches!(result, Err(ReadError::Failed(_))));
+    }
+
+    #[test]
+    fn genesys_rgb_infrared_keeps_one_line_per_row_without_padding() {
+        let quirks = Quirks::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/devices.toml"));
+        let (scanner, events) = scan_with(Scanner { rgb_ir: true, ..Default::default() }, true, &quirks);
+        let settings = scanner.settings.borrow();
+        assert!(settings[8].1.contains("Infrared") && settings[9].1.contains("Color"));
+        assert_eq!(&settings[2..8], &settings[10..]);
+        let mut ir = events.iter().skip_while(|e| !matches!(e, ScanEvent::IrFrameStarted { .. }));
+        assert!(matches!(ir.next(), Some(ScanEvent::IrFrameStarted { width_px: 2, height_px: Some(2), bytes_per_line: 4, depth: 16 })));
+        let mut bytes = vec![];
+        for e in ir {
+            if let ScanEvent::DataChunk { offset, data } = e {
+                assert_eq!(*offset, bytes.len());
+                bytes.extend_from_slice(data);
+            }
+        }
+        assert_eq!(bytes, [11, 12, 13, 14, 21, 22, 23, 24]);
+        assert!(matches!(&events[events.len() - 2..], [ScanEvent::IrFrameDone, ScanEvent::ScanDone]));
+    }
+
+    #[test]
+    fn genesys_rejects_a_second_visible_light_scan_and_preserves_colour() {
+        let quirks = Quirks::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/devices.toml"));
+        let (_, events) = scan_with(Scanner { rgb_ir: true, reset_source: true, ..Default::default() }, true, &quirks);
+        assert!(events.iter().any(|e| matches!(e, ScanEvent::DataChunk { data, .. } if data.len() == 12)));
+        assert!(!events.iter().any(|e| matches!(e, ScanEvent::IrFrameStarted { .. })));
+        assert!(matches!(&events[events.len() - 2..], [ScanEvent::InfraredUnavailable(_), ScanEvent::ScanDone]));
     }
 
     #[test]

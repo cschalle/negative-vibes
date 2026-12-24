@@ -1,7 +1,7 @@
 //! Infrared dust and scratch removal (DESIGN.md §7.5, F§6 iSRD).
 //!
-//! Film is transparent to infrared, so dust, hairs and scratches, which are
-//! not, show up in the infrared plane and in nothing else. The steps:
+//! Colour negative dyes transmit most infrared light. Dust, hairs and
+//! scratches stand out in that plane. The steps:
 //!
 //! 1. **Normalise** the infrared by a smooth estimate of its illumination, so
 //!    a lamp that is brighter in the middle does not look like a defect.
@@ -128,8 +128,7 @@ pub fn erase_touching(strokes: &mut Vec<Stroke>, eraser: &Stroke) {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum DustMethod {
-    /// In the infrared plane (F§6 iSRD): exact, but needs the plane, and
-    /// silver black and white film blocks infrared.
+    /// In the infrared plane of a colour negative (F§6 iSRD).
     #[default]
     Infrared,
     /// In the picture itself (F§6 SRDx): small specks that stand out from
@@ -1433,6 +1432,22 @@ mod tests {
             }
         }
         (px, clean_px, specks)
+    }
+
+    #[test]
+    fn incompatible_film_uses_software_only_when_selected() {
+        let (px, _, specks) = speckled();
+        let proxy = crate::Proxy::new(W, H, 1, px).with_ir(vec![0.9; W * H]);
+        let mut p = crate::default_params_for(&nv_film::builtin_profiles()[0]);
+        p.dust.mode = DustMode::Mark;
+        for kind in [crate::ImageType::BwNegative, crate::ImageType::Positive, crate::ImageType::Kodachrome] {
+            p.image_type = kind;
+            p.dust.method = DustMethod::Infrared;
+            assert!(crate::convert_stage(&proxy, &p).1.is_none(), "unexpected automatic mask on {kind:?}");
+            p.dust.method = DustMethod::Software;
+            let mask = crate::convert_stage(&proxy, &p).1.unwrap();
+            assert!(specks.iter().all(|i| mask[*i] == 1), "software mask lost on {kind:?}");
+        }
     }
 
     #[test]

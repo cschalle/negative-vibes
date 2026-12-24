@@ -161,7 +161,7 @@ impl Window {
         }));
         res.add(&combo(tr("Scan Resolution"), tr("For the final scan"), &labels, at(prefs.scan_dpi), &save, move |p, i| p.scan_dpi = s2.get(i).copied().unwrap_or(1200)));
         let capture = group(tr("Capture"), tr("What a new roll starts with"));
-        capture.add(&switch(tr("Capture Infrared"), tr("For dust removal; silver black and white film blocks infrared"), prefs.scan_ir, &save, |p, v| p.scan_ir = v));
+        capture.add(&switch(tr("Capture Infrared"), super::scan_settings::infrared_description(), prefs.scan_ir, &save, |p, v| p.scan_ir = v));
         capture.add(&spin(tr("Samples"), tr("Passes averaged to lower the noise; each is a full scan"), prefs.samples as f64, (1.0, 8.0, 1.0), &save, |p, v| p.samples = v as u8));
         let me = adw::SwitchRow::builder()
             .title(tr("Multi-Exposure"))
@@ -501,6 +501,12 @@ impl Window {
         for p in [&general, &scanning, &output, &cms, &film, &google] {
             win.add(p);
         }
+        let weak = self.downgrade();
+        win.connect_hide(move |_| {
+            if let Some(window) = weak.upgrade() {
+                window.refresh_advance_banner();
+            }
+        });
         super::chrome::present_labelled(&win);
     }
 }

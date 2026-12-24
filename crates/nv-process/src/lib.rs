@@ -155,21 +155,11 @@ struct Converted {
 /// negative converted. In Mark mode the pixels are untouched and the mask
 /// comes back, to be painted on the finished picture.
 fn convert_stage(proxy: &Proxy, params: &ProcessParams) -> (Vec<f32>, Option<Vec<u8>>) {
-    // Kodachrome's dyes block infrared as the picture does, so the plane shows
-    // the picture, not the dust: look for dust in the colour instead.
-    let kodachrome;
-    let params = if params.image_type == ImageType::Kodachrome && params.dust.method == dust::DustMethod::Infrared {
-        let mut p = params.clone();
-        p.dust.method = dust::DustMethod::Software;
-        kodachrome = p;
-        &kodachrome
-    } else {
-        params
-    };
-    // Infrared detection needs the plane; software detection needs only the picture.
-    let usable = params.dust.mode != dust::DustMode::Off && (params.dust.method == dust::DustMethod::Software || proxy.ir.is_some() || !params.dust.include.is_empty());
-    let (repaired, mask) = if usable {
-        let (px, report) = dust::apply_placed(&proxy.pixels, proxy.ir.as_deref(), proxy.width, proxy.height, &params.dust, proxy.factor, proxy.origin, proxy.full);
+    let (repaired, mask) = if params.dust_active(proxy.ir.is_some()) {
+        // A saved scan may still have its IR plane after a film-type change.
+        // A manual stroke can run the repair even when detection is blocked.
+        let ir = proxy.ir.as_deref().filter(|_| params.uses_infrared());
+        let (px, report) = dust::apply_placed(&proxy.pixels, ir, proxy.width, proxy.height, &params.dust, proxy.factor, proxy.origin, proxy.full);
         match params.dust.mode {
             dust::DustMode::Correct => (Some(px), None),
             _ => (None, report.map(|r| r.mask)),
@@ -418,11 +408,10 @@ pub fn default_params_for(profile: &FilmProfile) -> ProcessParams {
         },
         tone: ToneParams::default(),
         deconv: deconv::DeconvParams::default(),
-        // Silver black and white film blocks infrared: no dust removal by default.
         detail: DetailParams::default(),
         colour: ColourParams { acr: default_vibrance(image_type), ..ColourParams::default() },
         input: None,
-        dust: params::DustParams { mode: if image_type == ImageType::BwNegative { dust::DustMode::Off } else { dust::DustMode::Correct }, ..Default::default() },
+        dust: params::DustParams { mode: if image_type.supports_infrared() { dust::DustMode::Correct } else { dust::DustMode::Off }, ..Default::default() },
     }
 }
 
