@@ -186,6 +186,11 @@ fn collect_scan(rx: &async_channel::Receiver<ScanEvent>, output: &PathBuf) -> an
                 }
             }
             ScanEvent::IrFrameDone => in_ir = false,
+            ScanEvent::InfraredUnavailable(reason) => {
+                eprintln!("Infrared unavailable, keeping colour only: {reason}");
+                ir_opt = None;
+                in_ir = false;
+            }
             ScanEvent::Progress(p) => {
                 print!("\r  {:.0}%   ", p * 100.0);
                 std::io::stdout().flush().ok();

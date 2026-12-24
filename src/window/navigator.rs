@@ -1,6 +1,7 @@
 //! The navigator (F§8): a small map of the whole picture with the part on
 //! screen outlined. Click or drag on it to move the view.
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 
@@ -76,7 +77,7 @@ impl Window {
         // Redraw each time it opens: the picture may have changed.
         let a = area.clone();
         popover.connect_show(move |_| a.queue_draw());
-        let button = gtk::MenuButton::builder().label("Map").tooltip_text("Navigator: where you are in a zoomed picture").margin_start(6).popover(&popover).build();
+        let button = gtk::MenuButton::builder().label(tr("Map")).tooltip_text(tr("Navigator: where you are in a zoomed picture")).margin_start(6).popover(&popover).build();
         *self.imp().navigator_area.borrow_mut() = Some(area);
         button
     }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="scanning" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="scan"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Ajusta la resolución y sigue trabajando mientras se guarda otra imagen.</desc>
+  </info>
+  <title>Escanear sin perder el hilo</title>
+  <p>En <gui>Elegir escáner…</gui> comprueba el modelo, las resoluciones y la disponibilidad de infrarrojos. Abre el inspector con <key>Mayús+F9</key> y entra en <gui>Escáner</gui> para ajustar los puntos por pulgada. La vista previa usa una resolución baja disponible.</p>
+  <p>En el Plustek OpticFilm 8200i original, el controlador genesys puede ofrecer dos fuentes de transparencias. Mantén quieta la película hasta que termine la pasada infrarroja. Si el controlador solo ofrece color, sigue disponible la limpieza por software.</p>
+  <p>Durante la captura, la fila de destino muestra un indicador. Puedes seleccionar y editar fotos anteriores sin cambiar el destino del escaneo. Para interrumpirlo, pulsa <gui>Detener</gui>. Espera al final de la escritura antes de cambiar de carrete.</p>
+  <p>Con un portanegativos manual, desplaza la tira cuando aparezca el aviso y pulsa el botón para escanear el siguiente. Con una previsualización múltiple puedes escanear solo la selección. Varias muestras ayudan a reducir ruido. La multiexposición necesita control de exposición del escáner.</p>
+</page>

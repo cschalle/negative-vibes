@@ -87,6 +87,7 @@ pub enum ExportEvent {
     },
     /// An album was made for the roll `title`.
     AlbumCreated {
+        job_id: u64,
         title: String,
         id: String,
     },
@@ -175,7 +176,7 @@ impl Google {
     /// Send `path` to Google Photos, making the roll's album first if it has none.
     fn upload(&mut self, events: &Sender<ExportEvent>, id: u64, path: &std::path::Path, spec: &UploadSpec) {
         let _ = events.send_blocking(ExportEvent::Uploading { id });
-        let result = self.try_upload(events, path, spec);
+        let result = self.try_upload(events, id, path, spec);
         let _ = events.send_blocking(match result {
             Ok(item) => ExportEvent::Uploaded { id, url: item.product_url },
             Err(nv_gphotos::Error::NotSignedIn) => ExportEvent::UploadFailed { id, message: "Sign in to Google Photos again".into(), sign_in_needed: true },
@@ -183,12 +184,12 @@ impl Google {
         });
     }
 
-    fn try_upload(&mut self, events: &Sender<ExportEvent>, path: &std::path::Path, spec: &UploadSpec) -> nv_gphotos::Result<nv_gphotos::UploadedItem> {
+    fn try_upload(&mut self, events: &Sender<ExportEvent>, job_id: u64, path: &std::path::Path, spec: &UploadSpec) -> nv_gphotos::Result<nv_gphotos::UploadedItem> {
         let mut album = None;
         if let Some((title, known)) = &spec.album {
             album = match self.albums.get(title).cloned().or_else(|| known.clone()) {
                 Some(a) => Some(a),
-                None => Some(self.make_album(events, spec, title)?),
+                None => Some(self.make_album(events, job_id, spec, title)?),
             };
         }
         let first = self.client(spec).upload_file(path, &spec.description, album.as_deref());
@@ -196,17 +197,17 @@ impl Google {
             // The album may have been deleted in Google Photos: make another and try once more.
             (Err(nv_gphotos::Error::Http { status: 400 | 404, .. }), Some((title, _))) if album.is_some() => {
                 self.albums.remove(title);
-                let fresh = self.make_album(events, spec, title)?;
+                let fresh = self.make_album(events, job_id, spec, title)?;
                 self.client(spec).upload_file(path, &spec.description, Some(&fresh))
             }
             (other, _) => other,
         }
     }
 
-    fn make_album(&mut self, events: &Sender<ExportEvent>, spec: &UploadSpec, title: &str) -> nv_gphotos::Result<String> {
+    fn make_album(&mut self, events: &Sender<ExportEvent>, job_id: u64, spec: &UploadSpec, title: &str) -> nv_gphotos::Result<String> {
         let id = self.client(spec).create_album(title)?;
         self.albums.insert(title.to_owned(), id.clone());
-        let _ = events.send_blocking(ExportEvent::AlbumCreated { title: title.to_owned(), id: id.clone() });
+        let _ = events.send_blocking(ExportEvent::AlbumCreated { job_id, title: title.to_owned(), id: id.clone() });
         Ok(id)
     }
 }
@@ -509,7 +510,7 @@ mod tests {
                 ExportEvent::Done { id, .. } => Some(format!("done{id}")),
                 ExportEvent::Uploading { id } => Some(format!("uploading{id}")),
                 ExportEvent::Uploaded { id, url } => Some(format!("uploaded{id}:{}", url.as_deref().unwrap_or(""))),
-                ExportEvent::AlbumCreated { title, id } => Some(format!("album {title}={id}")),
+                ExportEvent::AlbumCreated { title, id, .. } => Some(format!("album {title}={id}")),
                 _ => None,
             })
             .collect();

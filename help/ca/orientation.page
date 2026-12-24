@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="orientation" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Corregeix l’orientació d’un o de diversos negatius.</desc>
+  </info>
+  <title>Girs i enquadrament</title>
+  <p>Selecciona els fotogrames i prem <key>Ctrl+←</key> o <key>Ctrl+→</key> per girar-los un quart de volta. El menú contextual també permet capgirar-los en horitzontal o vertical.</p>
+  <p>A <gui>Conversió</gui>, fes servir <gui>Redreça</gui> per corregir uns graus. El revelatge amplia lleugerament la imatge per cobrir les cantonades. Comprova les vores a mida real.</p>
+</page>

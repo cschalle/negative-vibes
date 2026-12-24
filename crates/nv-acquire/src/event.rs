@@ -107,6 +107,9 @@ pub enum ScanEvent {
     /// The IR frame finished.
     IrFrameDone,
 
+    /// The colour pass is intact but the additional infrared acquisition failed.
+    InfraredUnavailable(String),
+
     /// The full acquisition completed successfully.
     ScanDone,
 

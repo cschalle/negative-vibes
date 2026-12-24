@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="immich" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Conecta una cuenta, gestiona álbumes y controla cada envío.</desc>
+  </info>
+  <title>Enviar fotos a Immich</title>
+  <p>Abre <gui>Immich…</gui> e introduce la URL del servidor. Usa HTTPS. Elige correo y contraseña de Immich, clave API, token de acceso o una sesión guardada. La contraseña se intercambia por una sesión. Si eliges recordar el acceso, la clave o el token se guarda en el depósito de claves del sistema.</p>
+  <p>Elige la biblioteca o un álbum. Puedes crear un álbum con el nombre del carrete, seleccionar uno existente o guardar cambios en el nombre y la descripción. Para ello la cuenta o la clave debe tener los permisos correspondientes.</p>
+  <p>En <gui>Exportar</gui>, revisa <gui>Cuenta y álbum…</gui> y activa <gui>Enviar esta exportación a Immich</gui>. La copia local se conserva. Los duplicados mantienen sus metadatos salvo que actives la actualización. Si la fecha es parcial se conserva en XMP y en la descripción. La cronología del servidor puede usar la fecha del escaneo.</p>
+  <p>Si hay un error, abre la cola y pulsa reintentar. Una foto ya recibida puede tener pendiente solo el álbum o los datos. Mantén la misma cuenta y el mismo servidor. Desconectar retira el acceso local guardado. Puedes revocar la clave en Immich.</p>
+</page>

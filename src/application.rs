@@ -46,6 +46,8 @@ mod imp {
             app.set_accels_for_action("win.redo", &["<Ctrl>y", "<Ctrl><Shift>z"]);
             app.set_accels_for_action("win.export", &["<Ctrl>e"]);
             app.set_accels_for_action("win.metadata", &["<Ctrl>i"]);
+            app.set_accels_for_action("win.new-roll", &["<Ctrl>n"]);
+            app.set_accels_for_action("win.rename-frame", &["F2"]);
             app.set_accels_for_action("win.open-roll", &["<Ctrl>o"]);
             app.set_accels_for_action("win.preview-film", &["<Ctrl>r"]);
             app.set_accels_for_action("win.toggle-frames", &["F9"]);
@@ -182,6 +184,11 @@ mod imp {
                 if let Some(app) = app_weak.upgrade()
                     && let Some(worker) = app.imp().worker.get()
                 {
+                    if let Some(win) = app.main_window()
+                        && (win.imp().busy.get() || win.imp().choose_requested.replace(true))
+                    {
+                        return;
+                    }
                     worker.select_scanners(String::new());
                 }
             });

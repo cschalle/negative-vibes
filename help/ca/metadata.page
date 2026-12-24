@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="metadata" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Desa dates incompletes, llocs i dades de l’equip per rodet o per selecció.</desc>
+  </info>
+  <title>Metadades i ubicació</title>
+  <p>Prem <key>Ctrl+I</key> per al rodet. Per a un grup, selecciona’l i obre <gui>Metadades…</gui> amb el botó dret. Verifica a què s’aplicaran els canvis. Els valors diferents apareixen buits. Només es modifiquen els camps que canvies.</p>
+  <p>Indica títol, descripció, autoria, paraules clau, càmera, objectiu i pel·lícula. L’escàner s’enregistra en la captura i en pots substituir el nom. Escriu 1987, 1987/06 o 1987-06-15. L’XMP en conserva la precisió. L’EXIF i la cronologia de l’Immich necessiten una data completa. Si falta l’hora es fa servir el migdia.</p>
+  <p>Escriu un lloc i, si vols, enganxa 41.98, 2.82 o un enllaç de l’OpenStreetMap amb un marcador. També s’admeten comes decimals separades per punt i coma. Les coordenades s’extreuen a l’ordinador. Activa <gui>Inclou la ubicació en exportar</gui> per compartir aquests camps.</p>
+  <p>El rodet conserva els llocs que ja has fet servir. <gui>Actualitza també els valors individuals</gui> substitueix les excepcions dels camps canviats. <gui>Torna als valors del rodet</gui> elimina totes les excepcions de la selecció. Prem <gui>Aplica</gui>.</p>
+  <p>Si la selecció combina llocs o permisos diferents, <gui>Ubicació en exportar</gui> permet conservar l’opció de cada foto, ometre-la a totes o incloure-la a totes. Triar un lloc desat substitueix l’adreça i les coordenades. Revisa si el vols compartir. <gui>Esborra la ubicació</gui> conserva les altres metadades.</p>
+  <p>A <gui>Exporta</gui> pots ometre totes les ubicacions una vegada. Revisa també el que hagis escrit als títols i les descripcions i els noms dels fitxers. Aquests textos són independents dels camps d’ubicació.</p>
+</page>

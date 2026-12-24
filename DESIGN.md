@@ -1049,7 +1049,7 @@ Ctrl+E, Ctrl+, , Ctrl+Q, F1), and keys the HIG reserves are not reused for Silve
   pointer-only: the tone curve points, the levels handles (their numbers are in spin rows), brush
   strokes and the frame rectangle. The colour wheel works from the arrow keys.
 - Dark and light styles, high contrast and large text have not been checked.
-- All strings are meant to be translatable; `po/` has the gettext setup and no translation yet.
+- The Spanish and Catalan PO catalogues are embedded at build time. F1 follows the UI language.
 
 ### 8.9 Headless hooks
 

@@ -1,11 +1,15 @@
 [Desktop Entry]
 Name=Negative Vibes
 Comment=Scan colour and black-and-white film negatives and slides
+Comment[es]=Escanea negativos en color, negativos en blanco y negro y diapositivas
+Comment[ca]=Escaneja negatius en color, negatius en blanc i negre i diapositives
 Exec=negative-vibes %U
 Icon=@APP_ID@
 Terminal=false
 Type=Application
 Categories=Graphics;Scanning;
 Keywords=scan;film;negative;slide;scanner;SANE;photo;analog;
+Keywords[es]=escanear;película;negativo;diapositiva;escáner;SANE;fotografía;analógica;carrete;
+Keywords[ca]=escanejar;pel·lícula;negatiu;diapositiva;escàner;SANE;fotografia;analògica;rodet;
 StartupNotify=true
 StartupWMClass=negative-vibes

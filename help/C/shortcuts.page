@@ -11,9 +11,12 @@
   <table frame="all" rules="rows">
     <thead><tr><td><p>Shortcut</p></td><td><p>What it does</p></td></tr></thead>
     <tbody>
+      <tr><td><p><keyseq><key>Ctrl</key><key>N</key></keyseq></p></td><td><p>New roll</p></td></tr>
+      <tr><td><p><key>F2</key></p></td><td><p>Rename a frame</p></td></tr>
+      <tr><td><p><keyseq><key>Shift</key><key>F10</key></keyseq></p></td><td><p>Frame actions</p></td></tr>
       <tr><td><p><keyseq><key>Ctrl</key><key>O</key></keyseq></p></td><td><p>Open a roll</p></td></tr>
       <tr><td><p><keyseq><key>Ctrl</key><key>R</key></keyseq></p></td><td><p>Preview the film</p></td></tr>
-      <tr><td><p><keyseq><key>Ctrl</key><key>Enter</key></keyseq></p></td><td><p>Scan the selected frame</p></td></tr>
+      <tr><td><p><keyseq><key>Ctrl</key><key>Enter</key></keyseq></p></td><td><p>Scan selected frames</p></td></tr>
       <tr><td><p><keyseq><key>Ctrl</key><key>Shift</key><key>Enter</key></keyseq></p></td><td><p>Scan all frames</p></td></tr>
       <tr><td><p><keyseq><key>Ctrl</key><key>Shift</key><key>F</key></keyseq></p></td><td><p>Detect frames</p></td></tr>
       <tr><td><p><key>Page Down</key>, <key>Page Up</key></p></td><td><p>Next and previous frame</p></td></tr>

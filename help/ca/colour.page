@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="colour" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Mantén el mateix punt de partida entre les fotos d’una tira.</desc>
+  </info>
+  <title>Color i base de pel·lícula</title>
+  <p>Busca una zona de pel·lícula sense exposar en una vista prèvia. Al menú d’eines de la barra inferior tria <gui>Base</gui> i fes clic en aquesta vora. A l’inspector, tria <gui>Fes servir aquesta base a tot el rodet</gui> per reutilitzar la mesura. Pots recuperar el càlcul automàtic.</p>
+  <p>Per igualar diverses fotos, fes clic amb el botó dret en una referència i tria <gui>Copia els ajustos</gui>. Selecciona les altres i fes servir <gui>Enganxa els ajustos</gui>. Es conserven l’enquadrament, els girs i les màscares de cada foto.</p>
+  <p>Consulta l’histograma en corregir una dominant. Els comptagotes de negre, gris i blanc ajuden a triar referències que haurien de quedar neutres.</p>
+</page>

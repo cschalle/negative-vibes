@@ -2,12 +2,13 @@
 <page xmlns="http://projectmallard.org/1.0/" type="topic" id="metadata">
   <info>
     <link type="guide" xref="index" group="output"/>
-    <revision pkgversion="0.1.0" date="2026-10-09" status="draft"/>
-    <credit type="author"><name>Christian Schaller</name></credit>
-    <desc>Photographer, caption, keywords, place and date.</desc>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Set dates, locations and descriptions for a roll or a selection.</desc>
   </info>
-  <title>Add details to your pictures</title>
-  <p>Choose <gui>Metadata</gui> in the main menu (<keyseq><key>Ctrl</key><key>I</key></keyseq>) to enter who took the picture and what it shows: the photographer, a title, headline and caption, keywords, copyright, credit and source, instructions, the place, the date it was taken, and the camera, lens and film. Press <gui>Apply to Roll</gui> to save them for the whole roll.</p>
-  <p>The details go into every file you export, in the XMP form that photo programs read. The scanner, resolution, roll, frame and the scan's date are added without your typing them. The label of a frame is used as its title when you have not written one.</p>
-  <p>Save the details you use again and again as a <gui>Preset</gui>, and choose it in the dialog next time. To leave the details out of the files, turn off <gui>Embed Metadata</gui> in the export dialog.</p>
+  <title>Add details to pictures</title>
+  <p>Open <gui>Metadata</gui> with <key>Ctrl+I</key> for the roll or right-click selected frames and choose <gui>Metadata…</gui>. Check <gui>Apply to</gui>. Fields with different values are blank. Only changed fields are updated. <gui>Use roll defaults again</gui> clears all individual metadata of the selected photos.</p>
+  <p>Set a title, description, photographer, keywords, credits, camera, lens or film. The scanner is recorded automatically and you can override its name. Enter a year such as 1987, a month such as 1987-06 or a full date such as 1987-06-15. XMP preserves partial dates. EXIF and the Immich timeline require a full date. Dates without a time use noon.</p>
+  <p>Enter a place, paste a coordinate pair such as 41.98, 2.82 or paste an OpenStreetMap link with a marker. Coordinates are parsed locally. Reuse an existing location or save a preset. Enable <gui>Include location in exports</gui> to share a place and its GPS fields. Press <gui>Apply</gui>.</p>
+  <p>When places or sharing choices differ, <gui>Location in exports</gui> lets you keep each picture’s choice, hide all locations, or include them all. Picking a saved place replaces the address and coordinates. Review sharing before applying it. <gui>Clear location</gui> leaves other fields alone.</p>
+  <p>When exporting, you can hide every location in that batch, including individual choices, or turn off embedded metadata. Check free text and file names separately. These choices do not delete places from the roll or remove previous uploads.</p>
 </page>

@@ -7,6 +7,7 @@
     <desc>Saturation, colour balance, selective colour and black and white filters.</desc>
   </info>
   <title>Adjust colour</title>
+  <p>Choose a reference frame and use its base for the roll or restore automatic measurement. To reuse its look, right-click the reference and choose Copy Adjustments, select the other pictures, then choose Paste Adjustments. Crops, orientation and masks stay with each frame.</p>
   <p>These controls are on the <gui>Detail</gui> page of the inspector, under <gui>Colour</gui>, <gui>Selective Colour</gui> and <gui>Colour Balance</gui>.</p>
   <terms>
     <item><title><gui>Saturation</gui></title><p>From grey (−100) to twice the colour (+100).</p></item>

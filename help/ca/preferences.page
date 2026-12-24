@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="preferences" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="reference"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Tria l’idioma, l’aparença i els valors per als rodets nous.</desc>
+  </info>
+  <title>Preferències i idioma</title>
+  <p>Obre <gui>Preferències</gui> amb <key>Ctrl+,</key>. Selecciona castellà, català, anglès o l’idioma del sistema i reinicia l’aplicació. Pots canviar l’aparença general i activar l’assistent inicial.</p>
+  <p>Revisa els valors d’escaneig i d’exportació per als rodets nous. Un rodet desat conserva els seus ajustos. Els perfils de pel·lícula continuen disponibles en canviar d’idioma.</p>
+</page>

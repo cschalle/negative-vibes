@@ -1,5 +1,6 @@
 {
   "app-id": "io.github.cschalle.NegativeVibes.Devel",
+  "separate-locales": false,
   "runtime": "org.gnome.Sdk",
   "runtime-version": "master",
   "sdk": "org.gnome.Sdk",

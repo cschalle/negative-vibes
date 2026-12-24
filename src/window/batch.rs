@@ -4,6 +4,7 @@
 //! one frame in the window, so a batch there is a loop: scan, ask the user to
 //! move the holder, preview and scan again, until they stop (DESIGN.md §5.7).
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 
@@ -35,8 +36,32 @@ impl Window {
             return;
         }
         self.outside_guide();
+        let selection = self.selected_indices();
+        if selection.len() > 1 {
+            if imp.manual_advance.get() {
+                self.show_toast(tr("This scanner takes one frame at a time. Select the frame in the holder."));
+                return;
+            }
+            if !self.device_ready() {
+                self.show_toast(tr("No scanner is ready"));
+                return;
+            }
+            let frames: Vec<_> = imp.roll.borrow().as_ref().map(|r| r.frames_to_scan()).unwrap_or_default().into_iter().filter(|idx| selection.contains(idx)).collect();
+            if frames.is_empty() {
+                self.show_toast(tr("No previewed frames left to scan"));
+                return;
+            }
+            imp.batch_loop.set(false);
+            imp.batch_raw_only.set(raw_only);
+            imp.raw_only.set(raw_only);
+            imp.batch_total.set(frames.len() as u32);
+            imp.batch_done.set(0);
+            *imp.batch.borrow_mut() = frames.into();
+            self.scan_next_in_batch();
+            return;
+        }
         if !imp.preview_ready.get() || !self.device_ready() {
-            self.show_toast("Preview the film first");
+            self.show_toast(tr("Preview the film first"));
             return;
         }
         imp.batch.borrow_mut().clear();
@@ -54,13 +79,14 @@ impl Window {
         }
         self.outside_guide();
         if !self.device_ready() {
-            self.show_toast("No scanner is ready");
+            self.show_toast(tr("No scanner is ready"));
             return;
         }
         imp.batch_raw_only.set(false);
+        imp.raw_only.set(false);
         if imp.manual_advance.get() {
             if !imp.preview_ready.get() {
-                self.show_toast("Preview the film first");
+                self.show_toast(tr("Preview the film first"));
                 return;
             }
             imp.batch_loop.set(true);
@@ -71,7 +97,7 @@ impl Window {
 
         let frames = imp.roll.borrow().as_ref().map(|r| r.frames_to_scan()).unwrap_or_default();
         if frames.is_empty() {
-            self.show_toast("No previewed frames left to scan");
+            self.show_toast(tr("No previewed frames left to scan"));
             return;
         }
         imp.batch_loop.set(false);
@@ -93,9 +119,7 @@ impl Window {
             Some(r)
         });
         let n = imp.batch_done.get() + 1;
-        self.show_toast(&format!("Scanning frame {idx} ({n} of {})", imp.batch_total.get()));
-        *imp.selected_frame.borrow_mut() = Some(idx);
-        self.rebuild_frame_list();
+        self.show_toast(&tr_format!("Scanning frame {idx} ({n} of {})", imp.batch_total.get(), idx = idx, n = n));
         self.start_final_scan_of(idx, area);
     }
 
@@ -109,11 +133,7 @@ impl Window {
         } else if imp.batch_total.get() > 0 {
             let n = imp.batch_total.replace(0);
             imp.batch_done.set(0);
-            self.show_toast(&format!("Scanned {n} frames"));
-            // Back to showing the frame that is selected, with its own rectangle.
-            if let Some(sel) = *imp.selected_frame.borrow() {
-                self.select_frame(sel);
-            }
+            self.show_toast(&tr_format!("Scanned {n} frames", n = n));
         }
         // A manual-advance loop waits for the user: the banner is already up.
     }

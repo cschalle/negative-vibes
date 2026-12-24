@@ -1,6 +1,7 @@
 //! The colour wheel (F§5.5): one dot per tonal region, dragged towards the
 //! hue to add. Angle is hue, distance from the centre is amount.
 
+use crate::i18n::tr;
 use std::cell::Cell;
 use std::f64::consts::TAU;
 use std::rc::Rc;
@@ -45,7 +46,7 @@ impl Window {
 
         let tabs = gtk::Box::builder().css_classes(["linked"]).homogeneous(true).build();
         let mut first: Option<gtk::ToggleButton> = None;
-        for (i, name) in REGIONS.iter().enumerate() {
+        for (i, name) in REGIONS.map(tr).iter().enumerate() {
             let b = gtk::ToggleButton::builder().label(*name).active(i == 1).build();
             if let Some(f) = &first {
                 b.set_group(Some(f));
@@ -165,7 +166,7 @@ impl Window {
 
         // From the keyboard: arrows move the dot (Shift for bigger steps), Home or Delete centres it.
         area.set_focusable(true);
-        area.set_tooltip_text(Some("Drag the dot towards the colour to add, or use the arrow keys; Home puts it back in the centre"));
+        area.set_tooltip_text(Some(tr("Drag the dot towards the colour to add, or use the arrow keys; Home puts it back in the centre")));
         let keys = gtk::EventControllerKey::new();
         let weak = self.downgrade();
         keys.connect_key_pressed(move |ctrl, key, _, state| {
@@ -198,7 +199,7 @@ impl Window {
         });
         area.add_controller(keys);
 
-        let reset = gtk::Button::builder().label("Reset Colour Balance").halign(gtk::Align::End).build();
+        let reset = gtk::Button::builder().label(tr("Reset Colour Balance")).halign(gtk::Align::End).build();
         let weak = self.downgrade();
         reset.connect_clicked(move |_| {
             if let Some(win) = weak.upgrade() {

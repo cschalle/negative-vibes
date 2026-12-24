@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="shortcuts" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="reference"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Accions habituals per escanejar i editar.</desc>
+  </info>
+  <title>Dreceres de teclat</title>
+  <p><key>Ctrl+N</key> crea un rodet. <key>Ctrl+O</key> n’obre un altre. <key>F9</key> mostra els fotogrames i <key>Maj+F9</key> obre l’inspector.</p>
+  <p><key>Ctrl+R</key> inicia una vista prèvia. <key>Ctrl+Retorn</key> escaneja la selecció. <key>Ctrl+Maj+Retorn</key> inicia el lot. <key>Ctrl+Maj+F</key> detecta fotogrames.</p>
+  <p>A la llista, <key>Ctrl+clic</key> canvia la selecció, <key>Maj+clic</key> selecciona un interval i <key>Maj+F10</key> obre el menú. <key>F2</key> canvia el nom. <key>Ctrl+D</key> duplica. <key>Supr</key> demana confirmació per esborrar.</p>
+  <p><key>Ctrl+←</key> i <key>Ctrl+→</key> giren. <key>Ctrl+Z</key> desfà i <key>Ctrl+Y</key> refà. <key>Ctrl+0</key> ajusta la imatge. <key>Ctrl+1</key> mostra els píxels reals. <key>Ctrl+I</key> obre les metadades i <key>Ctrl+E</key> l’exportació.</p>
+</page>

@@ -1,0 +1,2412 @@
+# Negative Vibes · es
+msgid ""
+msgstr ""
+"Project-Id-Version: negative-vibes 0.1.0\n"
+"PO-Revision-Date: 2026-12-24 00:00+0000\n"
+"Last-Translator: Negative Vibes contributors\n"
+"Language-Team: es\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " (default)"
+msgstr " (predeterminada)"
+
+msgid " Scanning…"
+msgstr " Escaneando…"
+
+msgid " and "
+msgstr " y "
+
+msgid "-100 is grey, +100 twice the colour"
+msgstr "−100 da gris y +100 duplica el color"
+
+msgid "16 bit"
+msgstr "16 bits"
+
+msgid "16-bit TIFF in Adobe RGB at 2400 dpi, enough for a large print"
+msgstr "TIFF de 16 bits en Adobe RGB a 2400 ppp para copias grandes"
+
+msgid "1:1 at the scan's resolution, with every filter at full quality"
+msgstr "A resolución real del escaneo, con todos los filtros a máxima calidad"
+
+msgid "8 bit"
+msgstr "8 bits"
+
+msgid "A fair fit. Check the data file is the one for this slide's batch."
+msgstr "Ajuste aceptable. Comprueba que los datos correspondan al lote de esta diapositiva."
+
+msgid "A good fit."
+msgstr "Buen ajuste."
+
+msgid "A new roll starts with Send to Google Photos and Export After Each Scan turned on, so every scan goes to your library. Each roll can change this in Export"
+msgstr "Los carretes nuevos exportarán cada escaneo y lo enviarán a Google Fotos. Puedes cambiarlo en «Exportar» para cada carrete."
+
+msgid "A poor fit: the data file probably is not the one for this slide, or the scan is not of the whole target."
+msgstr "Ajuste deficiente. Comprueba si los datos corresponden a esta diapositiva y si el escaneo incluye la carta completa."
+
+msgid "A quick, small look at the whole film"
+msgstr "Una vista rápida y reducida de la película completa"
+
+msgid "A selected frame is in use. Wait for it to finish."
+msgstr "Hay un fotograma seleccionado en uso. Espera a que termine."
+
+msgid "A step-by-step way to scan a roll; also in the main menu"
+msgstr "Te guía paso a paso para escanear un carrete. También está en el menú principal."
+
+msgid "API key"
+msgstr "Clave API"
+
+msgid "About Negative Vibes"
+msgstr "Acerca de Negative Vibes"
+
+msgid "Access token"
+msgstr "Token de acceso"
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgid "Account and album…"
+msgstr "Cuenta y álbum…"
+
+msgid "Actual Pixels (Ctrl+1)"
+msgstr "Píxeles reales (Ctrl+1)"
+
+msgid "Actual pixels"
+msgstr "Píxeles reales"
+
+msgid "Add Frame"
+msgstr "Añadir fotograma"
+
+msgid "Add a longer exposure for cleaner shadows, on scanners that can"
+msgstr "Añade una exposición larga para limpiar las sombras si el escáner lo permite"
+
+msgid "Added to your Google Photos library"
+msgstr "Añadido a tu biblioteca de Google Fotos"
+
+msgid "Adds a longer exposure for cleaner shadows in dense film"
+msgstr "Añade una exposición larga para limpiar las sombras en películas densas"
+
+msgid "Adjustments applied to the selection"
+msgstr "Ajustes aplicados a la selección"
+
+msgid "Adjustments copied. Select the destination frames and paste."
+msgstr "Ajustes copiados. Selecciona los fotogramas de destino y pega los ajustes."
+
+msgid "Advanced"
+msgstr "Avanzado"
+
+msgid "After Scanning"
+msgstr "Después de escanear"
+
+msgid "Album"
+msgstr "Álbum"
+
+msgid "Album Name ({roll} is the roll's name)"
+msgstr "Nombre del álbum ({roll} es el nombre del carrete)"
+
+msgid "Album name"
+msgstr "Nombre del álbum"
+
+msgid "Album saved"
+msgstr "Álbum guardado"
+
+msgid "Alignment"
+msgstr "Alineación"
+
+msgid "All Scanned Frames"
+msgstr "Todos los fotogramas escaneados"
+
+msgid "All files"
+msgstr "Todos los archivos"
+
+msgid "Allow an unencrypted connection"
+msgstr "Permitir una conexión sin cifrar"
+
+msgid "Already in Immich"
+msgstr "Ya estaba en Immich"
+
+msgid "Also update individual values"
+msgstr "Actualizar también los valores individuales"
+
+msgid "Amount"
+msgstr "Cantidad"
+
+msgid "Analyse"
+msgstr "Analizar"
+
+msgid "Analysing {n} frames…"
+msgstr "Analizando {n} fotogramas…"
+
+msgid "Analysing {} frame… three or more give a steadier result"
+msgstr "Analizando {} fotograma… El resultado es más estable con tres o más."
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Apply to"
+msgstr "Aplicar a"
+
+msgid "Archive"
+msgstr "Archivo"
+
+msgid "Auto"
+msgstr "Automático"
+
+msgid "Auto Levels"
+msgstr "Niveles automáticos"
+
+msgid "Auto-estimated from rebate borders"
+msgstr "Se calcula a partir de los bordes sin exponer"
+
+msgid "Automatic film base restored"
+msgstr "Base de película automática restaurada"
+
+msgid "Autumn"
+msgstr "Otoño"
+
+msgid "B&W"
+msgstr "B/N"
+
+msgid "B&W Negative"
+msgstr "Negativo en B/N"
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Base"
+msgstr "Base"
+
+msgid "Batch Code Printed on the Slide (like T100926)"
+msgstr "Código de lote impreso en la diapositiva (p. ej., T100926)"
+
+msgid "Between the infrared and the colour of one scan"
+msgstr "Entre el infrarrojo y el color del mismo escaneo"
+
+msgid "Between the passes of a multi-sample or multi-exposure scan"
+msgstr "Entre las pasadas con varias muestras o exposiciones"
+
+msgid "Bit Depth"
+msgstr "Profundidad de bits"
+
+msgid "Black"
+msgstr "Negro"
+
+msgid "Black Point"
+msgstr "Punto negro"
+
+msgid "Black and white negative"
+msgstr "Negativo en blanco y negro"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Blue filter"
+msgstr "Filtro azul"
+
+msgid "Both"
+msgstr "Ambos"
+
+msgid "Bright"
+msgstr "Claro"
+
+msgid "Brush Size"
+msgstr "Tamaño del pincel"
+
+msgid "Build Again"
+msgstr "Volver a crear"
+
+msgid "Build Profile"
+msgstr "Crear perfil"
+
+msgid "Building…"
+msgstr "Creando…"
+
+msgid "Built {} and applied it to this frame.\n{verdict}\nAverage error {} ΔE, worst patch {} (CIE76, lower is better; about 3 or under is good for a profile of this kind)."
+msgstr "Perfil {} creado y aplicado al fotograma.\n{verdict}\nError medio de {} ΔE, peor parche de {} ΔE. En CIE76, un valor de 3 o menos suele ser bueno para este tipo de perfil."
+
+msgid "By default existing photos keep their metadata."
+msgstr "Por defecto, las fotos existentes conservan sus metadatos."
+
+msgid "Calibrate with IT8 Target"
+msgstr "Calibrar con carta IT8"
+
+msgid "Calibrate with IT8 Target…"
+msgstr "Calibrar con carta IT8…"
+
+msgid "Calibration failed: {e}{hint}"
+msgstr "Ha fallado la calibración. {e}{hint}"
+
+msgid "Calibration needs ArgyllCMS (scanin, colprof); install it first"
+msgstr "Instala ArgyllCMS (scanin y colprof) para calibrar"
+
+msgid "Calibration stopped unexpectedly."
+msgstr "La calibración se ha interrumpido de forma inesperada."
+
+msgid "Camera"
+msgstr "Cámara"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgid "Cannot name frame {idx}: {e}"
+msgstr "No se ha podido nombrar el fotograma {idx}. {e}"
+
+msgid "Canvas tools"
+msgstr "Herramientas de retoque"
+
+msgid "Capture"
+msgstr "Captura"
+
+msgid "Capture Infrared"
+msgstr "Capturar infrarrojos"
+
+msgid "Cast Removal"
+msgstr "Eliminar dominante"
+
+msgid "Change one colour range without touching the others"
+msgstr "Modifica una gama de colores sin afectar a las demás"
+
+msgid "Change the roll name used for exports. Its folder stays in place."
+msgstr "Cambia el nombre que se usará al exportar. La carpeta se mantiene en su sitio."
+
+msgid "Channel gains; the Grey pick in the bottom bar sets them"
+msgstr "Ajusta la ganancia de cada canal con el selector de gris de la barra inferior"
+
+msgid "Chart Layout"
+msgstr "Disposición de la carta"
+
+msgid "Chart layouts (.cht)"
+msgstr "Disposiciones de carta (.cht)"
+
+msgid "Check the Immich server URL. Use https:// or http:// without credentials or a query."
+msgstr "Comprueba la URL de Immich. Usa https:// o http:// sin credenciales ni parámetros."
+
+msgid "Check the coordinates. Latitude must be between −90 and 90, longitude between −180 and 180."
+msgstr "Revisa las coordenadas. La latitud debe estar entre −90 y 90 y la longitud entre −180 y 180."
+
+msgid "Check the date. Use a year, year and month, or a full date."
+msgstr "Revisa la fecha. Indica el año, el año y el mes o una fecha completa."
+
+msgid "Checking…"
+msgstr "Comprobando…"
+
+msgid "Choose File…"
+msgstr "Elegir archivo…"
+
+msgid "Choose Scanner…"
+msgstr "Elegir escáner…"
+
+msgid "Choose a .cht file"
+msgstr "Elegir un archivo .cht"
+
+msgid "Choose a Different Scanner…"
+msgstr "Elegir otro escáner…"
+
+msgid "Choose a Scanner"
+msgstr "Elige un escáner"
+
+msgid "Choose a look"
+msgstr "Elige un acabado"
+
+msgid "Choose a preset to delete."
+msgstr "Elige un preajuste para eliminarlo."
+
+msgid "Choose a scanned frame to export"
+msgstr "Elige un fotograma escaneado para exportar"
+
+msgid "Choose an album for this roll. Photos are sent only when you enable Immich in Export."
+msgstr "Elige un álbum para este carrete. Las fotos solo se enviarán si activas Immich al exportar."
+
+msgid "Choose the scan, the target data and the chart layout first."
+msgstr "Elige primero el escaneo, los datos y la disposición de la carta."
+
+msgid "Choose…"
+msgstr "Elegir…"
+
+msgid "City"
+msgstr "Ciudad"
+
+msgid "Clear"
+msgstr "Borrar"
+
+msgid "Clear Finished"
+msgstr "Limpiar finalizadas"
+
+msgid "Clear Masks"
+msgstr "Borrar máscaras"
+
+msgid "Clear location"
+msgstr "Borrar ubicación"
+
+msgid "Click to add a point, drag to move it, right-click to remove it"
+msgstr "Haz clic para añadir un punto, arrástralo para moverlo y pulsa el botón derecho para eliminarlo"
+
+msgid "Client ID"
+msgstr "ID de cliente"
+
+msgid "Client Secret"
+msgstr "Secreto del cliente"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Close Guide"
+msgstr "Cerrar asistente"
+
+msgid "Close Guide (Esc)"
+msgstr "Cerrar asistente (Esc)"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Colour Balance"
+msgstr "Balance de color"
+
+msgid "Colour Negative"
+msgstr "Negativo en color"
+
+msgid "Colour Range"
+msgstr "Gama de colores"
+
+msgid "Colour Space"
+msgstr "Espacio de color"
+
+msgid "Colour balance wheel"
+msgstr "Rueda de balance de color"
+
+msgid "Colour negative"
+msgstr "Negativo en color"
+
+msgid "Colour scan running"
+msgstr "Escaneando en color"
+
+msgid "Compression"
+msgstr "Compresión"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connect a film scanner and choose it here, or open a roll to work offline."
+msgstr "Conecta un escáner de película y selecciónalo aquí, o abre un carrete para trabajar sin conexión."
+
+msgid "Connect a scanner to see the size"
+msgstr "Conecta un escáner para ver el tamaño"
+
+msgid "Connect to Immich"
+msgstr "Conectar a Immich"
+
+msgid "Connect to your server and choose an album"
+msgstr "Conecta con tu servidor y elige un álbum"
+
+msgid "Connecting to Immich…"
+msgstr "Conectando a Immich…"
+
+msgid "Contrast"
+msgstr "Contraste"
+
+msgid "Conversion"
+msgstr "Conversión"
+
+msgid "Convert to Grey"
+msgstr "Convertir a gris"
+
+msgid "Copy Adjustments"
+msgstr "Copiar ajustes"
+
+msgid "Copyright"
+msgstr "Derechos de autor"
+
+msgid "Correct"
+msgstr "Corregir"
+
+msgid "Could not analyse the roll"
+msgstr "No se ha podido analizar el carrete"
+
+msgid "Could not create a roll"
+msgstr "No se ha podido crear el carrete"
+
+msgid "Could not create the profile: {e}"
+msgstr "No se ha podido crear el perfil. {e}"
+
+msgid "Could not export {label}: {message}"
+msgstr "No se ha podido exportar {label}. {message}"
+
+msgid "Could not import {}"
+msgstr "No se ha podido importar {}"
+
+msgid "Could not load frame {idx}"
+msgstr "No se ha podido cargar el fotograma {idx}"
+
+msgid "Could not load frame {idx}: {e}"
+msgstr "No se ha podido cargar el fotograma {idx}. {e}"
+
+msgid "Could not open files: {e}"
+msgstr "No se han podido abrir los archivos. {e}"
+
+msgid "Could not reach Immich. Check the server address, network and certificate."
+msgstr "No se ha podido conectar con Immich. Comprueba el servidor, la red y el certificado."
+
+msgid "Could not record the export: {e}"
+msgstr "No se ha podido registrar la exportación. {e}"
+
+msgid "Could not remove scan: {e}"
+msgstr "No se ha podido eliminar el escaneo. {e}"
+
+msgid "Could not save the server address."
+msgstr "No se ha podido guardar la dirección del servidor."
+
+msgid "Could not sign in: {e}"
+msgstr "No se ha podido iniciar sesión. {e}"
+
+msgid "Country"
+msgstr "País"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Create Film Profile"
+msgstr "Crear perfil de película"
+
+msgid "Create Film Profile…"
+msgstr "Crear perfil de película…"
+
+msgid "Create Roll"
+msgstr "Crear carrete"
+
+msgid "Create a Film Profile…"
+msgstr "Crear un perfil de película…"
+
+msgid "Create album"
+msgstr "Crear álbum"
+
+msgid "Create one from a scan of film base and a step wedge, or import a file"
+msgstr "Crea un perfil a partir de la base y una cuña de grises o importa un archivo"
+
+msgid "Credit"
+msgstr "Crédito"
+
+msgid "Credits and rights"
+msgstr "Créditos y derechos"
+
+msgid "Ctrl or Shift to select several"
+msgstr "Usa Ctrl o Mayús para seleccionar varios"
+
+msgid "Curves"
+msgstr "Curvas"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Custom — keep the settings as they are"
+msgstr "Personalizado · Mantener los ajustes actuales"
+
+msgid "Cyan"
+msgstr "Cian"
+
+msgid "DNG (the raw scan)"
+msgstr "DNG (escaneo original)"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Dark style"
+msgstr "Oscuro"
+
+msgid "Date Taken"
+msgstr "Fecha de la toma"
+
+msgid "Dates may be partial, for example 1987, 1987-06 or 1987-06-15. Separate keywords with commas."
+msgstr "Puedes indicar una fecha parcial o completa, como 1987, 1987-06 o 1987-06-15. Separa las palabras clave con comas."
+
+msgid "Deeper skies"
+msgstr "Cielos intensos"
+
+msgid "Default"
+msgstr "Predeterminada"
+
+msgid "Default Profile"
+msgstr "Perfil predeterminado"
+
+msgid "Defect Type"
+msgstr "Tipo de defecto"
+
+msgid "Degrees clockwise; the picture is enlarged a little to fill the frame"
+msgstr "Grados en sentido horario. La imagen se amplía un poco para llenar el encuadre."
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Delete Current Film Profile"
+msgstr "Eliminar el perfil de película actual"
+
+msgid "Delete Frame?"
+msgstr "¿Eliminar el fotograma?"
+
+msgid "Delete Selected"
+msgstr "Eliminar selección"
+
+msgid "Delete the frame"
+msgstr "Eliminar el fotograma"
+
+msgid "Delete {count} Frames?"
+msgstr "¿Eliminar {count} fotogramas?"
+
+msgid "Deleted “{name}”."
+msgstr "Se ha eliminado «{name}»."
+
+msgid "Delete…"
+msgstr "Eliminar…"
+
+msgid "Densitometer: the colour under the pointer, before and after correction"
+msgstr "Medir el color bajo el puntero antes y después de corregirlo"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Destination"
+msgstr "Destino"
+
+msgid "Detail"
+msgstr "Detalle"
+
+msgid "Detect Frames"
+msgstr "Detectar fotogramas"
+
+msgid "Detect frames"
+msgstr "Detectar fotogramas"
+
+msgid "Detection"
+msgstr "Detección"
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "Disconnected"
+msgstr "Desconectado"
+
+msgid "Disconnected. Could not clear the system keyring."
+msgstr "Sesión cerrada. No se ha podido borrar la clave guardada."
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Drag the black and white points"
+msgstr "Arrastra los puntos negro y blanco"
+
+msgid "Drag the dot towards the colour to add, or use the arrow keys; Home puts it back in the centre"
+msgstr "Arrastra el punto hacia el color que quieras añadir o usa las flechas. Inicio lo centra de nuevo."
+
+msgid "Drag to choose the area to scan; right-click to scan the whole window"
+msgstr "Arrastra para delimitar el área de escaneo. Haz clic derecho para usar toda la superficie."
+
+msgid "Draw the area to scan; drag its edges to resize, Shift keeps the shape"
+msgstr "Dibuja el área de escaneo y arrastra los bordes para ajustarla. Mayús mantiene las proporciones."
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Duplicate the frame"
+msgstr "Duplicar el fotograma"
+
+msgid "Dust Marks"
+msgstr "Marcas de polvo"
+
+msgid "Dust and Scratches"
+msgstr "Polvo y arañazos"
+
+msgid "Dust on the film is dark in the scan"
+msgstr "El polvo sobre la película aparece oscuro en el escaneo"
+
+msgid "Dust removal is off: turn it on in the Detail page to see the masks work"
+msgstr "Activa la limpieza de polvo en «Detalle» para ver el efecto de las máscaras"
+
+msgid "Edit metadata…"
+msgstr "Editar metadatos…"
+
+msgid "Edit roll name"
+msgstr "Editar nombre del carrete"
+
+msgid "Editing"
+msgstr "Edición"
+
+msgid "Edits apply to selected frames only"
+msgstr "Los cambios afectan solo a los fotogramas seleccionados"
+
+msgid "Edits apply to this frame only"
+msgstr "Los cambios solo afectan a este fotograma"
+
+msgid "Edits become the roll's defaults"
+msgstr "Los cambios serán los ajustes predeterminados del carrete"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Email and password"
+msgstr "Correo y contraseña"
+
+msgid "Embed Colour Profile"
+msgstr "Incrustar perfil de color"
+
+msgid "Embed Metadata"
+msgstr "Incrustar metadatos"
+
+msgid "Embed the Colour Profile"
+msgstr "Incrustar el perfil de color"
+
+msgid "Enter an album name."
+msgstr "Escribe un nombre para el álbum."
+
+msgid "Enter your server address, for example https://photos.example.org. Your password is never saved."
+msgstr "Introduce la dirección del servidor, por ejemplo https://fotos.example.org. La contraseña nunca se guarda."
+
+msgid "Equal"
+msgstr "Igual"
+
+msgid "Estimate each frame automatically"
+msgstr "Calcular la base de cada fotograma"
+
+msgid "Every preference goes back to its original value. Rolls and their settings are not touched."
+msgstr "Se restaurarán todas las preferencias originales. Los carretes y sus ajustes se conservarán."
+
+msgid "Example"
+msgstr "Ejemplo"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Export After Each Scan"
+msgstr "Exportar después de cada escaneo"
+
+msgid "Export Current Film Profile…"
+msgstr "Exportar el perfil de película actual…"
+
+msgid "Export Film Profile"
+msgstr "Exportar perfil de película"
+
+msgid "Export Folder"
+msgstr "Carpeta de exportación"
+
+msgid "Export and send every scan as soon as it is saved. Turns on Send to Google Photos and Export After Each Scan"
+msgstr "Exporta y envía cada escaneo al guardarlo. Activa el envío a Google Fotos y la exportación automática."
+
+msgid "Export frames (Ctrl+E)"
+msgstr "Exportar fotogramas (Ctrl+E)"
+
+msgid "Exported"
+msgstr "Exportado"
+
+msgid "Exported {name}"
+msgstr "Se ha exportado {name}"
+
+msgid "Exported, but not sent to Google Photos: no Google client is set up (Preferences)"
+msgstr "Se ha exportado el archivo. Configura el cliente de Google en Preferencias para enviarlo a Google Fotos."
+
+msgid "Exported, but not sent to Google Photos: you are not signed in"
+msgstr "Se ha exportado el archivo. Inicia sesión para enviarlo a Google Fotos."
+
+msgid "Exports"
+msgstr "Exportaciones"
+
+msgid "Export…"
+msgstr "Exportar…"
+
+msgid "Exposure"
+msgstr "Exposición"
+
+msgid "Exposure stops"
+msgstr "Pasos de exposición"
+
+msgid "File Name"
+msgstr "Nombre de archivo"
+
+msgid "File Size"
+msgstr "Tamaño de archivo"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "Film"
+msgstr "Película"
+
+msgid "Film Base"
+msgstr "Base de la película"
+
+msgid "Film Name"
+msgstr "Nombre de la película"
+
+msgid "Film Profile"
+msgstr "Perfil de película"
+
+msgid "Film Profiles"
+msgstr "Perfiles de película"
+
+msgid "Film Stock"
+msgstr "Película utilizada"
+
+msgid "Film Type"
+msgstr "Tipo de película"
+
+msgid "Film base fixed for this roll"
+msgstr "Base de película fijada para este carrete"
+
+msgid "Film frame"
+msgstr "Fotograma"
+
+msgid "Film type"
+msgstr "Tipo de película"
+
+msgid "Find the frames on the preview (Ctrl+Shift+F)"
+msgstr "Detectar fotogramas en la vista previa (Ctrl+Mayús+F)"
+
+msgid "Finding the patches and building the profile…"
+msgstr "Localizando parches de color y creando el perfil…"
+
+msgid "Finish"
+msgstr "Finalizar"
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "Fit to Window (Ctrl+0)"
+msgstr "Ajustar a la ventana (Ctrl+0)"
+
+msgid "Fit to window"
+msgstr "Ajustar a la ventana"
+
+msgid "Fix the film base, density range and colour axis from the whole roll, so every frame is converted alike"
+msgstr "Usa la base, el rango de densidad y el eje de color del carrete para lograr una conversión uniforme"
+
+msgid "Flip Horizontally"
+msgstr "Voltear horizontalmente"
+
+msgid "Flip Vertically"
+msgstr "Voltear verticalmente"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Follow System"
+msgstr "Seguir el sistema"
+
+msgid "For JPEG, PNG and TIFF"
+msgstr "Para JPEG, PNG y TIFF"
+
+msgid "For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared."
+msgstr "Añade una pasada para quitar polvo y arañazos. La película en blanco y negro con plata bloquea los infrarrojos."
+
+msgid "For dust removal; silver black and white film blocks infrared"
+msgstr "Para eliminar polvo. La película de blanco y negro con plata bloquea los infrarrojos."
+
+msgid "For shadows, midtones and highlights separately"
+msgstr "Por separado para sombras, tonos medios y luces"
+
+msgid "For the final scan"
+msgstr "Para el escaneo final"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Found 1 frame"
+msgstr "Se ha detectado un fotograma"
+
+msgid "Found batch {} in that file."
+msgstr "Se ha encontrado el lote {} en el archivo."
+
+msgid "Found in the infrared plane, which dust blocks and the picture does not"
+msgstr "El infrarrojo permite detectar el polvo que bloquea su paso"
+
+msgid "Found {n} frames"
+msgstr "Se han detectado {n} fotogramas"
+
+msgid "Frame"
+msgstr "Encuadre"
+
+msgid "Frame Actions"
+msgstr "Acciones de fotograma"
+
+msgid "Frame name"
+msgstr "Nombre del fotograma"
+
+msgid "Frame rectangle and brush strokes"
+msgstr "Rectángulo del fotograma y trazos de pincel"
+
+msgid "Frame {idx}"
+msgstr "Fotograma {idx}"
+
+msgid "Frames"
+msgstr "Fotogramas"
+
+msgid "Fresh foliage"
+msgstr "Vegetación fresca"
+
+msgid "From an IT8 target, applied to slides"
+msgstr "Creado con una carta IT8 y aplicado a diapositivas"
+
+msgid "From an IT8 target, applied to slides. New rolls start with the one chosen here."
+msgstr "Perfil creado con una carta IT8 para diapositivas. Los carretes nuevos usarán el que elijas aquí."
+
+msgid "From the open scan of film base and a step wedge"
+msgstr "Con el escaneo abierto de la base de película y la cuña de grises"
+
+msgid "Full-quality view of what is on screen, at 1:1 or more"
+msgstr "Ver a máxima calidad con una ampliación del 100 % o superior"
+
+msgid "Gamma"
+msgstr "Gamma"
+
+msgid "General"
+msgstr "General"
+
+msgid "Generic {}"
+msgstr "Genérico · {}"
+
+msgid "Get Data…"
+msgstr "Obtener datos…"
+
+msgid "Give this roll a name to find it again later."
+msgstr "Ponle un nombre al carrete para poder encontrarlo más tarde."
+
+msgid "Google Account"
+msgstr "Cuenta de Google"
+
+msgid "Google Photos"
+msgstr "Google Fotos"
+
+msgid "Grain, Noise and Local Contrast"
+msgstr "Grano, ruido y contraste local"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Green filter"
+msgstr "Filtro verde"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Grey Output"
+msgstr "Salida en gris"
+
+msgid "HQ"
+msgstr "HQ"
+
+msgid "HTTP exposes credentials and photos to the network. Use HTTPS whenever possible."
+msgstr "HTTP expone tus credenciales y fotos en la red. Usa HTTPS siempre que sea posible."
+
+msgid "Half size"
+msgstr "Mitad del tamaño"
+
+msgid "Headline"
+msgstr "Titular"
+
+msgid "Heal"
+msgstr "Reparar"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Hide all locations for this export"
+msgstr "Omitir todas las ubicaciones en esta exportación"
+
+msgid "Higher finds smaller and fainter marks"
+msgstr "Un valor más alto detecta marcas pequeñas y tenues"
+
+msgid "Highest resolution, 16-bit TIFF in Adobe RGB, plus the raw scan"
+msgstr "Máxima resolución en TIFF de 16 bits con Adobe RGB y el original"
+
+msgid "Highlights"
+msgstr "Luces"
+
+msgid "Histogram of the picture"
+msgstr "Histograma de la imagen"
+
+msgid "How colourful"
+msgstr "Intensidad del color"
+
+msgid "How far out of line may be put right, in pixels"
+msgstr "Desplazamiento máximo corregible en píxeles"
+
+msgid "How light"
+msgstr "Claridad del color"
+
+msgid "How many frames are on the strip or roll"
+msgstr "Número de fotogramas de la tira o del carrete"
+
+msgid "How many steps the wedge has in the cropped area"
+msgstr "Número de pasos de la cuña en el área recortada"
+
+msgid "Hue"
+msgstr "Matiz"
+
+msgid "IR scan running"
+msgstr "Escaneando el canal infrarrojo"
+
+msgid "Image"
+msgstr "Imagen"
+
+msgid "Immich account"
+msgstr "Cuenta de Immich"
+
+msgid "Immich could not add this photo to the album."
+msgstr "Immich no ha podido añadir esta foto al álbum."
+
+msgid "Immich denied access. Check the key permissions for the user, assets and albums."
+msgstr "Immich ha denegado el acceso. Revisa los permisos de la clave para usuarios, archivos y álbumes."
+
+msgid "Immich returned HTTP {status}"
+msgstr "Immich ha devuelto el código HTTP {status}"
+
+msgid "Immich upload finished"
+msgstr "Subida a Immich finalizada"
+
+msgid "Immich: {reason}"
+msgstr "Immich · {reason}"
+
+msgid "Import Film Profile"
+msgstr "Importar perfil de película"
+
+msgid "Import Film Profile…"
+msgstr "Importar perfil de película…"
+
+msgid "Import a Film Profile…"
+msgstr "Importar un perfil de película…"
+
+msgid "Import failed"
+msgstr "Ha fallado la importación"
+
+msgid "Imported"
+msgstr "Importado"
+
+msgid "Imported Scans"
+msgstr "Escaneos importados"
+
+msgid "Imported {} {}"
+msgstr "Se ha importado {} {}"
+
+msgid "Importing…"
+msgstr "Importando…"
+
+msgid "In Colour"
+msgstr "En color"
+
+msgid "In Immich"
+msgstr "En Immich"
+
+msgid "In Immich, details pending: {reason}"
+msgstr "En Immich, con datos pendientes · {reason}"
+
+msgid "In the default application"
+msgstr "En la aplicación predeterminada"
+
+msgid "Include in all selected photos"
+msgstr "Incluir en toda la selección"
+
+msgid "Include location in exports"
+msgstr "Incluir ubicación al exportar"
+
+msgid "Infrared"
+msgstr "Infrarrojo"
+
+msgid "Infrared channel available"
+msgstr "Canal infrarrojo disponible"
+
+msgid "Infrared needs the infrared plane; software looks for specks in the picture itself"
+msgstr "El método por infrarrojos requiere ese canal. El método por software busca motas en la propia imagen."
+
+msgid "Insert Film and Preview"
+msgstr "Inserta la película"
+
+msgid "Insert film and click Preview to begin."
+msgstr "Inserta la película y pulsa «Vista previa» para empezar."
+
+msgid "Inspector"
+msgstr "Inspector"
+
+msgid "Install Yelp, the GNOME help viewer, to read the help."
+msgstr "Instala Yelp, el visor de ayuda de GNOME, para leer la ayuda."
+
+msgid "JPEG in sRGB, 3000 pixels on the long side"
+msgstr "JPEG en sRGB, lado largo de 3000 píxeles"
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "Keep each photo’s setting"
+msgstr "Conservar la opción de cada foto"
+
+msgid "Keep the API key or session token in the system keyring."
+msgstr "Guarda la clave API o el token de sesión en el depósito de claves del sistema."
+
+msgid "Kept"
+msgstr "Conservado"
+
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "Keywords"
+msgstr "Palabras clave"
+
+msgid "Kodachrome Slide"
+msgstr "Diapositiva Kodachrome"
+
+msgid "Kodachrome blocks infrared like the picture, so use the software method"
+msgstr "Kodachrome bloquea el infrarrojo. Usa el método por software."
+
+msgid "Kodachrome slide"
+msgstr "Diapositiva Kodachrome"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Latitude, longitude"
+msgstr "Latitud, longitud"
+
+msgid "Leave differences smaller than this alone"
+msgstr "Ignorar las diferencias menores que este valor"
+
+msgid "Leave empty to use the one built into this copy. For forks, or your own Google Cloud project: an OAuth client of type Desktop app with the Photos Library API enabled"
+msgstr "Déjalo vacío para usar el cliente incluido. Para tu propio proyecto de Google Cloud, usa un cliente OAuth de escritorio con la API de la biblioteca de Fotos activada."
+
+msgid "Lens"
+msgstr "Objetivo"
+
+msgid "Levels"
+msgstr "Niveles"
+
+msgid "Levels: black, grey and white points"
+msgstr "Niveles de negro, gris y blanco"
+
+msgid "Library only"
+msgstr "Solo biblioteca"
+
+msgid "Light"
+msgstr "Suave"
+
+msgid "Light or dark; the system's choice by default"
+msgstr "Claro u oscuro. Por defecto se usa el estilo del sistema."
+
+msgid "Light style"
+msgstr "Claro"
+
+msgid "Lighter"
+msgstr "Más claro"
+
+msgid "Lightness"
+msgstr "Luminosidad"
+
+msgid "Line red and blue up with green along the picture's neutral axis"
+msgstr "Alinea el rojo y el azul con el verde a lo largo del eje neutro de la imagen"
+
+msgid "Linear TIFF / DNG / PNM"
+msgstr "TIFF lineal / DNG / PNM"
+
+msgid "Loading albums…"
+msgstr "Cargando álbumes…"
+
+msgid "Local Contrast"
+msgstr "Contraste local"
+
+msgid "Local file saved. Immich: {reason}"
+msgstr "Archivo local guardado. Immich · {reason}"
+
+msgid "Location"
+msgstr "Ubicación"
+
+msgid "Location in exports"
+msgstr "Ubicación al exportar"
+
+msgid "Location, date, scanner and description"
+msgstr "Ubicación, fecha, escáner y descripción"
+
+msgid "Long Edge (px)"
+msgstr "Lado largo (px)"
+
+msgid "Long Exposure"
+msgstr "Exposición larga"
+
+msgid "Long edge…"
+msgstr "Lado largo…"
+
+msgid "Look"
+msgstr "Aspecto"
+
+msgid "Loupe"
+msgstr "Lupa"
+
+msgid "Loupe: the picture at the scan's resolution under the pointer"
+msgstr "Ver bajo el puntero la imagen a la resolución del escaneo"
+
+msgid "Magenta"
+msgstr "Magenta"
+
+msgid "Main Menu"
+msgstr "Menú principal"
+
+msgid "Make the picture as soon as the scan is saved"
+msgstr "Generar la imagen al guardar el escaneo"
+
+msgid "Maker"
+msgstr "Fabricante"
+
+msgid "Manage albums"
+msgstr "Gestionar álbumes"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "Map of the whole picture"
+msgstr "Mapa de la imagen completa"
+
+msgid "Mark"
+msgstr "Marcar"
+
+msgid "Mark Colour"
+msgstr "Color de las marcas"
+
+msgid "Masks"
+msgstr "Máscaras"
+
+msgid "Master"
+msgstr "Principal"
+
+msgid "Measured on {}, {}"
+msgstr "Medido en {}, {}"
+
+msgid "Medium"
+msgstr "Media"
+
+msgid "Merging the passes…"
+msgstr "Combinando pasadas…"
+
+msgid "Metadata"
+msgstr "Metadatos"
+
+msgid "Metadata presets"
+msgstr "Preajustes de metadatos"
+
+msgid "Metadata saved for the selection"
+msgstr "Metadatos guardados en la selección"
+
+msgid "Metadata saved for this roll"
+msgstr "Metadatos guardados en el carrete"
+
+msgid "Metadata…"
+msgstr "Metadatos…"
+
+msgid "Method"
+msgstr "Método"
+
+msgid "Midtone"
+msgstr "Tonos medios"
+
+msgid "Midtones"
+msgstr "Tonos medios"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "Most Likely"
+msgstr "Buscar coincidencia"
+
+msgid "Move the holder to the next frame"
+msgstr "Avanza el portanegativos al siguiente fotograma"
+
+msgid "Multi-Exposure"
+msgstr "Exposición múltiple"
+
+msgid "Muted"
+msgstr "Apagado"
+
+msgid "Name this roll"
+msgstr "Nombrar carrete"
+
+msgid "Named after the roll, or as below"
+msgstr "Con el nombre del carrete o el que indiques aquí"
+
+msgid "Navigator: where you are in a zoomed picture"
+msgstr "Muestra qué zona de la imagen ampliada estás viendo"
+
+msgid "Needs a scan made at 3600 dpi, the resolution the blur was measured at. An imported file does not record what it was scanned at."
+msgstr "Requiere un escaneo a 3600 ppp, la resolución a la que se midió el desenfoque. Los archivos importados carecen de este dato."
+
+msgid "Needs rescan"
+msgstr "Hay que volver a escanear"
+
+msgid "Neg"
+msgstr "Neg."
+
+msgid "Negative Vibes can only use scanners you allow. Choose your film scanner to get started."
+msgstr "Elige tu escáner de película para dar acceso a Negative Vibes y empezar."
+
+msgid "Neutral"
+msgstr "Neutro"
+
+msgid "New Roll"
+msgstr "Nuevo carrete"
+
+msgid "New Rolls"
+msgstr "Carretes nuevos"
+
+msgid "New Roll…"
+msgstr "Nuevo carrete…"
+
+msgid "New roll"
+msgstr "Nuevo carrete"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Next Frame"
+msgstr "Siguiente fotograma"
+
+msgid "Next frame"
+msgstr "Fotograma siguiente"
+
+msgid "No available scanners found. Check the connection and try again."
+msgstr "No se ha encontrado ningún escáner disponible. Comprueba la conexión e inténtalo de nuevo."
+
+msgid "No frame has been scanned yet"
+msgstr "Aún no se ha escaneado ningún fotograma"
+
+msgid "No frame is selected"
+msgstr "No hay ningún fotograma seleccionado"
+
+msgid "No infrared channel reported"
+msgstr "El controlador no ofrece un canal infrarrojo"
+
+msgid "No preview yet"
+msgstr "Sin vista previa"
+
+msgid "No previewed frames left to scan"
+msgstr "No quedan fotogramas con vista previa por escanear"
+
+msgid "No previewed frames to analyse"
+msgstr "No hay vistas previas para analizar"
+
+msgid "No scanner is ready"
+msgstr "No hay ningún escáner listo"
+
+msgid "No scanner is ready. Choose one in the main menu, or check that it is switched on and connected."
+msgstr "No hay ningún escáner listo. Elige uno en el menú principal o comprueba que esté encendido y conectado."
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "None Yet"
+msgstr "Aún no hay perfiles"
+
+msgid "Not available in this copy. Exports are still saved to your folder"
+msgstr "No disponible en esta versión. Los archivos se guardan en la carpeta de exportación."
+
+msgid "Not deleted: {e}"
+msgstr "No se ha podido eliminar. {e}"
+
+msgid "Not exported: {e}"
+msgstr "No se ha podido exportar. {e}"
+
+msgid "Not imported: {e}"
+msgstr "No se ha podido importar. {e}"
+
+msgid "Not part of this application: the maker of the target publishes it. For a GWB Colour Card slide, press Get Data and download their ZIP of IT8 files, then choose it here (or the single .txt file for your batch)."
+msgstr "El fabricante publica los datos. Para una diapositiva GWB Colour Card, pulsa «Obtener datos», descarga el ZIP de archivos IT8 y selecciónalo aquí. También puedes elegir el .txt de tu lote."
+
+msgid "Not saved: {e}"
+msgstr "No se ha podido guardar. {e}"
+
+msgid "Not signed in"
+msgstr "Sin iniciar sesión"
+
+msgid "Not used for Kodachrome: its dyes block infrared, so the plane cannot show dust. Use software dust removal."
+msgstr "Los tintes Kodachrome bloquean los infrarrojos e impiden detectar el polvo. Usa la limpieza por software."
+
+msgid "Nothing to export: scan the frame first"
+msgstr "Escanea el fotograma antes de exportar"
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "Omit from all selected photos"
+msgstr "Omitir en toda la selección"
+
+msgid "One grey channel, for black and white film"
+msgstr "Un canal de gris para película en blanco y negro"
+
+msgid "Only changed fields are applied. Mixed values are shown as empty."
+msgstr "Solo se aplicarán los campos modificados. Los campos con valores distintos aparecen vacíos."
+
+msgid "Only for this export. The local file is always kept."
+msgstr "Solo para esta exportación. Siempre se conserva el archivo local."
+
+msgid "Open Folder"
+msgstr "Abrir carpeta"
+
+msgid "Open Raw Scans"
+msgstr "Abrir escaneos originales"
+
+msgid "Open Raw Scans…"
+msgstr "Abrir escaneos originales…"
+
+msgid "Open Roll"
+msgstr "Abrir carrete"
+
+msgid "Open Roll…"
+msgstr "Abrir carrete…"
+
+msgid "Open Roll… (Ctrl+O)"
+msgstr "Abrir carrete… (Ctrl+O)"
+
+msgid "Open a roll"
+msgstr "Abrir un carrete"
+
+msgid "Open a roll first"
+msgstr "Primero abre un carrete"
+
+msgid "Open in Google Photos"
+msgstr "Abrir en Google Fotos"
+
+msgid "Open or create a roll first."
+msgstr "Primero abre o crea un carrete."
+
+msgid "Open or preview a frame first"
+msgstr "Primero abre un fotograma o genera una vista previa"
+
+msgid "Open the Exported Picture"
+msgstr "Abrir la imagen exportada"
+
+msgid "Open the scan of the wedge first."
+msgstr "Abre primero el escaneo de la cuña."
+
+msgid "Opens the maker's page in your browser"
+msgstr "Abre la página del fabricante en el navegador"
+
+msgid "Orange filter"
+msgstr "Filtro naranja"
+
+msgid "Original Photograph"
+msgstr "Fotografía original"
+
+msgid "Original size"
+msgstr "Tamaño original"
+
+msgid "Output"
+msgstr "Salida"
+
+msgid "Output Folder"
+msgstr "Carpeta de salida"
+
+msgid "Paint over a mask stroke to remove it"
+msgstr "Pinta sobre un trazo de la máscara para eliminarlo"
+
+msgid "Paint where dust removal must leave the picture alone"
+msgstr "Pinta las zonas que quieras excluir de la limpieza de polvo"
+
+msgid "Paint where dust removal must repair"
+msgstr "Pinta las zonas que quieras reparar al limpiar el polvo"
+
+msgid "Passes"
+msgstr "Pasadas"
+
+msgid "Passes averaged to lower the noise; each is a full scan"
+msgstr "Se promedian varias pasadas para reducir el ruido. Cada una es un escaneo completo."
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Paste Adjustments"
+msgstr "Pegar ajustes"
+
+msgid "Paste map coordinates such as 41.98, 2.82 or enter a place name."
+msgstr "Escribe un lugar o pega las coordenadas del mapa, por ejemplo 41.98, 2.82. También puedes pegar un enlace de OpenStreetMap."
+
+msgid "Percent"
+msgstr "Porcentaje"
+
+msgid "Percent of the picture's longer side"
+msgstr "Porcentaje del lado más largo de la imagen"
+
+msgid "Percent. Brings out detail in flat regions, shadows and highlights"
+msgstr "Porcentaje de realce de detalles en zonas uniformes, sombras y luces"
+
+msgid "Percent. Revives dull colour, leaves vivid colour alone"
+msgstr "Porcentaje de recuperación del color apagado. Conserva los colores vivos."
+
+msgid "Percent; 100 is the measured amount. More also makes grain louder."
+msgstr "El 100 % corresponde a la medición. Un valor mayor acentúa el grano."
+
+msgid "Percent…"
+msgstr "Porcentaje…"
+
+msgid "Photographer"
+msgstr "Fotógrafo"
+
+msgid "Pick black: click the darkest part that should be black"
+msgstr "Haz clic en el punto más oscuro que deba verse negro"
+
+msgid "Pick grey: click something that should be neutral"
+msgstr "Haz clic en una zona que deba tener un gris neutro"
+
+msgid "Pick the film base: click unexposed film (the rebate)"
+msgstr "Haz clic en una zona sin exponer del borde para medir la base de la película"
+
+msgid "Pick the film if it is listed; otherwise leave the generic one"
+msgstr "Elige tu película si aparece en la lista. Si no, deja el perfil genérico."
+
+msgid "Pick white: click the brightest part that should be white"
+msgstr "Haz clic en el punto más claro que deba verse blanco"
+
+msgid "Picture"
+msgstr "Fotografía"
+
+msgid "Pictures can be sent to your Google Photos library as they are exported. Negative Vibes can only add pictures and make albums for them: it cannot see or change anything else in your library."
+msgstr "Puedes enviar las fotos a Google Fotos al exportarlas. Negative Vibes solo puede añadir fotos y crear álbumes para ellas. El resto de la biblioteca permanece privado."
+
+msgid "Pixels"
+msgstr "Píxeles"
+
+msgid "Pixels of the finished picture"
+msgstr "Píxeles de la imagen final"
+
+msgid "Place or address"
+msgstr "Lugar o dirección"
+
+msgid "Places in this roll"
+msgstr "Lugares de este carrete"
+
+msgid "Play a Sound When a Scan Is Finished"
+msgstr "Aviso sonoro al terminar el escaneo"
+
+msgid "Positive / Slide"
+msgstr "Positivo / diapositiva"
+
+msgid "Preferences"
+msgstr "Preferencias"
+
+msgid "Preferences restored"
+msgstr "Preferencias restauradas"
+
+msgid "Presentation, Full HD (1920 × 1080)"
+msgstr "Presentación Full HD (1920 × 1080)"
+
+msgid "Presentation, HD ready (1280 × 720)"
+msgstr "Presentación HD (1280 × 720)"
+
+msgid "Preset"
+msgstr "Preajuste"
+
+msgid "Preset saved."
+msgstr "Preajuste guardado."
+
+msgid "Press Preview Film."
+msgstr "Pulsa «Previsualizar película»."
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Preview Film"
+msgstr "Previsualizar película"
+
+msgid "Preview Resolution"
+msgstr "Resolución de la vista previa"
+
+msgid "Preview When the Scanner Is Ready"
+msgstr "Vista previa al conectar el escáner"
+
+msgid "Preview ready. {frames} frame(s) found. Check the frame rectangles on the picture, then press Next."
+msgstr "Vista previa lista. Fotogramas detectados · {frames}. Revisa los encuadres y pulsa «Siguiente»."
+
+msgid "Preview running"
+msgstr "Generando vista previa"
+
+msgid "Preview the film"
+msgstr "Previsualizar la película"
+
+msgid "Preview the film (Ctrl+R)"
+msgstr "Previsualizar la película (Ctrl+R)"
+
+msgid "Preview the film first"
+msgstr "Primero genera una vista previa de la película"
+
+msgid "Previewed"
+msgstr "Vista previa lista"
+
+msgid "Previewing the next frame first"
+msgstr "Generando la vista previa del siguiente fotograma"
+
+msgid "Previewing the target, then scanning it"
+msgstr "Generando la vista previa de la carta antes del escaneo"
+
+msgid "Previewing…{}"
+msgstr "Generando vista previa…{}"
+
+msgid "Previous frame"
+msgstr "Fotograma anterior"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Profile Name"
+msgstr "Nombre del perfil"
+
+msgid "Profile deleted"
+msgstr "Perfil eliminado"
+
+msgid "Profile exported"
+msgstr "Perfil exportado"
+
+msgid "Protect"
+msgstr "Proteger"
+
+msgid "Purpose"
+msgstr "Destino"
+
+msgid "Put Pictures in an Album"
+msgstr "Añadir fotos a un álbum"
+
+msgid "Put the IT8 slide in the scanner and press Scan Now, or choose a scan of it you made earlier. The profile is used for slides, and is applied to this frame when it is built."
+msgstr "Inserta la diapositiva IT8 y pulsa «Escanear ahora» o elige un escaneo anterior. El perfil se usa para diapositivas y se aplicará a este fotograma al crearlo."
+
+msgid "Put the film in its holder, then preview. The frames are found for you."
+msgstr "Coloca la película en el soporte y genera la vista previa para detectar los fotogramas."
+
+msgid "Put the target slide in the scanner and press Scan Now, or choose a scan you made earlier"
+msgstr "Coloca la diapositiva de calibración en el escáner y pulsa «Escanear ahora» o elige un escaneo anterior"
+
+msgid "Quality"
+msgstr "Calidad"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Radius"
+msgstr "Radio"
+
+msgid "Red"
+msgstr "Rojo"
+
+msgid "Red filter"
+msgstr "Filtro rojo"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "Reduction"
+msgstr "Reducción"
+
+msgid "Refresh albums"
+msgstr "Actualizar álbumes"
+
+msgid "Reject"
+msgstr "Rechazar"
+
+msgid "Remember this sign-in"
+msgstr "Recordar esta sesión"
+
+msgid "Remove all individual metadata from the selection."
+msgstr "Elimina todos los metadatos individuales de la selección."
+
+msgid "Remove every stroke from this frame"
+msgstr "Eliminar todos los trazos del fotograma"
+
+msgid "Remove place names and GPS from these files and the Immich upload. Saved places stay in the roll."
+msgstr "Excluye los lugares y el GPS de estos archivos y del envío a Immich. Se conservarán en el carrete."
+
+msgid "Rename"
+msgstr "Renombrar"
+
+msgid "Rename Frame"
+msgstr "Renombrar fotograma"
+
+msgid "Rename Frame…"
+msgstr "Renombrar fotograma…"
+
+msgid "Rename Roll"
+msgstr "Renombrar carrete"
+
+msgid "Rename Roll…"
+msgstr "Renombrar carrete…"
+
+msgid "Rename the frame"
+msgstr "Renombrar el fotograma"
+
+msgid "Replace photo-specific values only for the fields you change here."
+msgstr "Sustituye los valores de cada foto solo en los campos que cambies aquí."
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Reset Colour Balance"
+msgstr "Restablecer balance de color"
+
+msgid "Reset Curves"
+msgstr "Restablecer curvas"
+
+msgid "Reset Selective Colour"
+msgstr "Restablecer color selectivo"
+
+msgid "Resolution"
+msgstr "Resolución"
+
+msgid "Restart Negative Vibes to apply the language"
+msgstr "Reinicia Negative Vibes para aplicar el idioma"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Restore Default Preferences"
+msgstr "Restaurar preferencias predeterminadas"
+
+msgid "Restore Default Preferences?"
+msgstr "¿Restaurar las preferencias predeterminadas?"
+
+msgid "Restore Faded Colour"
+msgstr "Recuperar colores desvaídos"
+
+msgid "Retry Immich upload"
+msgstr "Reintentar subida a Immich"
+
+msgid "Reuse this frame’s film base for all frames, including new scans."
+msgstr "Aplica esta base a todos los fotogramas, incluidos los próximos escaneos."
+
+msgid "Roll"
+msgstr "Carrete"
+
+msgid "Roll Analysis"
+msgstr "Análisis del carrete"
+
+msgid "Roll analysed from {} frames"
+msgstr "Carrete analizado a partir de {} fotogramas"
+
+msgid "Roll name"
+msgstr "Nombre del carrete"
+
+msgid "Rolls and Scanning"
+msgstr "Carretes y escaneo"
+
+msgid "Rotate Left"
+msgstr "Girar a la izquierda"
+
+msgid "Rotate Left (Ctrl+←)"
+msgstr "Girar a la izquierda (Ctrl+←)"
+
+msgid "Rotate Right"
+msgstr "Girar a la derecha"
+
+msgid "Rotate Right (Ctrl+→)"
+msgstr "Girar a la derecha (Ctrl+→)"
+
+msgid "Rotate left"
+msgstr "Girar a la izquierda"
+
+msgid "Rotate right"
+msgstr "Girar a la derecha"
+
+msgid "Samples"
+msgstr "Muestras"
+
+msgid "Saturation"
+msgstr "Saturación"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save These Fields as Preset"
+msgstr "Guardar estos campos como preajuste"
+
+msgid "Save and Create"
+msgstr "Guardar y crear"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Save this roll and start another (Ctrl+N)"
+msgstr "Guardar este carrete y empezar otro (Ctrl+N)"
+
+msgid "Saved frame {frame_idx} ({w}×{h}, {dpi} dpi)"
+msgstr "Fotograma {frame_idx} guardado ({w}×{h}, {dpi} ppp)"
+
+msgid "Saved sign-in"
+msgstr "Sesión guardada"
+
+msgid "Saved “{} {}”. Used {} steps; red and blue follow green with correlation {:.3} and {:.3}. Gamma {:.2} / {:.2} / {:.2}."
+msgstr "Se ha guardado «{} {}» con {} pasos. Correlación del rojo y el azul con el verde de {:.3} y {:.3}. Gamma {:.2} / {:.2} / {:.2}."
+
+msgid "Saving album…"
+msgstr "Guardando álbum…"
+
+msgid "Saving scan…"
+msgstr "Guardando escaneo…"
+
+msgid "Scan"
+msgstr "Escanear"
+
+msgid "Scan All Frames"
+msgstr "Escanear todos los fotogramas"
+
+msgid "Scan Another Roll"
+msgstr "Escanear otro carrete"
+
+msgid "Scan Next Frame"
+msgstr "Escanear el siguiente"
+
+msgid "Scan Now"
+msgstr "Escanear ahora"
+
+msgid "Scan Raw Only"
+msgstr "Escanear solo el original"
+
+msgid "Scan Resolution"
+msgstr "Resolución de escaneo"
+
+msgid "Scan Selected Frames"
+msgstr "Escanear selección"
+
+msgid "Scan a Roll…"
+msgstr "Escanear con el asistente…"
+
+msgid "Scan a target and build a profile for this scanner"
+msgstr "Escanea una carta y crea un perfil para este escáner"
+
+msgid "Scan all frames"
+msgstr "Escanear todos los fotogramas"
+
+msgid "Scan at least one frame first"
+msgstr "Escanea al menos un fotograma primero"
+
+msgid "Scan colour and black-and-white film negatives and slides."
+msgstr "Escanea negativos y diapositivas en color y en blanco y negro."
+
+msgid "Scan every selected frame or choose all scanned frames"
+msgstr "Escanea todos los fotogramas seleccionados o elige todos los escaneados"
+
+msgid "Scan finished but there is no roll to save it in"
+msgstr "Ha terminado el escaneo, pero no hay un carrete donde guardarlo"
+
+msgid "Scan of the Target"
+msgstr "Escaneo de la carta"
+
+msgid "Scan starting"
+msgstr "Iniciando escaneo"
+
+msgid "Scan the current frame (Ctrl+Return)"
+msgstr "Escanear el fotograma actual (Ctrl+Intro)"
+
+msgid "Scan the selected frame"
+msgstr "Escanear el fotograma seleccionado"
+
+msgid "Scan the unexposed film base together with a step wedge exposed on the same film. Set the Film Base with the pipette on the unexposed film, and crop the frame round the wedge so it fills the cropped area end to end. The profile applies to scans made on this scanner."
+msgstr "Escanea la base sin exponer junto con una cuña de grises expuesta en la misma película. Mide la base con el cuentagotas sobre la zona sin exponer y ajusta el recorte a la cuña de extremo a extremo. El perfil se aplicará a los escaneos de este escáner."
+
+msgid "Scanned"
+msgstr "Escaneado"
+
+msgid "Scanned just now: {}"
+msgstr "Escaneo reciente · {}"
+
+msgid "Scanned {n} frames"
+msgstr "Se han escaneado {n} fotogramas"
+
+msgid "Scanner Blur"
+msgstr "Desenfoque del escáner"
+
+msgid "Scanner Not Responding"
+msgstr "El escáner no responde"
+
+msgid "Scanner Profile"
+msgstr "Perfil del escáner"
+
+msgid "Scanner detected: {scanner}"
+msgstr "Escáner detectado · {scanner}"
+
+msgid "Scanner name (automatic if empty)"
+msgstr "Nombre del escáner (automático si se deja vacío)"
+
+msgid "Scanner settings"
+msgstr "Escáner"
+
+msgid "Scanning"
+msgstr "Escaneo"
+
+msgid "Scanning frame {idx} ({n} of {})"
+msgstr "Escaneando fotograma {idx} ({n} de {})"
+
+msgid "Scanning this frame"
+msgstr "Escaneando este fotograma"
+
+msgid "Scans averaged to lower the noise (4 samples halve it); each is a full scan"
+msgstr "Se promedian los escaneos para reducir el ruido. Cuatro muestras lo reducen a la mitad. Cada una requiere un escaneo completo."
+
+msgid "Select All"
+msgstr "Seleccionar todo"
+
+msgid "Selected Frames"
+msgstr "Fotogramas seleccionados"
+
+msgid "Selected frames ({count})"
+msgstr "Selección ({count})"
+
+msgid "Selection"
+msgstr "Selección"
+
+msgid "Selective Colour"
+msgstr "Color selectivo"
+
+msgid "Send Each New Scan"
+msgstr "Enviar cada escaneo nuevo"
+
+msgid "Send New Rolls to Google Photos"
+msgstr "Enviar carretes nuevos a Google Fotos"
+
+msgid "Send this export to Immich"
+msgstr "Enviar esta exportación a Immich"
+
+msgid "Send to Google Photos"
+msgstr "Enviar a Google Fotos"
+
+msgid "Sending to Immich…"
+msgstr "Enviando a Immich…"
+
+msgid "Sending {label} to Google Photos…"
+msgstr "Enviando {label} a Google Fotos…"
+
+msgid "Sending {pending} pictures to Google Photos…"
+msgstr "Enviando {pending} fotos a Google Fotos…"
+
+msgid "Separate infrared pass"
+msgstr "Pasada infrarroja independiente"
+
+msgid "Server URL"
+msgstr "URL del servidor"
+
+msgid "Set black, white and midtone from the picture"
+msgstr "Ajusta el negro, el blanco y los tonos medios a partir de la imagen"
+
+msgid "Several passes are limited to {MAX_PASSES_DPI} dpi and below; this resolution scans once"
+msgstr "El límite para varias pasadas es de {MAX_PASSES_DPI} ppp. A esta resolución se hará una pasada."
+
+msgid "Shadows"
+msgstr "Sombras"
+
+msgid "Share"
+msgstr "Compartir"
+
+msgid "Sharpening"
+msgstr "Enfoque"
+
+msgid "Show Frames"
+msgstr "Mostrar fotogramas"
+
+msgid "Show Frames (F9)"
+msgstr "Mostrar fotogramas (F9)"
+
+msgid "Show Inspector"
+msgstr "Mostrar inspector"
+
+msgid "Show Inspector (Shift+F9)"
+msgstr "Mostrar inspector (Mayús+F9)"
+
+msgid "Show Preview or Scan"
+msgstr "Alternar vista previa y escaneo"
+
+msgid "Show This Guide at Start"
+msgstr "Mostrar este asistente al iniciar"
+
+msgid "Show in Files"
+msgstr "Mostrar en Archivos"
+
+msgid "Show or hide the frames"
+msgstr "Mostrar u ocultar los fotogramas"
+
+msgid "Show or hide the inspector"
+msgstr "Mostrar u ocultar el inspector"
+
+msgid "Show the Scan a Roll Guide"
+msgstr "Mostrar el asistente de escaneo"
+
+msgid "Show the negative as scanned instead of the picture"
+msgstr "Mostrar el negativo tal como se escaneó"
+
+msgid "Shown at 1:1 and applied in exports; too slow for the whole-frame preview"
+msgstr "Se muestra al 100 % y se aplica al exportar. La vista previa completa lo omite por rendimiento."
+
+msgid "Sign In"
+msgstr "Iniciar sesión"
+
+msgid "Sign In…"
+msgstr "Iniciar sesión…"
+
+msgid "Sign Out"
+msgstr "Cerrar sesión"
+
+msgid "Sign in again or check your Immich credentials."
+msgstr "Inicia sesión de nuevo o comprueba tus credenciales de Immich."
+
+msgid "Sign in to Google Photos"
+msgstr "Iniciar sesión en Google Fotos"
+
+msgid "Sign in under Preferences, or when asked, to turn this on"
+msgstr "Inicia sesión en Preferencias o cuando se te pida para activarlo"
+
+msgid "Sign-in method"
+msgstr "Método de acceso"
+
+msgid "Signed in"
+msgstr "Sesión iniciada"
+
+msgid "Signed in to Google Photos"
+msgstr "Sesión iniciada en Google Fotos"
+
+msgid "Signed in, but the sign-in could not be saved: you will be asked again next time"
+msgstr "Sesión iniciada. No se ha podido guardar y tendrás que identificarte de nuevo la próxima vez."
+
+msgid "Signed in. Every picture you export is added to your library"
+msgstr "Sesión iniciada. Cada foto exportada se añadirá a tu biblioteca."
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Skipped {} frame(s) that have not been scanned"
+msgstr "Fotogramas omitidos por falta de escaneo · {}"
+
+msgid "Slide"
+msgstr "Diapositiva"
+
+msgid "Slide (Ektachrome, other E-6)"
+msgstr "Diapositiva (Ektachrome y otras E-6)"
+
+msgid "So other programs show the colours as intended"
+msgstr "Permite que otras aplicaciones muestren los colores correctamente"
+
+msgid "Social, 1080 px"
+msgstr "Redes sociales, 1080 px"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Source"
+msgstr "Fuente"
+
+msgid "Special Instructions"
+msgstr "Instrucciones especiales"
+
+msgid "Start a preview as soon as the scanner is found"
+msgstr "Generar la vista previa al detectar el escáner"
+
+msgid "Starting"
+msgstr "Al iniciar"
+
+msgid "State or Province"
+msgstr "Provincia o estado"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Straighten"
+msgstr "Enderezar"
+
+msgid "Strength"
+msgstr "Intensidad"
+
+msgid "Strong"
+msgstr "Intensa"
+
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Target Data"
+msgstr "Datos de la carta"
+
+msgid "Target data (.zip, .txt, .it8)"
+msgstr "Datos de la carta (.zip, .txt, .it8)"
+
+msgid "That file could not be used: {e}"
+msgstr "No se ha podido usar el archivo. {e}"
+
+msgid "The Scan"
+msgstr "Escaneo"
+
+msgid "The author, caption and film details from Metadata (Ctrl+I)"
+msgstr "Incluye autor, descripción y datos de la película de Metadatos (Ctrl+I)"
+
+msgid "The automatic conversion, three ways. You can adjust everything afterwards."
+msgstr "Hay tres variantes de la conversión automática. Podrás ajustarlo todo después."
+
+msgid "The batch code is printed on the slide, small. Turn the picture until you can read it."
+msgstr "El código de lote está impreso en letra pequeña. Gira la imagen hasta poder leerlo."
+
+msgid "The colour Mark mode paints over what it found"
+msgstr "Color que usa el modo «Marcar» para resaltar el polvo"
+
+msgid "The colour scan was captured without infrared"
+msgstr "Se ha capturado el color sin el canal infrarrojo"
+
+msgid "The current roll will be saved. The new roll starts with no frames."
+msgstr "Se guardará el carrete actual. El nuevo empezará sin fotogramas."
+
+msgid "The details from Metadata (Ctrl+I)"
+msgstr "Datos del gestor de metadatos (Ctrl+I)"
+
+msgid "The exported file could not be read."
+msgstr "No se ha podido leer el archivo exportado."
+
+msgid "The file name is not valid: {e}"
+msgstr "El nombre de archivo no es válido. {e}"
+
+msgid "The frames are scanned at full resolution and exported when each one is done."
+msgstr "Cada fotograma se escanea a resolución completa y se exporta al terminar."
+
+msgid "The full-quality view needs the straightening set to zero"
+msgstr "Para ver la imagen a máxima calidad, pon el enderezado a cero"
+
+msgid "The help could not be opened"
+msgstr "No se ha podido abrir la ayuda"
+
+msgid "The infrared plane does not match the colour scan: saving colour only"
+msgstr "El canal infrarrojo no coincide con la imagen en color. Se guardará solo el color."
+
+msgid "The keyring is unavailable. Signed in for this session only."
+msgstr "El depósito de claves no está disponible. La sesión solo durará hasta cerrar la aplicación."
+
+msgid "The open frame: {}"
+msgstr "Fotograma abierto · {}"
+
+msgid "The picture of the film frame"
+msgstr "Imagen del fotograma"
+
+msgid "The preview could not be saved"
+msgstr "No se ha podido guardar la vista previa"
+
+msgid "The roll changed before export could start"
+msgstr "El carrete ha cambiado antes de iniciar la exportación"
+
+msgid "The roll could not be opened"
+msgstr "No se ha podido abrir el carrete"
+
+msgid "The roll could not be saved"
+msgstr "No se ha podido guardar el carrete"
+
+msgid "The roll folder could not be created"
+msgstr "No se ha podido crear la carpeta del carrete"
+
+msgid "The scan could not be saved"
+msgstr "No se ha podido guardar el escaneo"
+
+msgid "The scanner is not ready"
+msgstr "El escáner no está listo"
+
+msgid "The scanner is recorded automatically when scanning."
+msgstr "El nombre del escáner se registra automáticamente al escanear."
+
+msgid "The scanner reported a problem"
+msgstr "El escáner ha comunicado un problema"
+
+msgid "The selected frames and their unshared scans will be deleted from this roll. This cannot be undone."
+msgstr "Se eliminarán los fotogramas seleccionados y los escaneos que no comparten con otros. Esta acción es irreversible."
+
+msgid "The shipped profiles cannot be changed or removed"
+msgstr "Los perfiles incluidos no se pueden modificar ni eliminar"
+
+msgid "The system alert sound, once when a batch ends"
+msgstr "Suena la alerta del sistema una vez al terminar el lote"
+
+msgid "The writer stopped unexpectedly."
+msgstr "La escritura se interrumpió de forma inesperada."
+
+msgid "There is no batch {} in that file. Check the code printed on the slide."
+msgstr "El archivo no contiene el lote {}. Comprueba el código impreso en la diapositiva."
+
+msgid "This Frame"
+msgstr "Este fotograma"
+
+msgid "This copy of Negative Vibes has no Google client. Add one under Google Photos in Preferences."
+msgstr "Esta copia de Negative Vibes no incluye un cliente de Google. Añádelo en Google Fotos, en Preferencias."
+
+msgid "This frame has no preview"
+msgstr "Este fotograma no tiene vista previa"
+
+msgid "This frame has not been scanned"
+msgstr "Aún no se ha escaneado este fotograma"
+
+msgid "This scan has no infrared plane"
+msgstr "Este escaneo no tiene canal infrarrojo"
+
+msgid "This scanner takes one frame at a time. Select the frame in the holder."
+msgstr "Este escáner admite un fotograma cada vez. Selecciona el que está en el portanegativos."
+
+msgid "This sets how the picture is turned into a positive."
+msgstr "Esta elección determina cómo se convierte la imagen en positivo."
+
+msgid "This sets the resolution and the files you get."
+msgstr "Esta elección determina la resolución y los archivos resultantes."
+
+msgid "Threshold"
+msgstr "Umbral"
+
+msgid "Times the normal exposure"
+msgstr "Múltiplo de la exposición normal"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Tone"
+msgstr "Tono"
+
+msgid "Tone curve"
+msgstr "Curva tonal"
+
+msgid "Towards the neighbouring colours"
+msgstr "Hacia los colores adyacentes"
+
+msgid "Try Again"
+msgstr "Reintentar"
+
+msgid "Try the upload again"
+msgstr "Reintentar la subida"
+
+msgid "Turn the picture"
+msgstr "Girar la imagen"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Type the batch code printed on the slide first: the ZIP has the data for every batch."
+msgstr "Escribe el código de lote de la diapositiva. El ZIP contiene los datos de todos los lotes."
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Undo Scanner Blur"
+msgstr "Compensar desenfoque"
+
+msgid "Undoes the scanner's own measured blur, before the negative is converted."
+msgstr "Compensa el desenfoque del escáner antes de invertir el negativo."
+
+msgid "Undoes the scanner's own measured blur, before the negative is converted. Needs a 3600 dpi scan: that is the resolution the blur was measured at."
+msgstr "Compensa el desenfoque del escáner antes de invertir el negativo. Requiere un escaneo a 3600 ppp, la resolución a la que se midió."
+
+msgid "Unexpected Immich response. Check the server address and version."
+msgstr "Respuesta inesperada de Immich. Comprueba la dirección y la versión del servidor."
+
+msgid "Unmask"
+msgstr "Borrar máscara"
+
+msgid "Unsharp Mask"
+msgstr "Máscara de enfoque"
+
+msgid "Unsharp mask, on brightness only"
+msgstr "Máscara de enfoque solo sobre la luminosidad"
+
+msgid "Update metadata on duplicates"
+msgstr "Actualizar metadatos de duplicados"
+
+msgid "Use HTTPS or explicitly allow HTTP for this server."
+msgstr "Usa HTTPS o permite expresamente HTTP para este servidor."
+
+msgid "Use Scanner"
+msgstr "Usar escáner"
+
+msgid "Use Your Own Google Client"
+msgstr "Usar un cliente de Google propio"
+
+msgid "Use recommended resolution ({dpi} ppi)"
+msgstr "Usar la resolución recomendada ({dpi} ppp)"
+
+msgid "Use roll defaults again"
+msgstr "Volver a los valores del carrete"
+
+msgid "Use the Protect, Heal and Unmask tools in the bottom bar. Protect keeps dust removal off fine detail; Heal repairs where you paint."
+msgstr "Usa las herramientas de la barra inferior. «Proteger» conserva el detalle fino, «Reparar» corrige donde pintes y «Borrar máscara» elimina trazos."
+
+msgid "Use the final Immich server address. Redirects are disabled."
+msgstr "Usa la dirección final de Immich. Las redirecciones están desactivadas."
+
+msgid "Use this base for the roll"
+msgstr "Usar esta base en todo el carrete"
+
+msgid "Use {}"
+msgstr "Usar {}"
+
+msgid "Use ~/Pictures/Scans/<roll>"
+msgstr "Usar ~/Pictures/Scans/<carrete>"
+
+msgid "Used for the final scan. The preview is always quick and small."
+msgstr "Para el escaneo final. La vista previa se genera siempre a baja resolución."
+
+msgid "View"
+msgstr "Vista"
+
+msgid "Wait for the current export or upload to finish before closing."
+msgstr "Espera a que termine la exportación o la subida antes de cerrar."
+
+msgid "Wait for the current scan, import or analysis to finish"
+msgstr "Espera a que termine el escaneo, la importación o el análisis en curso"
+
+msgid "Wait for the upload to finish before disconnecting."
+msgstr "Espera a que termine la subida para desconectarte."
+
+msgid "Waiting for Immich"
+msgstr "Esperando a Immich"
+
+msgid "Waiting for you to finish in the browser…"
+msgstr "Esperando a que termines en el navegador…"
+
+msgid "Waiting…"
+msgstr "En espera…"
+
+msgid "Warmer"
+msgstr "Más cálido"
+
+msgid "Warmer skin"
+msgstr "Piel más cálida"
+
+msgid "Web, 2048 px"
+msgstr "Web, 2048 px"
+
+msgid "Wedge Steps"
+msgstr "Pasos de la cuña"
+
+msgid "What a new roll starts with"
+msgstr "Valores iniciales para cada carrete nuevo"
+
+msgid "What are the scans for?"
+msgstr "¿Para qué usarás los escaneos?"
+
+msgid "What are you scanning?"
+msgstr "¿Qué vas a escanear?"
+
+msgid "When off, place names and GPS stay in this roll and are not sent to Immich."
+msgstr "Si lo desactivas, los lugares y el GPS quedan en el carrete y no se envían a Immich."
+
+msgid "White"
+msgstr "Blanco"
+
+msgid "White Point"
+msgstr "Punto blanco"
+
+msgid "Whole Roll"
+msgstr "Todo el carrete"
+
+msgid "With the effect of a coloured filter on black and white film"
+msgstr "Simula un filtro de color sobre película en blanco y negro"
+
+msgid "Without a scanner"
+msgstr "Sin escáner"
+
+msgid "Works out which batch the scan matches best"
+msgstr "Calcula qué lote coincide mejor con el escaneo"
+
+msgid "Yellow"
+msgstr "Amarillo"
+
+msgid "Yellow filter"
+msgstr "Filtro amarillo"
+
+msgid "Your Film Profiles"
+msgstr "Tus perfiles de película"
+
+msgid "Zoom In (Ctrl++)"
+msgstr "Acercar (Ctrl++)"
+
+msgid "Zoom Out (Ctrl+−)"
+msgstr "Alejar (Ctrl+−)"
+
+msgid "Zoom in"
+msgstr "Acercar"
+
+msgid "Zoom out"
+msgstr "Alejar"
+
+msgid "Zoom to 1:1 or more for the full-quality view"
+msgstr "Amplía al 100 % o más para ver la imagen a máxima calidad"
+
+msgid "\nThe scanner has not answered for 30 seconds. Press Stop, switch the scanner off and on again, and try again."
+msgstr "\nEl escáner lleva 30 segundos sin responder. Pulsa «Detener», apágalo, enciéndelo y vuelve a intentarlo."
+
+msgid "\nThis scanner takes one frame at a time: after each scan, move the film to the next frame and press Scan Next Frame in the banner."
+msgstr "\nEste escáner admite un fotograma cada vez. Tras cada escaneo, avanza la película y pulsa «Escanear el siguiente» en el aviso."
+
+msgid "frame {n}"
+msgstr "fotograma {n}"
+
+msgid "in Google Photos"
+msgstr "en Google Fotos"
+
+msgid "pass {} of {total}"
+msgstr "pasada {} de {total}"
+
+msgid "pass {} of {total}, long exposure"
+msgstr "pasada {} de {total}, exposición larga"
+
+msgid "unknown"
+msgstr "desconocido"
+
+msgid "unknown scanner"
+msgstr "escáner desconocido"
+
+msgid "upload failed: {message}"
+msgstr "error de subida · {message}"
+
+msgid "uploading to Google Photos…"
+msgstr "subiendo a Google Fotos…"
+
+msgid "waiting to upload"
+msgstr "pendiente de subir"
+
+msgid "{active} export(s) in progress"
+msgstr "Exportaciones en curso · {active}"
+
+msgid "{count} selected"
+msgstr "{count} seleccionados"
+
+msgid "{dpi} ppi"
+msgstr "{dpi} ppp"
+
+msgid "{d} ppi · {w:.0} × {h:.0} px"
+msgstr "{d} ppp · {w:.0} × {h:.0} px"
+
+msgid "{label} was exported but not sent to Google Photos: {message}"
+msgstr "Se ha exportado {label}, pero el envío a Google Fotos ha fallado. {message}"
+
+msgid "{names} is not available. Check that it is switched on and connected."
+msgstr "{names} no está disponible. Comprueba que esté encendido y conectado."
+
+msgid "{scanned} of {total} frame(s) scanned.{}{}"
+msgstr "Fotogramas escaneados · {scanned} de {total}.{}{}"
+
+msgid "{title} (rejected)"
+msgstr "{title} (rechazado)"
+
+msgid "{w} × {h} px, {} as 16-bit colour"
+msgstr "{w} × {h} px, {} en color de 16 bits"
+
+msgid "{w} × {h} px, {} as 16-bit colour and infrared"
+msgstr "{w} × {h} px, {} en color de 16 bits con infrarrojos"
+
+msgid "{} batches in that file. Type the code printed on the slide: it is in the picture above."
+msgstr "El archivo contiene {} lotes. Escribe el código de la diapositiva de la imagen superior."
+
+msgid "{} frame(s) scanned. The raw scans are in the roll, and the exported pictures are in\n{}"
+msgstr "Fotogramas escaneados · {}. Los originales están en el carrete y las fotos exportadas se encuentran en\n{}"
+
+msgid "{} of {} — {}"
+msgstr "{} de {} · {}"
+
+msgid "{} scans of the frame in all, lined up and merged"
+msgstr "Se alinearán y combinarán {} escaneos por fotograma"
+
+msgid "~/Pictures/Scans/&lt;roll&gt; (default)"
+msgstr "~/Pictures/Scans/&lt;carrete&gt; (predeterminada)"

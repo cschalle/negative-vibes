@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="getting-started" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="start"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Crea un rodet, escaneja una foto i torna-la a obrir més endavant.</desc>
+  </info>
+  <title>El primer rodet</title>
+  <p>Prem <gui>Rodet nou…</gui> a dalt a l’esquerra o <key>Ctrl+N</key>. Escriu un nom que puguis reconèixer i comprova la carpeta que apareix a sota. Si ja hi ha un rodet obert, <gui>Desa i crea</gui> en desa els canvis i en comença un de buit. Si no es pot desar, el rodet anterior continua obert.</p>
+  <p>Fes servir el llapis al costat del nom per canviar-lo. La carpeta .nvroll es manté al mateix lloc. Prem <key>Ctrl+O</key> per triar la carpeta d’un rodet desat. Dos rodets amb el mateix nom reben carpetes diferents.</p>
+  <p>Tria el tipus de pel·lícula, introdueix el negatiu i prem <gui>Vista prèvia</gui>. Marca l’enquadrament i prem <gui>Escaneja</gui>. Si vols anar pas a pas, obre <gui>Escaneja amb l’assistent…</gui> al menú principal.</p>
+  <p>També pots triar <gui>Obre els escaneigs originals…</gui>. L’aplicació copia les captures a un rodet nou o al que acabes de crear si encara és buit. Els fitxers d’origen es conserven.</p>
+</page>

@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 const FILM_TYPE_LABELS: [&str; 4] = ["Colour Negative", "B&W Negative", "Slide (Ektachrome, other E-6)", "Kodachrome Slide"];
 const FILM_TYPE_SHORT_LABELS: [&str; 4] = ["Colour Negative", "B&W Negative", "Slide", "Kodachrome"];
 
@@ -11,9 +12,13 @@ pub(crate) mod imp {
         pub outer_split: RefCell<Option<adw::OverlaySplitView>>,
         pub inner_split: RefCell<Option<adw::OverlaySplitView>>,
         pub main_stack: RefCell<Option<gtk::Stack>>,
+        pub edit_tools: RefCell<Option<gtk::ScrolledWindow>>,
         pub canvas_picture: RefCell<Option<gtk::Picture>>,
         pub frame_list: RefCell<Option<gtk::ListBox>>,
+        pub notification: RefCell<Option<adw::Toast>>,
+        pub loading_picture: RefCell<Option<gtk::Spinner>>,
         pub toast_overlay: RefCell<Option<adw::ToastOverlay>>,
+        pub roll_label: RefCell<Option<gtk::Label>>,
         pub header_title: RefCell<Option<adw::WindowTitle>>,
         pub preview_btn: RefCell<Option<gtk::Button>>,
         pub scan_btn: RefCell<Option<adw::SplitButton>>,
@@ -76,6 +81,9 @@ pub(crate) mod imp {
         pub analysing: Cell<bool>,
         // ── Export ────────────────────────────────────────────────────────
         pub export_queue: std::cell::OnceCell<crate::export_queue::ExportQueue>,
+        pub immich_client: RefCell<Option<nv_immich::Client>>,
+        pub immich_album: RefCell<Option<nv_immich::Album>>,
+        pub immich_sending: Cell<bool>,
         pub export_jobs: RefCell<Vec<super::export::JobInfo>>,
         pub next_export_id: Cell<u64>,
         // ── Google Photos ─────────────────────────────────────────────────
@@ -177,15 +185,21 @@ pub(crate) mod imp {
         /// into the file for a block. `None` for a preview, which holds
         /// several frames and whose own crop is stored per frame.
         pub aperture: Cell<Option<[u32; 4]>>,
+        pub scanner_name: RefCell<String>,
         pub scan_state: RefCell<ScanUiState>,
+        pub choose_requested: Cell<bool>,
+        pub copied_look: RefCell<Option<nv_process::ProcessParams>>,
+        pub selected_frames: RefCell<Vec<u32>>,
+        pub selection_label: RefCell<Option<gtk::Label>>,
+        pub scope_buttons: RefCell<Option<(gtk::ToggleButton, gtk::ToggleButton)>>,
+        pub group_history: RefCell<super::selection::GroupHistory>,
         pub selected_frame: RefCell<Option<u32>>,
 
         // ── Final scan ────────────────────────────────────────────────────
         /// What the acquisition in flight is for; decides where its data goes.
         pub scan_kind: Cell<ScanKind>,
-        /// Full-resolution data of a final scan in progress. Kept apart from
-        /// `scan_buf` so the preview stays on the canvas as the editing proxy.
-        pub final_buf: RefCell<Option<nv_image::FrameBuf>>,
+        /// Both preview and final acquisitions are isolated from the editor.
+        pub incoming_buf: RefCell<Option<nv_image::FrameBuf>>,
         /// The infrared plane of a final scan in progress (a second frame).
         pub final_ir: RefCell<Option<nv_image::FrameBuf>>,
         /// The data now arriving is the infrared frame.
@@ -218,7 +232,7 @@ pub(crate) mod imp {
         /// Bumped on every load request; a finished load applies only if it
         /// is still the latest.
         pub load_gen: Cell<u32>,
-        /// An acquisition or import is running; the frame list is locked.
+        /// An acquisition or import is running; roll changes are locked.
         pub busy: Cell<bool>,
         /// Set while the list is changed by code, not by the user.
         pub suppress_select: Cell<bool>,
@@ -229,6 +243,11 @@ pub(crate) mod imp {
         pub autosave_id: RefCell<Option<glib::SourceId>>,
         /// Sidebar thumbnails by frame number.
         pub thumbs: RefCell<std::collections::HashMap<u32, gtk::gdk::Texture>>,
+        /// Refresh the affected pictures without replacing list rows. GTK
+        /// uses those rows to hold keyboard focus and the Shift range anchor.
+        pub thumb_widgets: RefCell<std::collections::HashMap<u32, (gtk::Picture, gtk::Image)>>,
+        pub thumb_version: RefCell<std::collections::HashMap<u32, u64>>,
+        pub dirty_thumbs: RefCell<std::collections::BTreeSet<u32>>,
         /// Frames whose sidebar thumbnail shows the negative as scanned, not the positive.
         pub thumb_negative: RefCell<std::collections::HashSet<u32>>,
 
@@ -334,6 +353,8 @@ mod frames;
 mod google_ui;
 mod guided_ui;
 mod history;
+mod immich_export;
+mod immich_ui;
 mod loupe;
 mod mask;
 mod metadata_ui;
@@ -341,9 +362,13 @@ mod navigator;
 mod orient;
 mod preferences_ui;
 mod render;
+mod rolls;
 mod scan_settings;
+mod selection;
 mod settings;
 mod tone_ui;
+#[cfg(test)]
+mod workflow_tests;
 mod zoom;
 
 use adw::prelude::*;
@@ -353,7 +378,7 @@ use nv_acquire::ScanEvent;
 use nv_film::builtin_profiles;
 use nv_image::FrameBuf;
 use nv_process::{ProcessParams, params::ToneParams};
-use nv_store::{Roll, RollStore};
+use nv_store::RollStore;
 
 /// How close, in pixels, a press must be to a frame rectangle's edge to grab it.
 const HANDLE_REACH: f64 = 10.0;
@@ -379,66 +404,74 @@ impl Window {
         // ── Header bar ────────────────────────────────────────────────────
         let header = adw::HeaderBar::new();
 
-        let sidebar_btn = gtk::ToggleButton::builder().icon_name("sidebar-show-symbolic").tooltip_text("Show Frames (F9)").build();
+        let sidebar_btn = gtk::ToggleButton::builder().active(true).icon_name("sidebar-show-symbolic").tooltip_text(tr("Show Frames (F9)")).build();
 
-        let inspector_btn = gtk::ToggleButton::builder().icon_name("view-dual-symbolic").tooltip_text("Show Inspector (Shift+F9)").build();
+        let inspector_btn = gtk::ToggleButton::builder().icon_name("view-dual-symbolic").tooltip_text(tr("Show Inspector (Shift+F9)")).build();
 
-        let preview_btn = gtk::Button::builder().label("Preview").tooltip_text("Preview the film (Ctrl+R)").sensitive(false).build();
+        let preview_btn = gtk::Button::builder().label(tr("Preview")).tooltip_text(tr("Preview the film (Ctrl+R)")).sensitive(false).build();
 
         // Film type is the first choice for every roll, so it sits beside Preview. It is a view of
         // the Inspector's Type row, bound to it below.
-        let film_type_btn = gtk::DropDown::builder().model(&gtk::StringList::new(&FILM_TYPE_LABELS)).tooltip_text("Film type").build();
+        let film_type_btn = gtk::DropDown::builder().model(&gtk::StringList::new(&FILM_TYPE_LABELS.map(tr))).tooltip_text(tr("Film type")).build();
 
         let scan_menu = gio::Menu::new();
-        scan_menu.append(Some("Scan Selected Frames"), Some("win.scan-selected"));
-        scan_menu.append(Some("Scan All Frames"), Some("win.scan-all"));
-        scan_menu.append(Some("Scan Raw Only"), Some("win.scan-raw-only"));
+        scan_menu.append(Some(tr("Scan Selected Frames")), Some("win.scan-selected"));
+        scan_menu.append(Some(tr("Scan All Frames")), Some("win.scan-all"));
+        scan_menu.append(Some(tr("Scan Raw Only")), Some("win.scan-raw-only"));
         let scan_btn = adw::SplitButton::builder()
-            .label("Scan")
+            .label(tr("Scan"))
             .css_classes(["suggested-action"])
-            .tooltip_text("Scan the current frame (Ctrl+Return)")
+            .tooltip_text(tr("Scan the current frame (Ctrl+Return)"))
             .menu_model(&scan_menu)
             .action_name("win.scan-selected")
             .sensitive(false)
             .build();
 
-        let export_btn = gtk::Button::builder().label("Export").action_name("win.export").tooltip_text("Export frames (Ctrl+E)").build();
+        let export_btn = gtk::Button::builder().label(tr("Export")).action_name("win.export").tooltip_text(tr("Export frames (Ctrl+E)")).build();
         let queue_btn = self.build_queue_button();
 
         let main_menu = gio::Menu::new();
         let roll_menu = gio::Menu::new();
-        roll_menu.append(Some("Scan a Roll…"), Some("win.guided"));
-        roll_menu.append(Some("Open Roll…"), Some("win.open-roll"));
-        roll_menu.append(Some("Export…"), Some("win.export"));
-        roll_menu.append(Some("Metadata…"), Some("win.metadata"));
+        roll_menu.append(Some(tr("New Roll…")), Some("win.new-roll"));
+        roll_menu.append(Some(tr("Rename Roll…")), Some("win.rename-roll"));
+        roll_menu.append(Some(tr("Open Raw Scans…")), Some("win.open-raw"));
+        roll_menu.append(Some(tr("Scan a Roll…")), Some("win.guided"));
+        roll_menu.append(Some(tr("Open Roll…")), Some("win.open-roll"));
+        roll_menu.append(Some(tr("Export…")), Some("win.export"));
+        roll_menu.append(Some("Immich…"), Some("win.immich"));
+        roll_menu.append(Some(tr("Metadata…")), Some("win.metadata"));
         main_menu.append_section(None, &roll_menu);
         let view_menu = gio::Menu::new();
-        view_menu.append(Some("Show Frames"), Some("win.toggle-frames"));
-        view_menu.append(Some("Show Inspector"), Some("win.toggle-inspector"));
+        view_menu.append(Some(tr("Show Frames")), Some("win.toggle-frames"));
+        view_menu.append(Some(tr("Show Inspector")), Some("win.toggle-inspector"));
         main_menu.append_section(None, &view_menu);
-        main_menu.append(Some("Choose Scanner…"), Some("app.select-scanner"));
-        main_menu.append(Some("Calibrate with IT8 Target…"), Some("win.calibrate"));
+        main_menu.append(Some(tr("Choose Scanner…")), Some("app.select-scanner"));
+        main_menu.append(Some(tr("Calibrate with IT8 Target…")), Some("win.calibrate"));
         let film_menu = gio::Menu::new();
-        film_menu.append(Some("Create Film Profile…"), Some("win.film-create"));
-        film_menu.append(Some("Import Film Profile…"), Some("win.film-import"));
-        film_menu.append(Some("Export Current Film Profile…"), Some("win.film-export"));
-        film_menu.append(Some("Delete Current Film Profile"), Some("win.film-delete"));
+        film_menu.append(Some(tr("Create Film Profile…")), Some("win.film-create"));
+        film_menu.append(Some(tr("Import Film Profile…")), Some("win.film-import"));
+        film_menu.append(Some(tr("Export Current Film Profile…")), Some("win.film-export"));
+        film_menu.append(Some(tr("Delete Current Film Profile")), Some("win.film-delete"));
         main_menu.append_section(None, &film_menu);
         let app_menu = gio::Menu::new();
-        app_menu.append(Some("Preferences"), Some("win.preferences"));
-        app_menu.append(Some("Keyboard Shortcuts"), Some("win.shortcuts"));
-        app_menu.append(Some("Help"), Some("win.help"));
-        app_menu.append(Some("About Negative Vibes"), Some("win.about"));
-        app_menu.append(Some("Quit"), Some("app.quit"));
+        app_menu.append(Some(tr("Preferences")), Some("win.preferences"));
+        app_menu.append(Some(tr("Keyboard Shortcuts")), Some("win.shortcuts"));
+        app_menu.append(Some(tr("Help")), Some("win.help"));
+        app_menu.append(Some(tr("About Negative Vibes")), Some("win.about"));
+        app_menu.append(Some(tr("Quit")), Some("app.quit"));
         main_menu.append_section(None, &app_menu);
-        let menu_btn = gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&main_menu).tooltip_text("Main Menu").build();
+        let menu_btn = gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&main_menu).tooltip_text(tr("Main Menu")).build();
 
-        let open_btn = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text("Open Roll… (Ctrl+O)").build();
+        let open_btn = gtk::Button::builder().icon_name("folder-open-symbolic").tooltip_text(tr("Open Roll… (Ctrl+O)")).build();
 
         let title_widget = adw::WindowTitle::new("Negative Vibes", "");
 
         header.pack_start(&sidebar_btn);
-        header.pack_start(&film_type_btn);
+        let compact_new = gtk::Button::builder().icon_name("document-new-symbolic").action_name("win.new-roll").visible(false).tooltip_text(tr("New Roll…")).build();
+        header.pack_start(&compact_new);
+        let film_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        film_box.append(&film_type_btn);
+        header.pack_start(&film_box);
         *self.imp().film_type_btn.borrow_mut() = Some(film_type_btn.clone());
         header.pack_start(&preview_btn);
         header.set_title_widget(Some(&title_widget));
@@ -450,10 +483,11 @@ impl Window {
         header.pack_end(&inspector_btn);
 
         // ── Bottom bar ────────────────────────────────────────────────────
-        let zoom_out = gtk::Button::builder().icon_name("zoom-out-symbolic").action_name("win.zoom-out").tooltip_text("Zoom Out (Ctrl+−)").css_classes(["flat"]).build();
-        let zoom_label = gtk::Button::builder().label("Fit").action_name("win.zoom-fit").tooltip_text("Fit to Window (Ctrl+0)").css_classes(["flat"]).width_request(64).build();
-        let zoom_in = gtk::Button::builder().icon_name("zoom-in-symbolic").action_name("win.zoom-in").tooltip_text("Zoom In (Ctrl++)").css_classes(["flat"]).build();
-        let zoom_100 = gtk::Button::builder().label("1:1").action_name("win.zoom-100").tooltip_text("Actual Pixels (Ctrl+1)").css_classes(["flat"]).build();
+        let zoom_out = gtk::Button::builder().icon_name("zoom-out-symbolic").action_name("win.zoom-out").tooltip_text(tr("Zoom Out (Ctrl+−)")).css_classes(["flat"]).build();
+        let zoom_label =
+            gtk::Button::builder().label(tr("Fit")).action_name("win.zoom-fit").tooltip_text(tr("Fit to Window (Ctrl+0)")).css_classes(["flat"]).width_request(64).build();
+        let zoom_in = gtk::Button::builder().icon_name("zoom-in-symbolic").action_name("win.zoom-in").tooltip_text(tr("Zoom In (Ctrl++)")).css_classes(["flat"]).build();
+        let zoom_100 = gtk::Button::builder().label("100%").action_name("win.zoom-100").tooltip_text(tr("Actual Pixels (Ctrl+1)")).css_classes(["flat"]).build();
         let info_label = gtk::Label::builder().css_classes(["dim-label", "numeric"]).build();
 
         let progress_bar = gtk::ProgressBar::builder().hexpand(true).valign(gtk::Align::Center).visible(false).build();
@@ -470,15 +504,15 @@ impl Window {
         bottom_bar.append(&zoom_100);
         let turn_box = gtk::Box::builder().css_classes(["linked"]).margin_start(12).build();
         for (icon, action, tip) in [
-            ("object-rotate-left-symbolic", "win.rotate-left", "Rotate Left (Ctrl+←)"),
-            ("object-rotate-right-symbolic", "win.rotate-right", "Rotate Right (Ctrl+→)"),
-            ("object-flip-horizontal-symbolic", "win.flip-horizontal", "Flip Horizontally"),
-            ("object-flip-vertical-symbolic", "win.flip-vertical", "Flip Vertically"),
+            ("object-rotate-left-symbolic", "win.rotate-left", tr("Rotate Left (Ctrl+←)")),
+            ("object-rotate-right-symbolic", "win.rotate-right", tr("Rotate Right (Ctrl+→)")),
+            ("object-flip-horizontal-symbolic", "win.flip-horizontal", tr("Flip Horizontally")),
+            ("object-flip-vertical-symbolic", "win.flip-vertical", tr("Flip Vertically")),
         ] {
             turn_box.append(&gtk::Button::builder().icon_name(icon).action_name(action).tooltip_text(tip).build());
         }
         bottom_bar.append(&turn_box);
-        let loupe_btn = gtk::ToggleButton::builder().label("1:1").tooltip_text("Loupe: the picture at the scan's resolution under the pointer").margin_start(12).build();
+        let loupe_btn = gtk::ToggleButton::builder().label(tr("Loupe")).tooltip_text(tr("Loupe: the picture at the scan's resolution under the pointer")).margin_start(12).build();
         let weak = self.downgrade();
         loupe_btn.connect_toggled(move |b| {
             if let Some(win) = weak.upgrade() {
@@ -486,7 +520,8 @@ impl Window {
             }
         });
         bottom_bar.append(&loupe_btn);
-        let densi_btn = gtk::ToggleButton::builder().label("RGB").tooltip_text("Densitometer: the colour under the pointer, before and after correction").margin_start(6).build();
+        let densi_btn =
+            gtk::ToggleButton::builder().label("RGB").tooltip_text(tr("Densitometer: the colour under the pointer, before and after correction")).margin_start(6).build();
         let densi_label = gtk::Label::builder().margin_start(8).css_classes(["monospace", "dim-label"]).visible(false).build();
         let weak = self.downgrade();
         densi_btn.connect_toggled(move |b| {
@@ -501,7 +536,7 @@ impl Window {
         bottom_bar.append(&self.build_navigator());
         bottom_bar.append(&densi_label);
         *self.imp().densi_label.borrow_mut() = Some(densi_label);
-        let hq_btn = gtk::ToggleButton::builder().label("HQ").tooltip_text("Full-quality view of what is on screen, at 1:1 or more").margin_start(6).build();
+        let hq_btn = gtk::ToggleButton::builder().label(tr("HQ")).tooltip_text(tr("Full-quality view of what is on screen, at 1:1 or more")).margin_start(6).build();
         let weak = self.downgrade();
         hq_btn.connect_toggled(move |b| {
             if let Some(win) = weak.upgrade() {
@@ -509,26 +544,38 @@ impl Window {
             }
         });
         bottom_bar.append(&hq_btn);
-        let tool_box = gtk::Box::builder().css_classes(["linked"]).margin_start(12).build();
+        let tool_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).build();
+        let tools = gtk::Popover::builder().child(&tool_box).build();
+        let tool_menu = gtk::MenuButton::builder().popover(&tools).label(tr("Frame")).tooltip_text(tr("Canvas tools")).build();
         let mut tool_buttons: Vec<(imp::CanvasTool, gtk::ToggleButton)> = Vec::new();
         for (tool, label, tip) in [
-            (imp::CanvasTool::Frame, "Frame", "Draw the area to scan; drag its edges to resize, Shift keeps the shape"),
-            (imp::CanvasTool::FilmBase, "Base", "Pick the film base: click unexposed film (the rebate)"),
-            (imp::CanvasTool::Black, "Black", "Pick black: click the darkest part that should be black"),
-            (imp::CanvasTool::Grey, "Grey", "Pick grey: click something that should be neutral"),
-            (imp::CanvasTool::White, "White", "Pick white: click the brightest part that should be white"),
-            (imp::CanvasTool::Protect, "Protect", "Paint where dust removal must leave the picture alone"),
-            (imp::CanvasTool::Heal, "Heal", "Paint where dust removal must repair"),
-            (imp::CanvasTool::Unmask, "Unmask", "Paint over a mask stroke to remove it"),
+            (imp::CanvasTool::Frame, tr("Frame"), tr("Draw the area to scan; drag its edges to resize, Shift keeps the shape")),
+            (imp::CanvasTool::FilmBase, tr("Base"), tr("Pick the film base: click unexposed film (the rebate)")),
+            (imp::CanvasTool::Black, tr("Black"), tr("Pick black: click the darkest part that should be black")),
+            (imp::CanvasTool::Grey, tr("Grey"), tr("Pick grey: click something that should be neutral")),
+            (imp::CanvasTool::White, tr("White"), tr("Pick white: click the brightest part that should be white")),
+            (imp::CanvasTool::Protect, tr("Protect"), tr("Paint where dust removal must leave the picture alone")),
+            (imp::CanvasTool::Heal, tr("Heal"), tr("Paint where dust removal must repair")),
+            (imp::CanvasTool::Unmask, tr("Unmask"), tr("Paint over a mask stroke to remove it")),
         ] {
             let b = gtk::ToggleButton::builder().label(label).tooltip_text(tip).active(tool == imp::CanvasTool::Frame).build();
             if let Some((_, first)) = tool_buttons.first() {
                 b.set_group(Some(first));
             }
+            b.add_css_class("flat");
+            let menu = tool_menu.downgrade();
+            b.connect_toggled(move |b| {
+                if b.is_active()
+                    && let Some(menu) = menu.upgrade()
+                {
+                    menu.set_label(label);
+                    menu.popdown();
+                }
+            });
             tool_box.append(&b);
             tool_buttons.push((tool, b));
         }
-        bottom_bar.append(&tool_box);
+        bottom_bar.insert_child_after(&tool_menu, Some(&turn_box));
         // Progress and the picture's details get a row of their own above the controls:
         // the controls scroll when the window is narrow, and these must not scroll away.
         info_label.set_visible(false);
@@ -539,12 +586,13 @@ impl Window {
         // means "none chosen yet" and the page leads with Choose Scanner…. `show_no_scanner`
         // switches it to "chosen but not answering", where Try Again is the useful button.
         let no_scanner = adw::StatusPage::new();
+        no_scanner.add_css_class("compact");
         no_scanner.set_icon_name(Some("scanner-symbolic"));
-        let try_again = gtk::Button::builder().label("Try Again").css_classes(["pill", "suggested-action"]).visible(false).build();
-        let choose_scanner = gtk::Button::builder().label("Choose Scanner…").css_classes(["pill", "suggested-action"]).build();
-        let open_raw = gtk::Button::builder().label("Open Raw Scans…").css_classes(["pill"]).build();
-        let open_roll = gtk::Button::builder().label("Open Roll…").css_classes(["pill"]).build();
-        let without_label = gtk::Label::builder().label("Without a scanner").css_classes(["dim-label"]).margin_top(12).build();
+        let try_again = gtk::Button::builder().label(tr("Try Again")).css_classes(["pill", "suggested-action"]).visible(false).build();
+        let choose_scanner = gtk::Button::builder().label(tr("Choose Scanner…")).css_classes(["pill", "suggested-action"]).build();
+        let open_raw = gtk::Button::builder().label(tr("Open Raw Scans…")).css_classes(["pill"]).build();
+        let open_roll = gtk::Button::builder().label(tr("Open Roll…")).css_classes(["pill"]).build();
+        let without_label = gtk::Label::builder().label(tr("Without a scanner")).css_classes(["dim-label"]).margin_top(12).build();
         let btn_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).halign(gtk::Align::Center).build();
         btn_box.append(&try_again);
         btn_box.append(&choose_scanner);
@@ -556,18 +604,20 @@ impl Window {
         self.show_no_scanner(&[]);
 
         let insert_page = adw::StatusPage::new();
+        insert_page.add_css_class("compact");
         insert_page.set_icon_name(Some("scanner-symbolic"));
-        insert_page.set_title("Insert Film and Preview");
-        insert_page.set_description(Some("Insert film and click Preview to begin."));
-        let preview_big = gtk::Button::builder().label("Preview").css_classes(["pill", "suggested-action"]).halign(gtk::Align::Center).build();
+        insert_page.set_title(tr("Insert Film and Preview"));
+        insert_page.set_description(Some(tr("Insert film and click Preview to begin.")));
+        let preview_big = gtk::Button::builder().label(tr("Preview")).css_classes(["pill", "suggested-action"]).halign(gtk::Align::Center).build();
         // The film type toggle sits above the big Preview button (DESIGN.md §8.3).
-        let type_toggles = gtk::Box::builder().orientation(gtk::Orientation::Horizontal).css_classes(["linked"]).halign(gtk::Align::Center).build();
-        let toggle_buttons: Vec<gtk::ToggleButton> = FILM_TYPE_SHORT_LABELS.iter().map(|l| gtk::ToggleButton::with_label(l)).collect();
-        for b in &toggle_buttons {
+        let type_toggles = gtk::Grid::builder().column_homogeneous(true).column_spacing(4).row_spacing(4).halign(gtk::Align::Center).build();
+        let toggle_buttons: Vec<gtk::ToggleButton> = FILM_TYPE_SHORT_LABELS.iter().map(|l| gtk::ToggleButton::with_label(tr(l))).collect();
+        for (i, b) in toggle_buttons.iter().enumerate() {
             if let Some(first) = toggle_buttons.first().filter(|f| *f != b) {
                 b.set_group(Some(first));
             }
-            type_toggles.append(b);
+            b.set_tooltip_text(Some(tr(FILM_TYPE_LABELS[i])));
+            type_toggles.attach(b, (i % 2) as i32, (i / 2) as i32, 1, 1);
         }
         let insert_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).halign(gtk::Align::Center).build();
         *self.imp().film_type_toggles.borrow_mut() = toggle_buttons.clone();
@@ -576,7 +626,8 @@ impl Window {
         insert_page.set_child(Some(&insert_box));
 
         let canvas_picture = gtk::Picture::builder().hexpand(true).vexpand(true).content_fit(gtk::ContentFit::Contain).build();
-        let frame_overlay = gtk::DrawingArea::builder().hexpand(true).vexpand(true).tooltip_text("Drag to choose the area to scan; right-click to scan the whole window").build();
+        let frame_overlay =
+            gtk::DrawingArea::builder().hexpand(true).vexpand(true).tooltip_text(tr("Drag to choose the area to scan; right-click to scan the whole window")).build();
         frame_overlay.set_cursor_from_name(Some("crosshair"));
         let canvas_overlay = gtk::Overlay::new();
         canvas_overlay.set_child(Some(&canvas_picture));
@@ -586,8 +637,8 @@ impl Window {
         canvas_overlay.add_overlay(&frame_overlay);
         let canvas_scroll = gtk::ScrolledWindow::builder().hexpand(true).vexpand(true).child(&canvas_overlay).build();
 
-        let advance_banner = adw::Banner::new("Move the holder to the next frame");
-        advance_banner.set_button_label(Some("Scan Next Frame"));
+        let advance_banner = adw::Banner::new(tr("Move the holder to the next frame"));
+        advance_banner.set_button_label(Some(tr("Scan Next Frame")));
         advance_banner.set_revealed(false);
 
         let canvas_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
@@ -596,11 +647,28 @@ impl Window {
         let viewport_overlay = gtk::Overlay::new();
         viewport_overlay.set_child(Some(&canvas_scroll));
         viewport_overlay.add_overlay(&loupe);
+        let loading = gtk::Spinner::builder().halign(gtk::Align::Center).valign(gtk::Align::Center).width_request(36).height_request(36).can_target(false).build();
+        viewport_overlay.add_overlay(&loading);
+        self.imp().loading_picture.replace(Some(loading));
         viewport_overlay.set_vexpand(true);
         *self.imp().loupe_frame.borrow_mut() = Some(loupe);
         canvas_box.append(&viewport_overlay);
 
         let main_stack = gtk::Stack::new();
+        main_stack.set_hhomogeneous(false);
+        main_stack.set_vhomogeneous(false);
+        // Keep a single film selector visible when the inspector is open.
+        let film = film_type_btn.downgrade();
+        let stack = main_stack.downgrade();
+        let toggle = inspector_btn.downgrade();
+        let sync_film = move || {
+            if let (Some(film), Some(stack), Some(toggle)) = (film.upgrade(), stack.upgrade(), toggle.upgrade()) {
+                film.set_visible(!toggle.is_active() && stack.visible_child_name().as_deref() == Some("canvas"));
+            }
+        };
+        let sync_inspector = sync_film.clone();
+        inspector_btn.connect_toggled(move |_| sync_inspector());
+        main_stack.connect_visible_child_name_notify(move |_| sync_film());
         main_stack.add_named(&no_scanner, Some("no-scanner"));
         main_stack.add_named(&insert_page, Some("insert-film"));
         main_stack.add_named(&canvas_box, Some("canvas"));
@@ -636,6 +704,8 @@ impl Window {
         status_row.append(&info_label);
         let bottom_stack = gtk::Box::new(gtk::Orientation::Vertical, 0);
         bottom_stack.append(&status_row);
+        bottom_scroll.set_visible(false);
+        *self.imp().edit_tools.borrow_mut() = Some(bottom_scroll.clone());
         bottom_stack.append(&bottom_scroll);
         toolbar_view.add_bottom_bar(&bottom_stack);
 
@@ -646,30 +716,32 @@ impl Window {
         let inner_split = adw::OverlaySplitView::new();
         inner_split.set_sidebar_position(gtk::PackType::End);
         inner_split.set_content(Some(toast_overlay.upcast_ref::<gtk::Widget>()));
-        inner_split.set_sidebar(Some(inspector_box.upcast_ref::<gtk::Widget>()));
+        // Do not squeeze controls to zero width while the split view animates.
+        let inspector_view = gtk::ScrolledWindow::builder().child(&inspector_box).hscrollbar_policy(gtk::PolicyType::External).vscrollbar_policy(gtk::PolicyType::Never).build();
+        inner_split.set_sidebar(Some(&inspector_view));
         inner_split.set_show_sidebar(false);
         inner_split.set_sidebar_width_fraction(0.28);
-        inner_split.set_min_sidebar_width(240.0);
+        inner_split.set_min_sidebar_width(310.0);
 
         // ── Frames sidebar ────────────────────────────────────────────────
         let frame_list = gtk::ListBox::new();
-        frame_list.set_selection_mode(gtk::SelectionMode::Single);
+        frame_list.set_selection_mode(gtk::SelectionMode::Multiple);
         frame_list.add_css_class("navigation-sidebar");
         frame_list.set_vexpand(true);
 
-        let add_frame_btn = gtk::Button::builder().label("Add Frame").hexpand(true).build();
+        let add_frame_btn = gtk::Button::builder().label(tr("Add Frame")).hexpand(true).build();
         let detect_btn = gtk::Button::builder()
-            .label("Detect Frames")
+            .label(tr("Detect Frames"))
             .action_name("win.detect-frames")
-            .tooltip_text("Find the frames on the preview (Ctrl+Shift+F)")
+            .tooltip_text(tr("Find the frames on the preview (Ctrl+Shift+F)"))
             .margin_start(8)
             .margin_end(8)
             .margin_top(4)
             .build();
         let next_frame_btn = gtk::Button::builder()
-            .label("Next Frame")
+            .label(tr("Next Frame"))
             .action_name("win.advance-holder")
-            .tooltip_text("Move the holder to the next frame")
+            .tooltip_text(tr("Move the holder to the next frame"))
             .margin_start(8)
             .margin_end(8)
             .margin_top(4)
@@ -677,12 +749,28 @@ impl Window {
             .build();
 
         let frame_menu = gio::Menu::new();
-        frame_menu.append(Some("Show Preview or Scan"), Some("win.toggle-view"));
-        frame_menu.append(Some("Duplicate Frame"), Some("win.duplicate-frame"));
-        frame_menu.append(Some("Keep Frame"), Some("win.toggle-keep"));
-        frame_menu.append(Some("Reject Frame"), Some("win.toggle-reject"));
-        frame_menu.append(Some("Delete Frame"), Some("win.delete-frame"));
-        let frame_menu_btn = gtk::MenuButton::builder().icon_name("view-more-symbolic").menu_model(&frame_menu).tooltip_text("Frame Actions").build();
+        let edit_menu = gio::Menu::new();
+        edit_menu.append(Some(tr("Rename Frame…")), Some("win.rename-frame"));
+        edit_menu.append(Some(tr("Show Preview or Scan")), Some("win.toggle-view"));
+        edit_menu.append(Some(tr("Copy Adjustments")), Some("win.copy-look"));
+        edit_menu.append(Some(tr("Paste Adjustments")), Some("win.paste-look"));
+        edit_menu.append(Some(tr("Duplicate")), Some("win.duplicate-frame"));
+        edit_menu.append(Some(tr("Select All")), Some("win.select-all-frames"));
+        frame_menu.append_section(None, &edit_menu);
+        let turn_menu = gio::Menu::new();
+        turn_menu.append(Some(tr("Rotate Left")), Some("win.rotate-left"));
+        turn_menu.append(Some(tr("Rotate Right")), Some("win.rotate-right"));
+        turn_menu.append(Some(tr("Flip Horizontally")), Some("win.flip-horizontal"));
+        turn_menu.append(Some(tr("Flip Vertically")), Some("win.flip-vertical"));
+        frame_menu.append_section(None, &turn_menu);
+        let manage_menu = gio::Menu::new();
+        manage_menu.append(Some(tr("Keep")), Some("win.toggle-keep"));
+        manage_menu.append(Some(tr("Reject")), Some("win.toggle-reject"));
+        manage_menu.append(Some(tr("Metadata…")), Some("win.selection-metadata"));
+        manage_menu.append(Some(tr("Export…")), Some("win.export"));
+        manage_menu.append(Some(tr("Delete…")), Some("win.delete-frame"));
+        frame_menu.append_section(None, &manage_menu);
+        let frame_menu_btn = gtk::MenuButton::builder().icon_name("view-more-symbolic").menu_model(&frame_menu).tooltip_text(tr("Frame Actions")).build();
 
         let frame_buttons = gtk::Box::builder().spacing(6).margin_start(8).margin_end(8).margin_top(4).margin_bottom(8).build();
         frame_buttons.append(&add_frame_btn);
@@ -691,6 +779,32 @@ impl Window {
         let sidebar_scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&frame_list).build();
 
         let sidebar_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(200).build();
+        let roll_controls = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).margin_start(8).margin_end(8).margin_top(10).margin_bottom(8).build();
+        let new_roll = gtk::Button::builder().label(tr("New Roll…")).action_name("win.new-roll").tooltip_text(tr("Save this roll and start another (Ctrl+N)")).build();
+        let row = gtk::Box::builder().spacing(6).build();
+        let roll_name = gtk::Label::builder().label(tr("Name this roll")).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["heading"]).build();
+        row.append(&roll_name);
+        row.append(&gtk::Image::from_icon_name("document-edit-symbolic"));
+        let rename = gtk::Button::builder().child(&row).action_name("win.rename-roll").tooltip_text(tr("Edit roll name")).css_classes(["flat"]).build();
+        *self.imp().roll_label.borrow_mut() = Some(roll_name);
+        roll_controls.append(&new_roll);
+        roll_controls.append(&rename);
+        sidebar_box.append(&roll_controls);
+        sidebar_box.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+        let selected = gtk::Label::builder().label(tr("Frames")).xalign(0.0).margin_start(12).margin_top(8).css_classes(["heading"]).build();
+        sidebar_box.append(&selected);
+        *self.imp().selection_label.borrow_mut() = Some(selected);
+        sidebar_box.append(
+            &gtk::Label::builder()
+                .label(tr("Ctrl or Shift to select several"))
+                .xalign(0.0)
+                .wrap(true)
+                .margin_start(12)
+                .margin_end(6)
+                .margin_bottom(6)
+                .css_classes(["caption", "dim-label"])
+                .build(),
+        );
         sidebar_box.append(&sidebar_scroll);
         sidebar_box.append(&detect_btn);
         sidebar_box.append(&next_frame_btn);
@@ -708,16 +822,28 @@ impl Window {
 
         // Narrow windows (a phone, a small tile): the side panels slide over the picture
         // instead of taking room from it (HIG: adaptive down to 360 px).
-        let narrow = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 860sp").expect("a valid condition"));
-        narrow.add_setter(&outer_split, "collapsed", Some(&true.to_value()));
-        narrow.add_setter(&inner_split, "collapsed", Some(&true.to_value()));
-        narrow.add_setter(&guide_split, "collapsed", Some(&true.to_value()));
-        narrow.add_setter(&outer_split, "show-sidebar", Some(&false.to_value()));
-        // The header bar keeps what is needed to preview and scan; the rest is in the main menu.
-        for w in [title_widget.upcast_ref::<gtk::Widget>(), export_btn.upcast_ref(), open_btn.upcast_ref(), inspector_btn.upcast_ref()] {
-            narrow.add_setter(w, "visible", Some(&false.to_value()));
+        for (limit, narrow, tiny) in [(1180, false, false), (920, true, false), (560, true, true)] {
+            let rule = adw::Breakpoint::new(adw::BreakpointCondition::parse(&format!("max-width: {limit}sp")).expect("a valid condition"));
+            for split in [&inner_split, &guide_split] {
+                rule.add_setter(split, "collapsed", Some(&true.to_value()));
+            }
+            rule.add_setter(&film_box, "visible", Some(&false.to_value()));
+            if narrow {
+                rule.add_setter(&title_widget, "visible", Some(&false.to_value()));
+                rule.add_setter(&outer_split, "collapsed", Some(&true.to_value()));
+                rule.add_setter(&outer_split, "show-sidebar", Some(&false.to_value()));
+                rule.add_setter(&compact_new, "visible", Some(&true.to_value()));
+                for w in [export_btn.upcast_ref::<gtk::Widget>(), open_btn.upcast_ref()] {
+                    rule.add_setter(w, "visible", Some(&false.to_value()));
+                }
+            }
+            if tiny {
+                for w in [inspector_btn.upcast_ref::<gtk::Widget>(), compact_new.upcast_ref()] {
+                    rule.add_setter(w, "visible", Some(&false.to_value()));
+                }
+            }
+            self.add_breakpoint(rule);
         }
-        self.add_breakpoint(narrow);
 
         // ── Store widget handles ──────────────────────────────────────────
         *self.imp().outer_split.borrow_mut() = Some(outer_split.clone());
@@ -755,7 +881,7 @@ impl Window {
         let profiles = builtin_profiles();
         let default_params = nv_process::default_params_for(&profiles[0]);
         let _ = &profiles;
-        *self.imp().history.borrow_mut() = history::History::new(default_params.clone(), history::Scope::Roll);
+        *self.imp().history.borrow_mut() = history::History::new(default_params.clone(), history::Scope::Frame);
         *self.imp().proc_params.borrow_mut() = Some(default_params);
 
         // ── Connect signals ───────────────────────────────────────────────
@@ -867,14 +993,25 @@ impl Window {
         self.setup_batch();
         self.setup_orientation();
         self.setup_preferences();
-        self.setup_frames(&frame_list);
+        self.setup_frames();
+        self.setup_reference();
+        self.setup_selection(&frame_list, &sidebar_box, &frame_menu);
+        self.select_only(None);
         self.setup_zoom(&canvas_scroll);
 
         // Write pending changes before the window goes away.
         let win_weak = self.downgrade();
         self.connect_close_request(move |_| {
             if let Some(win) = win_weak.upgrade() {
-                win.flush_autosave();
+                if !win.can_change_roll() || !win.save_before_switch() {
+                    return glib::Propagation::Stop;
+                }
+                if win.exports_active() {
+                    win.show_toast(tr("Wait for the current export or upload to finish before closing."));
+                } else {
+                    return glib::Propagation::Proceed;
+                }
+                return glib::Propagation::Stop;
             }
             glib::Propagation::Proceed
         });
@@ -894,32 +1031,26 @@ impl Window {
     // ── Inspector panel builder ───────────────────────────────────────────────
 
     fn build_inspector(&self) -> gtk::Box {
-        let inspector_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(240).build();
-
-        // Title bar
-        let title_label = gtk::Label::builder().label("Inspector").css_classes(["title-4"]).margin_top(12).margin_bottom(4).margin_start(12).halign(gtk::Align::Start).build();
-        inspector_box.append(&title_label);
+        let inspector_box = gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(295).build();
 
         // Page stack
         let insp_stack = gtk::Stack::builder().vexpand(true).build();
         insp_stack.set_transition_type(gtk::StackTransitionType::SlideLeftRight);
-
-        let switcher = gtk::StackSwitcher::builder().stack(&insp_stack).margin_start(8).margin_end(8).margin_bottom(4).build();
 
         // ── Conversion page ───────────────────────────────────────────────
         let conv_scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build();
         let conv_page = adw::PreferencesPage::new();
 
         // Image group
-        let image_group = adw::PreferencesGroup::builder().title("Image").build();
+        let image_group = adw::PreferencesGroup::builder().title(tr("Image")).build();
 
-        let image_type_row = adw::ComboRow::builder().title("Type").build();
-        let type_model = gtk::StringList::new(&FILM_TYPE_LABELS);
+        let image_type_row = adw::ComboRow::builder().title(tr("Type")).build();
+        let type_model = gtk::StringList::new(&FILM_TYPE_LABELS.map(tr));
         image_type_row.set_model(Some(&type_model));
         image_group.add(&image_type_row);
         let angle_row = adw::SpinRow::builder()
-            .title("Straighten")
-            .subtitle("Degrees clockwise; the picture is enlarged a little to fill the frame")
+            .title(tr("Straighten"))
+            .subtitle(tr("Degrees clockwise; the picture is enlarged a little to fill the frame"))
             .digits(1)
             .adjustment(&gtk::Adjustment::new(0.0, -(nv_process::straighten::MAX_ANGLE as f64), nv_process::straighten::MAX_ANGLE as f64, 0.1, 1.0, 0.0))
             .build();
@@ -936,48 +1067,63 @@ impl Window {
 
         let profiles = nv_film::all_profiles();
         *self.imp().film_profiles.borrow_mut() = profiles.clone();
-        let profile_names: Vec<&str> = profiles.iter().map(|p| p.name.as_str()).collect();
-        let profile_row = adw::ComboRow::builder().title("Film Profile").build();
+        let profile_names: Vec<&str> = profiles.iter().map(|p| if p.vendor == "Generic" { tr(&p.name) } else { p.name.as_str() }).collect();
+        let profile_row = adw::ComboRow::builder().title(tr("Film Profile")).build();
         let profile_model = gtk::StringList::new(&profile_names);
         profile_row.set_model(Some(&profile_model));
         image_group.add(&profile_row);
         conv_page.add(&image_group);
 
         // Exposure group
-        let exp_group = adw::PreferencesGroup::builder().title("Exposure").build();
+        let exp_group = adw::PreferencesGroup::builder().title(tr("Exposure")).build();
 
         let exposure_adj = gtk::Adjustment::new(0.0, -3.0, 3.0, 0.1, 0.5, 0.0);
-        let exposure_row = adw::SpinRow::builder().title("Exposure").subtitle("stops").adjustment(&exposure_adj).digits(1).build();
+        let exposure_row = adw::SpinRow::builder().title(tr("Exposure")).subtitle(tr("Exposure stops")).adjustment(&exposure_adj).digits(1).build();
         exp_group.add(&exposure_row);
 
         // Film base sub-group
-        let base_group = adw::PreferencesGroup::builder().title("Film Base").description("Auto-estimated from rebate borders").build();
+        let base_group = adw::PreferencesGroup::builder().title(tr("Film Base")).description(tr("Auto-estimated from rebate borders")).build();
 
         let fb_r_adj = gtk::Adjustment::new(0.6, 0.0, 1.0, 0.01, 0.1, 0.0);
-        let film_base_r_row = adw::SpinRow::builder().title("Red").adjustment(&fb_r_adj).digits(3).build();
+        let film_base_r_row = adw::SpinRow::builder().title(tr("Red")).adjustment(&fb_r_adj).digits(3).build();
         base_group.add(&film_base_r_row);
 
         let fb_g_adj = gtk::Adjustment::new(0.3, 0.0, 1.0, 0.01, 0.1, 0.0);
-        let film_base_g_row = adw::SpinRow::builder().title("Green").adjustment(&fb_g_adj).digits(3).build();
+        let film_base_g_row = adw::SpinRow::builder().title(tr("Green")).adjustment(&fb_g_adj).digits(3).build();
         base_group.add(&film_base_g_row);
 
         let fb_b_adj = gtk::Adjustment::new(0.18, 0.0, 1.0, 0.01, 0.1, 0.0);
-        let film_base_b_row = adw::SpinRow::builder().title("Blue").adjustment(&fb_b_adj).digits(3).build();
+        let film_base_b_row = adw::SpinRow::builder().title(tr("Blue")).adjustment(&fb_b_adj).digits(3).build();
         base_group.add(&film_base_b_row);
+        let lock_base = adw::ActionRow::builder()
+            .title(tr("Use this base for the roll"))
+            .subtitle(tr("Reuse this frame’s film base for all frames, including new scans."))
+            .activatable(true)
+            .action_name("win.lock-film-base")
+            .build();
+        lock_base.add_suffix(&gtk::Image::from_icon_name("changes-prevent-symbolic"));
+        base_group.add(&lock_base);
+        let auto_base = adw::ActionRow::builder().title(tr("Estimate each frame automatically")).activatable(true).action_name("win.unlock-film-base").build();
+        auto_base.add_suffix(&gtk::Image::from_icon_name("changes-allow-symbolic"));
+        base_group.add(&auto_base);
 
-        let colour_group = adw::PreferencesGroup::builder().title("Colour").build();
+        let colour_group = adw::PreferencesGroup::builder().title(tr("Colour")).build();
         let cast_adj = gtk::Adjustment::new(1.0, 0.0, 1.0, 0.05, 0.25, 0.0);
-        let cast_row =
-            adw::SpinRow::builder().title("Cast Removal").subtitle("Line red and blue up with green along the picture's neutral axis").adjustment(&cast_adj).digits(2).build();
+        let cast_row = adw::SpinRow::builder()
+            .title(tr("Cast Removal"))
+            .subtitle(tr("Line red and blue up with green along the picture's neutral axis"))
+            .adjustment(&cast_adj)
+            .digits(2)
+            .build();
         colour_group.add(&cast_row);
 
         let roll_group = adw::PreferencesGroup::builder()
-            .title("Roll")
-            .description("Fix the film base, density range and colour axis from the whole roll, so every frame is converted alike")
+            .title(tr("Roll"))
+            .description(tr("Fix the film base, density range and colour axis from the whole roll, so every frame is converted alike"))
             .build();
-        let analyse_row = adw::ActionRow::builder().title("Roll Analysis").build();
-        let analyse_btn = gtk::Button::builder().label("Analyse").valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
-        let analyse_reset = gtk::Button::builder().label("Reset").valign(gtk::Align::Center).build();
+        let analyse_row = adw::ActionRow::builder().title(tr("Roll Analysis")).build();
+        let analyse_btn = gtk::Button::builder().label(tr("Analyse")).valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
+        let analyse_reset = gtk::Button::builder().label(tr("Reset")).valign(gtk::Align::Center).build();
         analyse_row.add_suffix(&analyse_reset);
         analyse_row.add_suffix(&analyse_btn);
         roll_group.add(&analyse_row);
@@ -999,32 +1145,32 @@ impl Window {
         conv_page.add(&roll_group);
         conv_page.add(&base_group);
         conv_scroll.set_child(Some(&conv_page));
-        insp_stack.add_titled(&conv_scroll, Some("conversion"), "Conversion");
+        insp_stack.add_titled(&conv_scroll, Some("conversion"), tr("Conversion"));
 
         // ── Tone page ─────────────────────────────────────────────────────
         let tone_scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build();
         let tone_page = adw::PreferencesPage::new();
-        let tone_group = adw::PreferencesGroup::builder().title("Tone").build();
+        let tone_group = adw::PreferencesGroup::builder().title(tr("Tone")).build();
 
         let bp_adj = gtk::Adjustment::new(0.0, 0.0, 1.0, 0.01, 0.1, 0.0);
-        let black_pt_row = adw::SpinRow::builder().title("Black Point").adjustment(&bp_adj).digits(2).build();
+        let black_pt_row = adw::SpinRow::builder().title(tr("Black Point")).adjustment(&bp_adj).digits(2).build();
         tone_group.add(&black_pt_row);
 
         let wp_adj = gtk::Adjustment::new(1.0, 0.0, 1.0, 0.01, 0.1, 0.0);
-        let white_pt_row = adw::SpinRow::builder().title("White Point").adjustment(&wp_adj).digits(2).build();
+        let white_pt_row = adw::SpinRow::builder().title(tr("White Point")).adjustment(&wp_adj).digits(2).build();
         tone_group.add(&white_pt_row);
 
         let mt_adj = gtk::Adjustment::new(1.0, 0.25, 4.0, 0.05, 0.25, 0.0);
-        let midtone_row = adw::SpinRow::builder().title("Midtone").subtitle("gamma").adjustment(&mt_adj).digits(2).build();
+        let midtone_row = adw::SpinRow::builder().title(tr("Midtone")).subtitle(tr("Gamma")).adjustment(&mt_adj).digits(2).build();
         tone_group.add(&midtone_row);
 
         let ct_adj = gtk::Adjustment::new(0.0, -1.0, 1.0, 0.05, 0.25, 0.0);
-        let contrast_row = adw::SpinRow::builder().title("Contrast").adjustment(&ct_adj).digits(2).build();
+        let contrast_row = adw::SpinRow::builder().title(tr("Contrast")).adjustment(&ct_adj).digits(2).build();
         tone_group.add(&contrast_row);
 
-        let auto_row = adw::ActionRow::builder().title("Auto Levels").subtitle("Set black, white and midtone from the picture").build();
-        let auto_btn = gtk::Button::builder().label("Auto").valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
-        let reset_btn = gtk::Button::builder().label("Reset").valign(gtk::Align::Center).build();
+        let auto_row = adw::ActionRow::builder().title(tr("Auto Levels")).subtitle(tr("Set black, white and midtone from the picture")).build();
+        let auto_btn = gtk::Button::builder().label(tr("Auto")).valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
+        let reset_btn = gtk::Button::builder().label(tr("Reset")).valign(gtk::Align::Center).build();
         auto_row.add_suffix(&reset_btn);
         auto_row.add_suffix(&auto_btn);
         tone_group.add(&auto_row);
@@ -1041,21 +1187,21 @@ impl Window {
             }
         });
 
-        let balance_group = adw::PreferencesGroup::builder().title("Colour Balance").description("Channel gains; the Grey pick in the bottom bar sets them").build();
+        let balance_group = adw::PreferencesGroup::builder().title(tr("Colour Balance")).description(tr("Channel gains; the Grey pick in the bottom bar sets them")).build();
         let mut balance_rows = Vec::new();
-        for name in ["Red", "Green", "Blue"] {
+        for name in [tr("Red"), tr("Green"), tr("Blue")] {
             let adj = gtk::Adjustment::new(1.0, 0.25, 4.0, 0.01, 0.1, 0.0);
             let row = adw::SpinRow::builder().title(name).adjustment(&adj).digits(3).build();
             balance_group.add(&row);
             balance_rows.push(row);
         }
 
-        let levels_group = adw::PreferencesGroup::builder().title("Levels").description("Drag the black and white points").build();
+        let levels_group = adw::PreferencesGroup::builder().title(tr("Levels")).description(tr("Drag the black and white points")).build();
         let levels_area = self.build_levels();
         *self.imp().levels_area.borrow_mut() = Some(levels_area.clone());
         levels_group.add(&levels_area);
 
-        let curves_group = adw::PreferencesGroup::builder().title("Curves").build();
+        let curves_group = adw::PreferencesGroup::builder().title(tr("Curves")).build();
         curves_group.add(&self.build_curves());
 
         tone_page.add(&levels_group);
@@ -1063,11 +1209,12 @@ impl Window {
         tone_page.add(&balance_group);
         tone_page.add(&curves_group);
         tone_scroll.set_child(Some(&tone_page));
-        insp_stack.add_titled(&tone_scroll, Some("tone"), "Tone");
+        insp_stack.add_titled(&tone_scroll, Some("tone"), tr("Tone"));
 
-        let scope_box = gtk::Box::builder().css_classes(["linked"]).margin_start(12).margin_end(12).margin_bottom(6).homogeneous(true).build();
-        let roll_btn = gtk::ToggleButton::builder().label("Whole Roll").tooltip_text("Edits become the roll's defaults").active(true).build();
-        let frame_btn = gtk::ToggleButton::builder().label("This Frame").tooltip_text("Edits apply to this frame only").group(&roll_btn).build();
+        let scope_box = gtk::Box::builder().margin_top(12).css_classes(["linked"]).margin_start(12).margin_end(12).margin_bottom(6).homogeneous(true).build();
+        let roll_btn = gtk::ToggleButton::builder().label(tr("Roll")).tooltip_text(tr("Edits become the roll's defaults")).build();
+        let frame_btn = gtk::ToggleButton::builder().label(tr("Film frame")).tooltip_text(tr("Edits apply to this frame only")).group(&roll_btn).active(true).build();
+        *self.imp().scope_buttons.borrow_mut() = Some((roll_btn.clone(), frame_btn.clone()));
         scope_box.append(&roll_btn);
         scope_box.append(&frame_btn);
         chrome::let_buttons_shrink(&scope_box);
@@ -1091,21 +1238,24 @@ impl Window {
         // ── Detail page: dust and scratches ───────────────────────────────
         let detail_page = adw::PreferencesPage::new();
         let dust_group =
-            adw::PreferencesGroup::builder().title("Dust and Scratches").description("Found in the infrared plane, which dust blocks and the picture does not").build();
-        let dust_mode_row = adw::ComboRow::builder().title("Mode").model(&gtk::StringList::new(&["Off", "Correct", "Mark"])).selected(1).build();
-        let dust_detection_row =
-            adw::SpinRow::builder().title("Detection").subtitle("Higher finds smaller and fainter marks").adjustment(&gtk::Adjustment::new(12.0, 1.0, 20.0, 1.0, 4.0, 0.0)).build();
-        let dust_note_row = adw::ActionRow::builder().title("Infrared").subtitle("This scan has no infrared plane").build();
+            adw::PreferencesGroup::builder().title(tr("Dust and Scratches")).description(tr("Found in the infrared plane, which dust blocks and the picture does not")).build();
+        let dust_mode_row = adw::ComboRow::builder().title(tr("Mode")).model(&gtk::StringList::new(&[tr("Off"), tr("Correct"), tr("Mark")])).selected(1).build();
+        let dust_detection_row = adw::SpinRow::builder()
+            .title(tr("Detection"))
+            .subtitle(tr("Higher finds smaller and fainter marks"))
+            .adjustment(&gtk::Adjustment::new(12.0, 1.0, 20.0, 1.0, 4.0, 0.0))
+            .build();
+        let dust_note_row = adw::ActionRow::builder().title(tr("Infrared")).subtitle(tr("This scan has no infrared plane")).build();
         dust_note_row.add_css_class("property");
         let dust_method_row = adw::ComboRow::builder()
-            .title("Method")
-            .subtitle("Infrared needs the infrared plane; software looks for specks in the picture itself")
-            .model(&gtk::StringList::new(&["Infrared", "Software"]))
+            .title(tr("Method"))
+            .subtitle(tr("Infrared needs the infrared plane; software looks for specks in the picture itself"))
+            .model(&gtk::StringList::new(&[tr("Infrared"), tr("Software")]))
             .build();
         let dust_defect_row = adw::ComboRow::builder()
-            .title("Defect Type")
-            .subtitle("Dust on the film is dark in the scan")
-            .model(&gtk::StringList::new(&["Dark", "Bright", "Both"]))
+            .title(tr("Defect Type"))
+            .subtitle(tr("Dust on the film is dark in the scan"))
+            .model(&gtk::StringList::new(&[tr("Dark"), tr("Bright"), tr("Both")]))
             .visible(false)
             .build();
         dust_group.add(&dust_mode_row);
@@ -1116,17 +1266,17 @@ impl Window {
         detail_page.add(&dust_group);
 
         let mask_group = adw::PreferencesGroup::builder()
-            .title("Masks")
-            .description("Use the Protect, Heal and Unmask tools in the bottom bar. Protect keeps dust removal off fine detail; Heal repairs where you paint.")
+            .title(tr("Masks"))
+            .description(tr("Use the Protect, Heal and Unmask tools in the bottom bar. Protect keeps dust removal off fine detail; Heal repairs where you paint."))
             .build();
         let brush_row = adw::SpinRow::builder()
-            .title("Brush Size")
-            .subtitle("Percent of the picture's longer side")
+            .title(tr("Brush Size"))
+            .subtitle(tr("Percent of the picture's longer side"))
             .adjustment(&gtk::Adjustment::new(0.8, 0.1, 6.0, 0.1, 0.5, 0.0))
             .digits(1)
             .build();
-        let clear_row = adw::ActionRow::builder().title("Clear Masks").subtitle("Remove every stroke from this frame").build();
-        let clear_btn = gtk::Button::builder().label("Clear").valign(gtk::Align::Center).build();
+        let clear_row = adw::ActionRow::builder().title(tr("Clear Masks")).subtitle(tr("Remove every stroke from this frame")).build();
+        let clear_btn = gtk::Button::builder().label(tr("Clear")).valign(gtk::Align::Center).build();
         clear_row.add_suffix(&clear_btn);
         let weak = self.downgrade();
         clear_btn.connect_clicked(move |_| {
@@ -1140,27 +1290,31 @@ impl Window {
         *self.imp().brush_row.borrow_mut() = Some(brush_row);
 
         let deconv_group = adw::PreferencesGroup::builder()
-            .title("Scanner Blur")
-            .description("Undoes the scanner's own measured blur, before the negative is converted. Needs a 3600 dpi scan: that is the resolution the blur was measured at.")
+            .title(tr("Scanner Blur"))
+            .description(tr("Undoes the scanner's own measured blur, before the negative is converted. Needs a 3600 dpi scan: that is the resolution the blur was measured at."))
             .build();
-        let deconv_on = adw::SwitchRow::builder().title("Undo Scanner Blur").active(true).build();
+        let deconv_on = adw::SwitchRow::builder().title(tr("Undo Scanner Blur")).active(true).build();
         let deconv_strength = adw::SpinRow::builder()
-            .title("Strength")
-            .subtitle("Percent; 100 is the measured amount. More also makes grain louder.")
+            .title(tr("Strength"))
+            .subtitle(tr("Percent; 100 is the measured amount. More also makes grain louder."))
             .adjustment(&gtk::Adjustment::new(100.0, 0.0, 200.0, 5.0, 25.0, 0.0))
             .build();
         deconv_group.add(&deconv_on);
         deconv_group.add(&deconv_strength);
         detail_page.add(&deconv_group);
 
-        let sharp_group = adw::PreferencesGroup::builder().title("Sharpening").description("Unsharp mask, on brightness only").build();
-        let usm_on = adw::SwitchRow::builder().title("Unsharp Mask").build();
-        let usm_amount = adw::SpinRow::builder().title("Amount").subtitle("Percent").adjustment(&gtk::Adjustment::new(150.0, 0.0, 500.0, 10.0, 50.0, 0.0)).build();
-        let usm_radius =
-            adw::SpinRow::builder().title("Radius").subtitle("Pixels of the finished picture").adjustment(&gtk::Adjustment::new(1.4, 0.3, 10.0, 0.1, 0.5, 0.0)).digits(1).build();
+        let sharp_group = adw::PreferencesGroup::builder().title(tr("Sharpening")).description(tr("Unsharp mask, on brightness only")).build();
+        let usm_on = adw::SwitchRow::builder().title(tr("Unsharp Mask")).build();
+        let usm_amount = adw::SpinRow::builder().title(tr("Amount")).subtitle(tr("Percent")).adjustment(&gtk::Adjustment::new(150.0, 0.0, 500.0, 10.0, 50.0, 0.0)).build();
+        let usm_radius = adw::SpinRow::builder()
+            .title(tr("Radius"))
+            .subtitle(tr("Pixels of the finished picture"))
+            .adjustment(&gtk::Adjustment::new(1.4, 0.3, 10.0, 0.1, 0.5, 0.0))
+            .digits(1)
+            .build();
         let usm_threshold = adw::SpinRow::builder()
-            .title("Threshold")
-            .subtitle("Leave differences smaller than this alone")
+            .title(tr("Threshold"))
+            .subtitle(tr("Leave differences smaller than this alone"))
             .adjustment(&gtk::Adjustment::new(0.0, 0.0, 50.0, 1.0, 5.0, 0.0))
             .build();
         for r in [usm_on.upcast_ref::<gtk::Widget>(), usm_amount.upcast_ref(), usm_radius.upcast_ref(), usm_threshold.upcast_ref()] {
@@ -1168,16 +1322,16 @@ impl Window {
         }
         detail_page.add(&sharp_group);
 
-        let noise_group = adw::PreferencesGroup::builder().title("Grain, Noise and Local Contrast").build();
+        let noise_group = adw::PreferencesGroup::builder().title(tr("Grain, Noise and Local Contrast")).build();
         let noise_row = adw::ComboRow::builder()
-            .title("Reduction")
-            .subtitle("Shown at 1:1 and applied in exports; too slow for the whole-frame preview")
-            .model(&gtk::StringList::new(&["Off", "Light", "Medium", "Strong"]))
+            .title(tr("Reduction"))
+            .subtitle(tr("Shown at 1:1 and applied in exports; too slow for the whole-frame preview"))
+            .model(&gtk::StringList::new(&[tr("Off"), tr("Light"), tr("Medium"), tr("Strong")]))
             .build();
         noise_group.add(&noise_row);
         let local_contrast_row = adw::SpinRow::builder()
-            .title("Local Contrast")
-            .subtitle("Percent. Brings out detail in flat regions, shadows and highlights")
+            .title(tr("Local Contrast"))
+            .subtitle(tr("Percent. Brings out detail in flat regions, shadows and highlights"))
             .adjustment(&gtk::Adjustment::new(0.0, 0.0, 100.0, 5.0, 20.0, 0.0))
             .build();
         noise_group.add(&local_contrast_row);
@@ -1190,22 +1344,26 @@ impl Window {
         });
         detail_page.add(&noise_group);
 
-        let colour_group = adw::PreferencesGroup::builder().title("Colour").build();
+        let colour_group = adw::PreferencesGroup::builder().title(tr("Colour")).build();
         let saturation_row = adw::SpinRow::builder()
-            .title("Saturation")
-            .subtitle("-100 is grey, +100 twice the colour")
+            .title(tr("Saturation"))
+            .subtitle(tr("-100 is grey, +100 twice the colour"))
             .adjustment(&gtk::Adjustment::new(0.0, -100.0, 100.0, 5.0, 20.0, 0.0))
             .build();
         let acr_row = adw::SpinRow::builder()
-            .title("Restore Faded Colour")
-            .subtitle("Percent. Revives dull colour, leaves vivid colour alone")
+            .title(tr("Restore Faded Colour"))
+            .subtitle(tr("Percent. Revives dull colour, leaves vivid colour alone"))
             .adjustment(&gtk::Adjustment::new(0.0, 0.0, 100.0, 5.0, 20.0, 0.0))
             .build();
-        let mut names: Vec<&str> = vec!["In Colour"];
-        names.extend(nv_process::GREY_PRESETS.iter().map(|(n, _)| *n));
-        let grey_row =
-            adw::ComboRow::builder().title("Convert to Grey").subtitle("With the effect of a coloured filter on black and white film").model(&gtk::StringList::new(&names)).build();
-        let scanner_row = adw::ComboRow::builder().title("Scanner Profile").subtitle("From an IT8 target, applied to slides").model(&gtk::StringList::new(&["None"])).build();
+        let mut names: Vec<&str> = vec![tr("In Colour")];
+        names.extend(nv_process::GREY_PRESETS.iter().map(|(n, _)| tr(n)));
+        let grey_row = adw::ComboRow::builder()
+            .title(tr("Convert to Grey"))
+            .subtitle(tr("With the effect of a coloured filter on black and white film"))
+            .model(&gtk::StringList::new(&names))
+            .build();
+        let scanner_row =
+            adw::ComboRow::builder().title(tr("Scanner Profile")).subtitle(tr("From an IT8 target, applied to slides")).model(&gtk::StringList::new(&[tr("None")])).build();
         for r in [saturation_row.upcast_ref::<gtk::Widget>(), acr_row.upcast_ref(), grey_row.upcast_ref(), scanner_row.upcast_ref()] {
             colour_group.add(r);
         }
@@ -1233,17 +1391,17 @@ impl Window {
         *self.imp().colour_rows.borrow_mut() = Some((saturation_row, acr_row, grey_row));
         self.refresh_profile_list();
         detail_page.add(&colour_group);
-        let sel_group = adw::PreferencesGroup::builder().title("Selective Colour").description("Change one colour range without touching the others").build();
-        let names: Vec<&str> = nv_process::colour::RANGES.iter().map(|r| r.0).collect();
-        let range_row = adw::ComboRow::builder().title("Colour Range").model(&gtk::StringList::new(&names)).build();
+        let sel_group = adw::PreferencesGroup::builder().title(tr("Selective Colour")).description(tr("Change one colour range without touching the others")).build();
+        let names: Vec<&str> = nv_process::colour::RANGES.iter().map(|r| tr(r.0)).collect();
+        let range_row = adw::ComboRow::builder().title(tr("Colour Range")).model(&gtk::StringList::new(&names)).build();
         let mk = |title: &str, sub: &str| adw::SpinRow::builder().title(title).subtitle(sub).adjustment(&gtk::Adjustment::new(0.0, -100.0, 100.0, 5.0, 20.0, 0.0)).build();
-        let hue_row = mk("Hue", "Towards the neighbouring colours");
-        let sat_row = mk("Saturation", "How colourful");
-        let light_row = mk("Lightness", "How light");
-        let mut pn: Vec<&str> = vec!["Custom"];
-        pn.extend(nv_process::colour::SELECTIVE_PRESETS.iter().map(|p| p.0));
-        let preset_row = adw::ComboRow::builder().title("Preset").model(&gtk::StringList::new(&pn)).build();
-        let reset_sel = gtk::Button::builder().label("Reset Selective Colour").halign(gtk::Align::End).margin_top(6).build();
+        let hue_row = mk(tr("Hue"), tr("Towards the neighbouring colours"));
+        let sat_row = mk(tr("Saturation"), tr("How colourful"));
+        let light_row = mk(tr("Lightness"), tr("How light"));
+        let mut pn: Vec<&str> = vec![tr("Custom")];
+        pn.extend(nv_process::colour::SELECTIVE_PRESETS.iter().map(|p| tr(p.0)));
+        let preset_row = adw::ComboRow::builder().title(tr("Preset")).model(&gtk::StringList::new(&pn)).build();
+        let reset_sel = gtk::Button::builder().label(tr("Reset Selective Colour")).halign(gtk::Align::End).margin_top(6).build();
         for r in [range_row.upcast_ref::<gtk::Widget>(), hue_row.upcast_ref(), sat_row.upcast_ref(), light_row.upcast_ref(), preset_row.upcast_ref()] {
             sel_group.add(r);
         }
@@ -1287,11 +1445,11 @@ impl Window {
         *self.imp().selective_rows.borrow_mut() = Some((range_row, [hue_row, sat_row, light_row]));
         detail_page.add(&sel_group);
 
-        let wheel_group = adw::PreferencesGroup::builder().title("Colour Balance").description("For shadows, midtones and highlights separately").build();
+        let wheel_group = adw::PreferencesGroup::builder().title(tr("Colour Balance")).description(tr("For shadows, midtones and highlights separately")).build();
         wheel_group.add(&self.build_colour_wheel());
         detail_page.add(&wheel_group);
         let detail_scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&detail_page).build();
-        insp_stack.add_titled(&detail_scroll, Some("detail"), "Detail");
+        insp_stack.add_titled(&detail_scroll, Some("detail"), tr("Detail"));
         *self.imp().dust_mode_row.borrow_mut() = Some(dust_mode_row.clone());
         *self.imp().dust_detection_row.borrow_mut() = Some(dust_detection_row.clone());
         *self.imp().dust_note_row.borrow_mut() = Some(dust_note_row.clone());
@@ -1350,15 +1508,31 @@ impl Window {
             });
         }
 
-        insp_stack.add_titled(&self.build_scan_page(), Some("scan"), "Scan");
-        // The page tabs scroll rather than set the least width of the whole window.
-        let switcher_scroll = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::Automatic)
-            .vscrollbar_policy(gtk::PolicyType::Never)
-            .propagate_natural_height(true)
-            .child(&switcher)
-            .build();
-        inspector_box.append(&switcher_scroll);
+        insp_stack.add_titled(&self.build_scan_page(), Some("scan"), tr("Scanner settings"));
+        // All four pages stay reachable without horizontal scrolling, including
+        // translated labels at the minimum inspector width.
+        let tabs = gtk::Grid::builder().column_homogeneous(true).row_spacing(3).column_spacing(3).margin_start(8).margin_end(8).margin_bottom(4).build();
+        let mut first: Option<gtk::ToggleButton> = None;
+        for (i, key) in ["conversion", "tone", "detail", "scan"].into_iter().enumerate() {
+            let page = insp_stack.child_by_name(key).unwrap();
+            let button = gtk::ToggleButton::with_label(&insp_stack.page(&page).title().unwrap());
+            button.set_group(first.as_ref());
+            if i == 0 {
+                button.set_active(true);
+                first = Some(button.clone());
+            }
+            let stack = insp_stack.downgrade();
+            button.connect_toggled(move |b| {
+                if b.is_active()
+                    && let Some(stack) = stack.upgrade()
+                {
+                    stack.set_visible_child_name(key);
+                }
+            });
+            tabs.attach(&button, (i % 2) as i32, (i / 2) as i32, 1, 1);
+        }
+        chrome::let_buttons_shrink(&tabs);
+        inspector_box.append(&tabs);
         inspector_box.append(&insp_stack);
 
         // ── Store inspector handles ───────────────────────────────────────
@@ -1490,13 +1664,25 @@ impl Window {
         if self.imp().updating_ui.get() {
             return;
         }
-        // Spin rows fire notify::value during widget realization; ignore those
-        // until an actual scan is loaded.
+        let Some(new_params) = self.read_params_from_inspector() else { return };
+        // Before the first preview, remember only film choices. Ignore spin
+        // notifications during realisation and while loading another frame.
         if !self.has_image() {
+            let empty = self.imp().roll.borrow().as_ref().is_none_or(|r| r.frames.iter().all(|f| f.raw.is_none() && f.preview.is_none()));
+            if empty {
+                if let Some(params) = self.imp().proc_params.borrow_mut().as_mut() {
+                    params.image_type = new_params.image_type;
+                    params.profile = new_params.profile.clone();
+                }
+                if let Some(roll) = self.imp().roll.borrow_mut().as_mut() {
+                    roll.settings.process.image_type = Some(new_params.image_type);
+                    roll.settings.process.profile = Some(new_params.profile.id.clone());
+                    self.schedule_autosave();
+                }
+                self.update_scan_size();
+            }
             return;
         }
-
-        let Some(new_params) = self.read_params_from_inspector() else { return };
         let old = self.imp().proc_params.borrow().clone();
         if old.as_ref() == Some(&new_params) {
             return;
@@ -1610,7 +1796,7 @@ impl Window {
             p.colour.selective[i] = [rows[0].value() as f32 / 100.0, rows[1].value() as f32 / 100.0, rows[2].value() as f32 / 100.0];
         }
         if let Some(row) = self.imp().scanner_profile_row.borrow().as_ref() {
-            let chosen = row.selected_item().and_downcast::<gtk::StringObject>().map(|s| s.string().to_string()).filter(|n| n != "None");
+            let chosen = row.selected_item().and_downcast::<gtk::StringObject>().map(|s| s.string().to_string()).filter(|n| n != tr("None"));
             p.input = match chosen {
                 None => None,
                 // Keep the one already loaded when it is the one chosen.
@@ -1717,9 +1903,9 @@ impl Window {
             let ok = !usable.is_off() && nv_process::deconv::kernels(&usable, 1).is_some();
             group.set_sensitive(ok);
             group.set_description(Some(if ok {
-                "Undoes the scanner's own measured blur, before the negative is converted."
+                tr("Undoes the scanner's own measured blur, before the negative is converted.")
             } else {
-                "Needs a scan made at 3600 dpi, the resolution the blur was measured at. An imported file does not record what it was scanned at."
+                tr("Needs a scan made at 3600 dpi, the resolution the blur was measured at. An imported file does not record what it was scanned at.")
             }));
         }
         if let Some((on, a, r, t)) = self.imp().usm_rows.borrow().as_ref() {
@@ -1772,7 +1958,7 @@ impl Window {
     /// Auto levels (F§5.1) from the picture on the canvas.
     fn auto_levels(&self) {
         let (Some(proxy), Some(mut params)) = (self.imp().proxy.borrow().clone(), self.imp().proc_params.borrow().clone()) else {
-            self.show_toast("Open or preview a frame first");
+            self.show_toast(tr("Open or preview a frame first"));
             return;
         };
         params.tone = nv_process::auto_tone(&proxy, &params);
@@ -1842,6 +2028,9 @@ impl Window {
     }
 
     fn do_undo(&self) {
+        if self.group_undo(false) || !self.has_image() {
+            return;
+        }
         let step = self.imp().history.borrow_mut().undo();
         if let Some((params, scope)) = step {
             self.apply_history_step(params, scope);
@@ -1849,6 +2038,9 @@ impl Window {
     }
 
     fn do_redo(&self) {
+        if self.group_undo(true) || !self.has_image() {
+            return;
+        }
         let step = self.imp().history.borrow_mut().redo();
         if let Some((params, scope)) = step {
             self.apply_history_step(params, scope);
@@ -2100,15 +2292,19 @@ impl Window {
         let page = self.imp().no_scanner_page.borrow();
         let Some((page, try_again, choose)) = page.as_ref() else { return };
         if unreachable.is_empty() {
-            page.set_title("Choose a Scanner");
-            page.set_description(Some("Negative Vibes can only use scanners you allow. Choose your film scanner to get started."));
-            choose.set_label("Choose Scanner…");
+            page.set_title(tr("Choose a Scanner"));
+            page.set_description(Some(if std::env::var("NV_SCANNER_BACKEND").as_deref() == Ok("portal") {
+                tr("Negative Vibes can only use scanners you allow. Choose your film scanner to get started.")
+            } else {
+                tr("Connect a film scanner and choose it here, or open a roll to work offline.")
+            }));
+            choose.set_label(tr("Choose Scanner…"));
             choose.add_css_class("suggested-action");
         } else {
-            page.set_title("Scanner Not Responding");
-            let names = unreachable.join(" and ");
-            page.set_description(Some(&format!("{names} is not available. Check that it is switched on and connected.")));
-            choose.set_label("Choose a Different Scanner…");
+            page.set_title(tr("Scanner Not Responding"));
+            let names = unreachable.join(tr(" and "));
+            page.set_description(Some(&tr_format!("{names} is not available. Check that it is switched on and connected.", names = names)));
+            choose.set_label(tr("Choose a Different Scanner…"));
             choose.remove_css_class("suggested-action");
         }
         try_again.set_visible(!unreachable.is_empty());
@@ -2131,14 +2327,28 @@ impl Window {
     }
 
     fn start_preview(&self) {
-        if self.take_advance() {
-            self.imp().advance_pending.set(true);
+        let imp = self.imp();
+        if imp.busy.get() || !self.device_ready() {
+            return;
         }
-        self.imp().last_scan_event.set(Some(std::time::Instant::now()));
-        self.imp().scan_kind.set(imp::ScanKind::Preview);
-        self.imp().preview_ready.set(false);
-        self.imp().acquiring.set(true);
+        let advance = self.take_advance() || imp.advance_pending.get();
+        imp.advance_pending.set(false);
+        // Preview on a finished frame always starts another one. Reserve the
+        // destination now, before the user can navigate to an earlier image.
+        let scanned = self.selected().is_some_and(|idx| imp.roll.borrow().as_ref().and_then(|r| r.frame(idx)).is_some_and(|f| f.raw.is_some()));
+        let Some(idx) = self.ensure_roll_and_frame(advance || scanned) else {
+            self.end_batch();
+            return;
+        };
+        imp.scan_target.set(Some(idx));
+        imp.last_scan_event.set(Some(std::time::Instant::now()));
+        imp.scan_kind.set(imp::ScanKind::Preview);
+        imp.acquiring.set(true);
         self.set_busy(true);
+        if self.frame_source(idx).is_none() {
+            self.clear_canvas();
+            self.set_page("canvas");
+        }
         if let Some(app) = self.application() {
             app.activate_action("preview", None);
         }
@@ -2147,7 +2357,7 @@ impl Window {
     /// Resolution for final scans: the roll's setting, else the session's.
     pub fn final_scan_dpi(&self) -> u32 {
         // The patches of an IT8 target are large: 1200 dpi reads them as well as 3600 does, in a ninth of the time.
-        if self.imp().calibrate_after_scan.get() { self.scan_dpi().min(1200) } else { self.scan_dpi() }
+        if self.imp().calibrate_after_scan.get() { guided_ui::fit_dpi(&self.resolutions(), self.scan_dpi().min(1200)) } else { self.scan_dpi() }
     }
 
     /// Scan the frame on the canvas, inside the rectangle drawn on it.
@@ -2160,7 +2370,7 @@ impl Window {
         if self.take_advance() {
             self.imp().advance_pending.set(true);
             self.imp().auto_scan_next.set(true);
-            self.show_toast("Previewing the next frame first");
+            self.show_toast(tr("Previewing the next frame first"));
             self.start_preview();
             return;
         }
@@ -2168,8 +2378,10 @@ impl Window {
         // the scanner spends minutes producing it.
         let Some(frame_idx) = self.ensure_roll_and_frame(false) else { return };
         self.store_frame_crop(frame_idx);
-        self.schedule_autosave();
-        self.flush_autosave();
+        if !self.save_before_switch() {
+            self.end_batch();
+            return;
+        }
         // A raw-only batch keeps its choice for every frame; a single raw-only
         // scan sets it for this frame alone (cleared when the scan is saved).
         self.imp().raw_only.set(self.imp().batch_raw_only.get());
@@ -2195,60 +2407,11 @@ impl Window {
         self.imp().scan_area.get()
     }
 
-    /// Make a roll folder on disk (in the user's Pictures folder) and make it
-    /// the open roll. With `keep_frames`, frames already in memory move into it.
-    fn create_roll_folder(&self, prefix: &str, keep_frames: bool) -> bool {
-        let parent = glib::user_special_dir(glib::UserDirectory::Pictures).unwrap_or_else(glib::home_dir).join("Negative Vibes");
-        let stamp = glib::DateTime::now_local().ok().and_then(|d| d.format("%Y-%m-%d %H-%M-%S").ok()).map(|s| s.to_string()).unwrap_or_else(|| "roll".to_owned());
-        let name = format!("{prefix} {stamp}");
-        let existing = if keep_frames { self.imp().roll.borrow().clone() } else { None };
-        let created = std::fs::create_dir_all(&parent).map_err(nv_store::StoreError::from).and_then(|_| RollStore::create(&parent, &name));
-        match created {
-            Ok(mut store) => {
-                // A new roll starts with the preferences.
-                {
-                    let prefs = self.imp().prefs.borrow();
-                    store.roll.settings.export = prefs.export.clone();
-                    store.roll.settings.resolution_dpi = Some(self.imp().scan_dpi.get());
-                    store.roll.settings.with_ir = Some(prefs.scan_ir);
-                    store.roll.settings.samples = Some(prefs.samples);
-                    store.roll.settings.long_exposure = prefs.long_exposure;
-                    if let Some(profile) = prefs.scanner_profile.as_deref().and_then(|n| nv_calibrate::load_profile(n).ok()) {
-                        store.roll.settings.process.input = Some(profile);
-                    }
-                }
-                if let Some(old) = existing {
-                    store.roll.frames = old.frames;
-                    store.roll.settings.process = old.settings.process;
-                    // What the person chose before the folder existed (the Export dialog, say) stays.
-                    store.roll.settings.export = old.settings.export;
-                }
-                *self.imp().roll_root.borrow_mut() = Some(store.root().to_owned());
-                *self.imp().roll.borrow_mut() = Some(store.roll);
-                *self.imp().selected_frame.borrow_mut() = None;
-                self.imp().thumbs.borrow_mut().clear();
-                if !keep_frames {
-                    self.imp().histories.borrow_mut().clear();
-                    *self.imp().history.borrow_mut() = Default::default();
-                    self.imp().history_key.set(0);
-                }
-                if let Some(t) = self.imp().header_title.borrow().as_ref() {
-                    t.set_title(&name);
-                }
-                true
-            }
-            Err(e) => {
-                self.show_error("The roll folder could not be created", &e.to_string());
-                false
-            }
-        }
-    }
-
     /// Returns the frame to work on, creating a roll and a frame when there
     /// are none. With `new_frame` a fresh frame is always added (the next
     /// frame of a manual-advance roll); otherwise the selected one is used.
     fn ensure_roll_and_frame(&self, new_frame: bool) -> Option<u32> {
-        if self.imp().roll_root.borrow().is_none() && !self.create_roll_folder("Roll", true) {
+        if self.imp().roll_root.borrow().is_none() && !self.create_roll_folder(tr("Roll"), true) {
             return None;
         }
 
@@ -2264,7 +2427,7 @@ impl Window {
             },
         };
         drop(roll_ref);
-        *self.imp().selected_frame.borrow_mut() = Some(idx);
+        self.select_only(Some(idx));
         self.rebuild_frame_list();
         Some(idx)
     }
@@ -2288,52 +2451,72 @@ impl Window {
                 *self.imp().unreachable_scanners.borrow_mut() = names;
             }
             ScanEvent::DeviceList(caps) => {
+                let choose = self.imp().choose_requested.replace(false);
+                let portal = std::env::var("NV_SCANNER_BACKEND").as_deref() == Ok("portal");
                 if caps.is_empty() {
+                    self.imp().scanner_name.borrow_mut().clear();
+                    self.imp().device_resolutions.borrow_mut().clear();
+                    self.imp().device_ir.set(false);
+                    self.imp().device_exposure.set(false);
+                    self.imp().film_window_mm.set(None);
+                    self.imp().manual_advance.set(false);
+                    if let Some(t) = self.imp().header_title.borrow().as_ref() {
+                        t.set_subtitle("");
+                    }
+                    if let Some(r) = self.imp().ir_row.borrow().as_ref() {
+                        r.set_visible(false);
+                    }
+                    if let Some(r) = self.imp().next_frame_btn.borrow().as_ref() {
+                        r.set_visible(false);
+                    }
+                    if let Some(r) = self.imp().detect_btn.borrow().as_ref() {
+                        r.set_visible(true);
+                    }
+                    self.fill_resolutions();
+                    if choose && !portal {
+                        self.show_toast(tr("No available scanners found. Check the connection and try again."));
+                    }
                     let unreachable = std::mem::take(&mut *self.imp().unreachable_scanners.borrow_mut());
                     self.show_no_scanner(&unreachable);
-                    self.set_page("no-scanner");
+                    if !self.has_image() {
+                        self.set_page("no-scanner");
+                    }
                     *self.imp().scan_state.borrow_mut() = ScanUiState::NoScanner;
                     self.set_scan_controls_sensitive(false, false);
                     // Nothing is chosen yet and the app does nothing without a scanner, so ask right
                     // away, once: after a cancelled dialog the page's button is the way back.
-                    if unreachable.is_empty()
+                    if portal
+                        && unreachable.is_empty()
+                        && self.imp().roll.borrow().is_none()
                         && !self.imp().auto_picked.replace(true)
                         && let Some(app) = self.application()
                     {
                         app.activate_action("select-scanner", None);
                     }
                 } else {
-                    let first = caps.into_iter().next().unwrap();
-                    *self.imp().device_resolutions.borrow_mut() = first.resolutions.clone();
-                    self.imp().film_window_mm.set(first.film_window_mm);
-                    self.imp().device_ir.set(matches!(first.ir, nv_device::IrStyle::MultiFrame | nv_device::IrStyle::Rgbi));
-                    self.imp().device_buttons.set(!first.buttons.is_empty());
-                    if let Some(r) = self.imp().ir_row.borrow().as_ref() {
-                        r.set_visible(self.imp().device_ir.get());
+                    let current = match &*self.imp().scan_state.borrow() {
+                        ScanUiState::Ready { device_name } => Some(device_name.clone()),
+                        _ => None,
+                    };
+                    let selected = caps
+                        .iter()
+                        .position(|c| Some(&c.device_name) == current.as_ref())
+                        .or_else(|| caps.iter().position(|c| c.model.to_ascii_lowercase().contains("opticfilm")))
+                        .or_else(|| caps.iter().position(|c| c.has_film_source))
+                        .unwrap_or_default();
+                    self.use_scanner(&caps[selected]);
+                    if choose && (!portal || caps.len() > 1) {
+                        self.scanner_dialog(caps, selected);
+                        return;
                     }
-                    self.imp().device_exposure.set(first.exposure_option.as_deref().is_some_and(|n| n.starts_with("exposure")));
-                    self.update_passes_rows();
-                    self.fill_resolutions();
-                    let manual = first.holder == nv_device::HolderKind::ManualAdvance;
-                    self.imp().manual_advance.set(manual);
-                    if let Some(b) = self.imp().detect_btn.borrow().as_ref() {
-                        b.set_visible(!manual);
-                    }
-                    if let Some(b) = self.imp().next_frame_btn.borrow().as_ref() {
-                        b.set_visible(manual);
-                    }
-                    if self.imp().roll.borrow().is_none() {
-                        self.set_page("insert-film");
-                    }
-                    *self.imp().scan_state.borrow_mut() = ScanUiState::Ready { device_name: first.device_name.clone() };
-                    if let Some(t) = self.imp().header_title.borrow().as_ref() {
-                        t.set_subtitle(&format!("{} {}", first.vendor, first.model));
-                    }
-                    self.update_scan_controls();
-                    self.refresh_button_watch();
                     // Headless hook: NV_AUTOSCAN=raw|scan|all previews as soon as the scanner is ready,
                     // then scans as named (see on_scan_done).
-                    if self.imp().prefs.borrow().auto_preview && std::env::var_os("NV_AUTOSCAN").is_none() && !self.imp().busy.get() && !self.imp().auto_previewed.replace(true) {
+                    if self.imp().roll.borrow().is_none()
+                        && self.imp().prefs.borrow().auto_preview
+                        && std::env::var_os("NV_AUTOSCAN").is_none()
+                        && !self.imp().busy.get()
+                        && !self.imp().auto_previewed.replace(true)
+                    {
                         self.start_preview();
                     }
                     if std::env::var_os("NV_AUTOSCAN").is_some() && !self.imp().autoscan_started.replace(true) {
@@ -2345,38 +2528,32 @@ impl Window {
 
             ScanEvent::ScanStarted { width_px, height_px, bytes_per_line, depth, channels } => {
                 let buf = FrameBuf::with_stride(width_px, height_px, depth, channels, bytes_per_line);
-                if self.imp().scan_kind.get() == imp::ScanKind::Final {
-                    *self.imp().final_buf.borrow_mut() = Some(buf);
-                } else {
-                    *self.imp().scan_buf.borrow_mut() = Some(buf);
-                    self.imp().scan_dims.set(None);
-                    self.imp().film_base_ready.set(false);
-                    *self.imp().displayed_file.borrow_mut() = None;
-                    *self.imp().proxy.borrow_mut() = None;
-                    self.set_page("canvas");
-                }
+                self.imp().receiving_ir.set(false);
+                self.imp().incoming_buf.replace(Some(buf));
                 if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
                     pb.set_visible(true);
                     pb.set_fraction(0.0);
                 }
-                let what = if self.imp().scan_kind.get() == imp::ScanKind::Final { "Colour scan running" } else { "Preview running" };
+                let what = if self.imp().scan_kind.get() == imp::ScanKind::Final { tr("Colour scan running") } else { tr("Preview running") };
                 self.set_progress_label(what);
             }
 
             ScanEvent::DataChunk { data, .. } => {
-                if self.imp().scan_kind.get() == imp::ScanKind::Final {
-                    let target = if self.imp().receiving_ir.get() { &self.imp().final_ir } else { &self.imp().final_buf };
-                    if let Some(buf) = target.borrow_mut().as_mut() {
-                        buf.append(&data);
-                    }
-                    return;
-                }
-                let mut buf_ref = self.imp().scan_buf.borrow_mut();
-                if let Some(buf) = buf_ref.as_mut() {
+                let imp = self.imp();
+                let target = if imp.receiving_ir.get() { &imp.final_ir } else { &imp.incoming_buf };
+                let mut incoming = target.borrow_mut();
+                if let Some(buf) = incoming.as_mut() {
                     buf.append(&data);
-                    if buf.rows_available() % 32 == 0 {
-                        drop(buf_ref);
-                        self.refresh_canvas();
+                    // Show a live preview only on its own empty canvas. Never
+                    // expose the mutable stream as an editable frame.
+                    if imp.scan_kind.get() == imp::ScanKind::Preview
+                        && self.selected() == imp.scan_target.get()
+                        && !self.has_image()
+                        && buf.rows_available() > 0
+                        && buf.rows_available() % 32 == 0
+                    {
+                        let h = buf.rows_available().min(buf.effective_height());
+                        self.show_rgb8(buf.width as usize, h as usize, &buf.to_rgb8());
                     }
                 }
             }
@@ -2403,13 +2580,10 @@ impl Window {
 
             ScanEvent::ScanDone => {
                 self.imp().pass_text.borrow_mut().clear();
-                self.rebuild_proxy();
                 if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
                     pb.set_visible(false);
                 }
-                self.imp().preview_ready.set(true);
-                self.set_busy(false);
-                self.on_scan_done();
+                self.adopt_preview();
             }
 
             ScanEvent::Cancelled => {
@@ -2420,12 +2594,15 @@ impl Window {
                 self.abort_acquisition();
                 if let Some(t) = self.imp().stop_at.take() {
                     eprintln!("nv: NV_AUTOSCAN_STOP: stopped after {:.2} s; scanning again", t.elapsed().as_secs_f64());
-                    self.scan_selected(true);
+                    // Repeat the requested mode so NV_AUTOSCAN=scan also exercises
+                    // the export path following cancellation.
+                    self.scan_selected(std::env::var("NV_AUTOSCAN").is_ok_and(|mode| mode == "raw"));
                 }
             }
 
             ScanEvent::Error(msg) => {
-                self.show_error("The scanner reported a problem", &msg);
+                self.imp().choose_requested.set(false);
+                self.show_error(tr("The scanner reported a problem"), &msg);
                 if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
                     pb.set_visible(false);
                 }
@@ -2441,21 +2618,30 @@ impl Window {
                 if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
                     pb.set_fraction(0.0);
                 }
-                self.set_progress_label("IR scan running");
+                self.set_progress_label(tr("IR scan running"));
+            }
+
+            ScanEvent::InfraredUnavailable(reason) => {
+                self.imp().final_ir.borrow_mut().take();
+                self.imp().receiving_ir.set(false);
+                self.show_error(tr("The colour scan was captured without infrared"), &reason);
             }
 
             ScanEvent::PassStarted { index, total, exposure } => {
                 if let Some(pb) = self.imp().progress_bar.borrow().as_ref() {
                     pb.set_visible(true);
                 }
-                *self.imp().pass_text.borrow_mut() =
-                    if exposure > 1.0 { format!("pass {} of {total}, long exposure", index + 1) } else { format!("pass {} of {total}", index + 1) };
-                self.set_progress_label("Scan starting");
+                *self.imp().pass_text.borrow_mut() = if exposure > 1.0 {
+                    tr_format!("pass {} of {total}, long exposure", index + 1, total = total)
+                } else {
+                    tr_format!("pass {} of {total}", index + 1, total = total)
+                };
+                self.set_progress_label(tr("Scan starting"));
             }
 
             ScanEvent::Merging => {
                 self.imp().pass_text.borrow_mut().clear();
-                self.set_progress_label("Merging the passes…");
+                self.set_progress_label(tr("Merging the passes…"));
             }
 
             ScanEvent::ColorFrameDone | ScanEvent::IrFrameDone => {
@@ -2533,20 +2719,21 @@ impl Window {
     /// do not leave the window waiting for something that was never started.
     pub fn scanner_not_ready(&self) {
         self.abort_acquisition();
-        self.show_toast("The scanner is not ready");
+        self.show_toast(tr("The scanner is not ready"));
     }
 
     fn abort_acquisition(&self) {
-        *self.imp().final_buf.borrow_mut() = None;
+        *self.imp().incoming_buf.borrow_mut() = None;
         *self.imp().final_ir.borrow_mut() = None;
         self.imp().receiving_ir.set(false);
         self.imp().pass_text.borrow_mut().clear();
-        // A failed or cancelled final scan leaves the preview on screen, so
-        // Scan can be tried again; a failed preview leaves nothing to scan.
-        let preview_ok = self.imp().scan_kind.get() == imp::ScanKind::Final && self.imp().preview_ready.get();
+        let target = self.imp().scan_target.take();
         self.imp().scan_kind.set(imp::ScanKind::Preview);
         self.imp().advance_pending.set(false);
-        self.imp().preview_ready.set(preview_ok);
+        if target == self.selected() && !self.has_image() && self.selected().and_then(|i| self.frame_source(i)).is_none() {
+            self.clear_canvas();
+            self.set_page(if self.device_ready() { "insert-film" } else { "no-scanner" });
+        }
         self.set_busy(false);
     }
 
@@ -2560,13 +2747,13 @@ impl Window {
         {
             display.beep();
         }
-        let Some(buf) = self.imp().final_buf.borrow_mut().take() else {
+        let Some(buf) = self.imp().incoming_buf.borrow_mut().take() else {
             self.abort_acquisition();
             return;
         };
         let mut ir = self.imp().final_ir.borrow_mut().take();
         if ir.as_ref().is_some_and(|i| i.width != buf.width || i.effective_height() != buf.effective_height() || i.depth != buf.depth) {
-            self.show_toast("The infrared plane does not match the colour scan: saving colour only");
+            self.show_toast(tr("The infrared plane does not match the colour scan: saving colour only"));
             ir = None;
         }
         let has_ir = ir.is_some() || buf.channels == 4;
@@ -2574,17 +2761,19 @@ impl Window {
         let frame_idx = self.imp().scan_target.get();
         let root = self.imp().roll_root.borrow().clone();
         let (Some(frame_idx), Some(root)) = (frame_idx, root) else {
-            self.show_toast("Scan finished but there is no roll to save it in");
+            self.show_toast(tr("Scan finished but there is no roll to save it in"));
             self.abort_acquisition();
             return;
         };
 
         let store = RollStore::from_parts(root, nv_store::Roll::new(""));
-        let path = store.scan_path(frame_idx);
+        let path = self.capture_path(store.scan_path(frame_idx), frame_idx);
         let (w, h, depth, channels) = (buf.width, buf.effective_height(), buf.depth, buf.channels + u8::from(ir.is_some()));
         let filename = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
 
-        self.show_toast("Saving scan…");
+        self.imp().acquiring.set(false);
+        self.set_scan_controls_sensitive(false, false);
+        self.show_toast(tr("Saving scan…"));
         let scan_file = path.clone();
         let win_weak = self.downgrade();
         glib::MainContext::default().spawn_local(async move {
@@ -2596,7 +2785,7 @@ impl Window {
             match result {
                 Ok(Ok(())) => {
                     win.record_scan(frame_idx, filename, dpi, depth, channels, w, h, has_ir);
-                    win.show_toast(&format!("Saved frame {frame_idx} ({w}×{h}, {dpi} dpi)"));
+                    win.show_toast(&tr_format!("Saved frame {frame_idx} ({w}×{h}, {dpi} dpi)", frame_idx = frame_idx, w = w, h = h, dpi = dpi));
                     if win.imp().manual_advance.get() {
                         win.show_advance_banner();
                     }
@@ -2614,22 +2803,20 @@ impl Window {
                         }
                     }
                 }
-                Ok(Err(e)) => win.show_error("The scan could not be saved", &e.to_string()),
-                Err(_) => win.show_error("The scan could not be saved", "The writer stopped unexpectedly."),
+                Ok(Err(e)) => win.show_error(tr("The scan could not be saved"), &e.to_string()),
+                Err(_) => win.show_error(tr("The scan could not be saved"), tr("The writer stopped unexpectedly.")),
             }
             win.abort_acquisition();
             win.update_info_label();
-            // Show what was just scanned instead of the preview it was framed on. A batch
-            // shows its last frame when it is over, and the next frame of one scans first.
-            if saved && win.imp().batch.borrow().is_empty() {
+            if saved {
                 win.imp().preview_view.borrow_mut().remove(&frame_idx);
                 if win.selected() == Some(frame_idx) {
-                    win.select_frame(frame_idx);
+                    win.load_selected_frame(frame_idx);
                 }
-            }
-            // The scanner is free: on to the next frame of a batch.
-            if saved {
+                win.spawn_thumbnails(vec![frame_idx]);
                 win.continue_batch();
+            } else {
+                win.end_batch();
             }
             if saved && calibrating {
                 win.open_calibrate_dialog_with(Some(scan_file));
@@ -2641,11 +2828,18 @@ impl Window {
     fn record_scan(&self, idx: u32, filename: String, dpi: u32, depth: u8, channels: u8, w: u32, h: u32, has_ir: bool) {
         {
             let mut roll_ref = self.imp().roll.borrow_mut();
+            let scanner = self.imp().scanner_name.borrow().clone();
+            if let Some(roll) = roll_ref.as_mut()
+                && !scanner.is_empty()
+            {
+                roll.device_id = Some(scanner.clone());
+            }
             if let Some(frame) = roll_ref.as_mut().and_then(|r| r.frames.iter_mut().find(|f| f.index == idx)) {
                 frame.state = nv_store::FrameState::Scanned;
                 frame.raw = Some(nv_store::RawRef {
                     filename,
                     scan: nv_store::model::ScanSettings {
+                        scanner,
                         resolution_dpi: dpi,
                         depth,
                         channels,
@@ -2658,7 +2852,7 @@ impl Window {
             }
         }
         self.rebuild_frame_list();
-        self.schedule_autosave();
+        self.save_roll();
     }
 
     // ── Film base auto-estimation ─────────────────────────────────────────────
@@ -2689,48 +2883,19 @@ impl Window {
 
     // ── Roll management ───────────────────────────────────────────────────────
 
-    pub fn new_roll(&self, name: &str, store_root: &std::path::Path) {
-        match RollStore::create(store_root, name) {
-            Ok(store) => {
-                *self.imp().roll.borrow_mut() = Some(store.roll.clone());
-                *self.imp().roll_root.borrow_mut() = Some(store.root().to_owned());
-                self.set_property("title", name);
-                if let Some(t) = self.imp().header_title.borrow().as_ref() {
-                    t.set_title(name);
-                }
-                self.rebuild_frame_list();
-                self.set_page("insert-film");
-            }
-            Err(e) => self.show_error("The roll could not be created", &e.to_string()),
-        }
-    }
-
-    /// Open `roll`, which lives in `root` on disk.
-    pub fn load_roll(&self, roll: Roll, root: Option<std::path::PathBuf>) {
-        self.flush_autosave();
-        if let Some(t) = self.imp().header_title.borrow().as_ref() {
-            t.set_title(&roll.name);
-        }
-        *self.imp().histories.borrow_mut() = root.as_deref().map(Self::load_histories).unwrap_or_default();
-        *self.imp().history.borrow_mut() = Default::default();
-        self.imp().history_key.set(0);
-        *self.imp().roll.borrow_mut() = Some(roll);
-        *self.imp().roll_root.borrow_mut() = root;
-        *self.imp().selected_frame.borrow_mut() = None;
-        self.show_opened_roll();
-    }
-    /// A preview finished: it becomes the selected frame's image.
-    fn on_scan_done(&self) {
-        self.adopt_preview();
+    /// Follow-up work belongs to the acquisition, even if a different
+    /// negative is already being edited.
+    fn on_scan_done(&self, idx: u32) {
         self.update_info_label();
-        // The target is previewed: scan it, keeping only the raw file.
-        if self.imp().calibrate_after_scan.get() && self.imp().preview_ready.get() {
-            self.scan_selected(true);
+        let calibrating = self.imp().calibrate_after_scan.get();
+        if self.imp().auto_scan_next.replace(false) || calibrating {
+            self.imp().raw_only.set(calibrating || self.imp().batch_raw_only.get());
+            let area = self.imp().roll.borrow().as_ref().and_then(|r| r.frame(idx)).and_then(|f| {
+                let [w, h] = f.preview_size?;
+                crate::canvas_geom::crop_to_rect(f.geometry.crop?, w, h)
+            });
+            self.start_final_scan_of(idx, area);
             return;
-        }
-        // A Scan All loop on a manual-advance scanner: scan what was just previewed.
-        if self.imp().auto_scan_next.replace(false) {
-            self.start_final_scan();
         }
         // Headless hook: the preview is in; do what NV_AUTOSCAN says, once.
         if let Ok(mode) = std::env::var("NV_AUTOSCAN")
@@ -2748,7 +2913,7 @@ impl Window {
         let root = self.imp().roll_root.borrow().clone()?;
         let roll = self.imp().roll.borrow().clone()?;
         if let Err(e) = RollStore::from_parts(root.clone(), roll).save() {
-            self.show_error("The roll could not be saved", &e.to_string());
+            self.show_error(tr("The roll could not be saved"), &e.to_string());
             return None;
         }
         self.save_histories(&root);
@@ -2783,10 +2948,13 @@ impl Window {
     // ── Open Raw Scans ────────────────────────────────────────────────────────
 
     fn open_raw_scans(&self) {
-        let dialog = gtk::FileDialog::builder().title("Open Raw Scans").modal(true).build();
+        if !self.can_change_roll() {
+            return;
+        }
+        let dialog = gtk::FileDialog::builder().title(tr("Open Raw Scans")).modal(true).build();
 
         let filter = gtk::FileFilter::new();
-        filter.set_name(Some("Linear TIFF / DNG / PNM"));
+        filter.set_name(Some(tr("Linear TIFF / DNG / PNM")));
         filter.add_mime_type("image/tiff");
         filter.add_pattern("*.tif");
         filter.add_pattern("*.tiff");
@@ -2805,7 +2973,7 @@ impl Window {
             match result {
                 Ok(files) => win.load_raw_files(files),
                 Err(e) if e.matches(gtk::DialogError::Dismissed) => {}
-                Err(e) => win.show_toast(&format!("Could not open files: {e}")),
+                Err(e) => win.show_toast(&tr_format!("Could not open files: {e}", e = e)),
             }
         });
     }
@@ -2890,47 +3058,14 @@ impl Window {
         self.load_params_for(frame);
     }
 
-    // ── Open Roll ─────────────────────────────────────────────────────────────
-
-    fn open_roll_dialog(&self) {
-        let dialog = gtk::FileDialog::builder().title("Open Roll").modal(true).build();
-
-        let filter = gtk::FileFilter::new();
-        filter.set_name(Some("Roll folders (*.nvroll)"));
-        filter.add_pattern("*.nvroll");
-        let filters = gio::ListStore::new::<gtk::FileFilter>();
-        filters.append(&filter);
-        dialog.set_filters(Some(&filters));
-
-        let win_weak = self.downgrade();
-        dialog.select_folder(Some(self), None::<&gio::Cancellable>, move |result| {
-            let Some(win) = win_weak.upgrade() else { return };
-            match result {
-                Ok(file) => {
-                    if let Some(path) = file.path() {
-                        win.open_roll_at(&path);
-                    }
-                }
-                Err(e) if e.matches(gtk::DialogError::Dismissed) => {}
-                Err(e) => win.show_error("The roll could not be opened", &e.to_string()),
-            }
-        });
-    }
-    fn open_roll_at(&self, path: &std::path::Path) {
-        match RollStore::open(path) {
-            Ok(store) => {
-                let root = store.root().to_owned();
-                self.load_roll(store.roll, Some(root));
-            }
-            Err(e) => self.show_error("The roll could not be opened", &e.to_string()),
-        }
-    }
-
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     fn set_page(&self, name: &str) {
         if let Some(stack) = self.imp().main_stack.borrow().as_ref() {
             stack.set_visible_child_name(name);
+        }
+        if let Some(toolbar) = self.imp().edit_tools.borrow().as_ref() {
+            toolbar.set_visible(name == "canvas");
         }
     }
 
@@ -2944,8 +3079,19 @@ impl Window {
     }
 
     fn show_toast(&self, msg: &str) {
+        self.notify_progress(adw::Toast::builder().title(msg).timeout(3).build());
+    }
+
+    fn notify_progress(&self, toast: adw::Toast) {
         if let Some(o) = self.imp().toast_overlay.borrow().as_ref() {
-            o.add_toast(adw::Toast::new(msg));
+            // Drop old progress updates when a batch finishes. The exports
+            // popover remains available for details of each individual job.
+            if let Some(previous) = self.imp().notification.take() {
+                previous.dismiss();
+            }
+            toast.set_use_markup(false);
+            self.imp().notification.replace(Some(toast.clone()));
+            o.add_toast(toast);
         }
     }
 

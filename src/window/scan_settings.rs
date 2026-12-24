@@ -1,6 +1,7 @@
 //! Scan resolution and its live file size (F§9), and the Preferences window
 //! that sets what a new roll starts with.
 
+use crate::i18n::tr;
 use adw::prelude::*;
 use adw::subclass::prelude::ObjectSubclassIsExt;
 
@@ -14,7 +15,7 @@ const MAX_PASSES_DPI: u32 = 3600;
 const FALLBACK_DPI: [u32; 6] = [300, 600, 1200, 2400, 3600, 7200];
 
 pub(super) fn dpi_label(dpi: u32) -> String {
-    format!("{dpi} ppi")
+    tr_format!("{dpi} ppi", dpi = dpi)
 }
 
 /// "11.8 MB" or "482 MB": a size a person can read.
@@ -42,9 +43,104 @@ pub fn scan_size(window_mm: [f64; 2], area: Option<[f64; 4]>, dpi: u32) -> (u32,
 }
 
 impl Window {
+    pub(super) fn use_scanner(&self, first: &nv_device::DeviceCapabilities) {
+        *self.imp().device_resolutions.borrow_mut() = first.resolutions.clone();
+        self.imp().film_window_mm.set(first.film_window_mm);
+        self.imp().device_ir.set(first.ir != nv_device::IrStyle::None);
+        self.imp().device_buttons.set(!first.buttons.is_empty());
+        if let Some(r) = self.imp().ir_row.borrow().as_ref() {
+            r.set_visible(self.imp().device_ir.get());
+        }
+        self.imp().device_exposure.set(first.exposure_option.as_deref().is_some_and(|n| n.starts_with("exposure")));
+        self.update_passes_rows();
+        self.fill_resolutions();
+        let manual = first.holder == nv_device::HolderKind::ManualAdvance;
+        self.imp().manual_advance.set(manual);
+        if let Some(b) = self.imp().detect_btn.borrow().as_ref() {
+            b.set_visible(!manual);
+        }
+        if let Some(b) = self.imp().next_frame_btn.borrow().as_ref() {
+            b.set_visible(manual);
+        }
+        if !self.has_image() {
+            self.set_page("insert-film");
+        }
+        self.imp().scanner_name.replace(format!("{} {}", first.vendor, first.model).trim().to_owned());
+        *self.imp().scan_state.borrow_mut() = super::imp::ScanUiState::Ready { device_name: first.device_name.clone() };
+        if let Some(t) = self.imp().header_title.borrow().as_ref() {
+            t.set_subtitle(&format!("{} {}", first.vendor, first.model));
+        }
+        self.update_scan_controls();
+        self.refresh_button_watch();
+    }
+
+    pub(super) fn scanner_dialog(&self, devices: Vec<nv_device::DeviceCapabilities>, selected: usize) {
+        use nv_device::IrStyle;
+        let dialog = adw::MessageDialog::builder().transient_for(self).modal(true).heading(tr("Choose a Scanner")).build();
+        let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).build();
+        let list = gtk::StringList::new(&[]);
+        for device in &devices {
+            list.append(format!("{} {}", device.vendor, device.model).trim());
+        }
+        let picker = gtk::DropDown::builder().model(&list).selected(selected as u32).build();
+        let details = gtk::Label::builder().xalign(0.).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).max_width_chars(38).css_classes(["caption", "dim-label"]).build();
+        let recommended = gtk::CheckButton::new();
+        if let Some(label) = recommended.child().and_downcast::<gtk::Label>() {
+            label.set_wrap(true);
+        }
+        body.append(&picker);
+        body.append(&details);
+        body.append(&recommended);
+        let devices = std::rc::Rc::new(devices);
+        let sync = {
+            let (devices, recommended) = (devices.clone(), recommended.clone());
+            move |p: &gtk::DropDown| {
+                let Some(d) = devices.get(p.selected() as usize) else { return };
+                let ir = match d.ir {
+                    IrStyle::SeparateScan => tr("Separate infrared pass"),
+                    IrStyle::MultiFrame | IrStyle::Rgbi => tr("Infrared channel available"),
+                    IrStyle::None => tr("No infrared channel reported"),
+                };
+                let dpi = d.resolutions.iter().map(|n| dpi_label(*n)).collect::<Vec<_>>().join(" · ");
+                details.set_label(&format!(
+                    "{}
+{ir}
+{dpi}",
+                    d.device_name
+                ));
+                recommended.set_active(false);
+                recommended.set_visible(d.recommended_dpi.is_some_and(|n| d.resolutions.contains(&n)));
+                if let Some(dpi) = d.recommended_dpi {
+                    recommended.set_label(Some(&tr_format!("Use recommended resolution ({dpi} ppi)", dpi = dpi)));
+                }
+            }
+        };
+        sync(&picker);
+        picker.connect_selected_notify(sync);
+        dialog.set_extra_child(Some(&body));
+        dialog.add_response("cancel", tr("Cancel"));
+        dialog.add_response("use", tr("Use Scanner"));
+        dialog.set_response_appearance("use", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("use"));
+        dialog.set_close_response("cancel");
+        let weak = self.downgrade();
+        dialog.connect_response(Some("use"), move |_, _| {
+            let Some(win) = weak.upgrade().filter(|w| !w.imp().busy.get()) else { return };
+            let Some(scanner) = devices.get(picker.selected() as usize) else { return };
+            win.use_scanner(scanner);
+            if recommended.is_active()
+                && let Some(dpi) = scanner.recommended_dpi
+            {
+                win.set_scan_dpi(dpi);
+                win.fill_resolutions();
+            }
+        });
+        dialog.present();
+    }
     /// The resolution for the next final scan: the roll's, else the session's.
     pub fn scan_dpi(&self) -> u32 {
-        self.imp().roll.borrow().as_ref().and_then(|r| r.settings.resolution_dpi).unwrap_or_else(|| self.imp().scan_dpi.get())
+        let requested = self.imp().roll.borrow().as_ref().and_then(|r| r.settings.resolution_dpi).unwrap_or_else(|| self.imp().scan_dpi.get());
+        super::guided_ui::fit_dpi(&self.imp().device_resolutions.borrow(), requested)
     }
 
     /// Kodachrome's dyes block infrared as the picture does, so its infrared
@@ -56,7 +152,8 @@ impl Window {
     /// Whether the next final scan also captures infrared: the scanner can,
     /// the film lets infrared through, and the roll (else the session) wants it.
     pub fn scan_with_ir(&self) -> bool {
-        self.imp().device_ir.get() && !self.film_blocks_ir() && self.imp().roll.borrow().as_ref().and_then(|r| r.settings.with_ir).unwrap_or_else(|| self.imp().with_ir.get())
+        let blocked = self.imp().scan_target.get().map_or_else(|| self.film_blocks_ir(), |i| self.effective_params(i).image_type == nv_process::params::ImageType::Kodachrome);
+        self.imp().device_ir.get() && !blocked && self.imp().roll.borrow().as_ref().and_then(|r| r.settings.with_ir).unwrap_or_else(|| self.imp().with_ir.get())
     }
 
     /// How the next final scan is made up of passes: the roll's choice, else the
@@ -112,11 +209,11 @@ impl Window {
         samples.set_sensitive(!too_big);
         me.set_sensitive(!too_big);
         samples.set_subtitle(&if too_big {
-            format!("Several passes are limited to {MAX_PASSES_DPI} dpi and below; this resolution scans once")
+            tr_format!("Several passes are limited to {MAX_PASSES_DPI} dpi and below; this resolution scans once", MAX_PASSES_DPI = MAX_PASSES_DPI)
         } else if plan.total_scans() > 1 {
-            format!("{} scans of the frame in all, lined up and merged", plan.total_scans())
+            tr_format!("{} scans of the frame in all, lined up and merged", plan.total_scans())
         } else {
-            "Scans averaged to lower the noise (4 samples halve it); each is a full scan".to_owned()
+            tr("Scans averaged to lower the noise (4 samples halve it); each is a full scan").to_owned()
         });
     }
 
@@ -128,23 +225,23 @@ impl Window {
     /// The inspector page: resolution, and what it costs in pixels and bytes.
     pub(super) fn build_scan_page(&self) -> gtk::ScrolledWindow {
         let page = adw::PreferencesPage::new();
-        let group = adw::PreferencesGroup::builder().title("Resolution").description("Used for the final scan. The preview is always quick and small.").build();
-        let row = adw::ComboRow::builder().title("Scan Resolution").build();
-        let size = adw::ActionRow::builder().title("File Size").subtitle("").build();
+        let group = adw::PreferencesGroup::builder().title(tr("Resolution")).description(tr("Used for the final scan. The preview is always quick and small.")).build();
+        let row = adw::ComboRow::builder().title(tr("Scan Resolution")).build();
+        let size = adw::ActionRow::builder().title(tr("File Size")).subtitle("").build();
         size.add_css_class("property");
         group.add(&row);
         let ir = adw::SwitchRow::builder()
-            .title("Capture Infrared")
-            .subtitle("For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared.")
+            .title(tr("Capture Infrared"))
+            .subtitle(tr("For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared."))
             .active(true)
             .visible(false)
             .build();
         group.add(&ir);
-        let samples = adw::SpinRow::builder().title("Samples").adjustment(&gtk::Adjustment::new(1.0, 1.0, nv_acquire::passes::MAX_SAMPLES as f64, 1.0, 1.0, 0.0)).build();
-        let me = adw::SwitchRow::builder().title("Multi-Exposure").subtitle("Adds a longer exposure for cleaner shadows in dense film").visible(false).build();
+        let samples = adw::SpinRow::builder().title(tr("Samples")).adjustment(&gtk::Adjustment::new(1.0, 1.0, nv_acquire::passes::MAX_SAMPLES as f64, 1.0, 1.0, 0.0)).build();
+        let me = adw::SwitchRow::builder().title(tr("Multi-Exposure")).subtitle(tr("Adds a longer exposure for cleaner shadows in dense film")).visible(false).build();
         let long = adw::SpinRow::builder()
-            .title("Long Exposure")
-            .subtitle("Times the normal exposure")
+            .title(tr("Long Exposure"))
+            .subtitle(tr("Times the normal exposure"))
             .digits(1)
             .visible(false)
             .adjustment(&gtk::Adjustment::new(2.5, 1.5, 4.0, 0.1, 0.5, 0.0))
@@ -250,22 +347,22 @@ impl Window {
             self.imp().updating_ui.set(was_updating);
             r.set_sensitive(!blocked);
             r.set_subtitle(if blocked {
-                "Not used for Kodachrome: its dyes block infrared, so the plane cannot show dust. Use software dust removal."
+                tr("Not used for Kodachrome: its dyes block infrared, so the plane cannot show dust. Use software dust removal.")
             } else {
-                "For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared."
+                tr("For dust and scratch removal. Adds a second pass; silver black and white film blocks infrared.")
             });
         }
         let Some(row) = self.imp().scan_size_row.borrow().clone() else { return };
         let Some(window) = self.imp().film_window_mm.get() else {
-            row.set_subtitle("Connect a scanner to see the size");
+            row.set_subtitle(tr("Connect a scanner to see the size"));
             return;
         };
         let (w, h, bytes) = scan_size(window, self.frame_rect(), self.scan_dpi());
         if self.scan_with_ir() {
             // The infrared plane is one more sample per pixel.
-            row.set_subtitle(&format!("{w} × {h} px, {} as 16-bit colour and infrared", human_bytes(bytes / 3 * 4)));
+            row.set_subtitle(&tr_format!("{w} × {h} px, {} as 16-bit colour and infrared", human_bytes(bytes / 3 * 4), w = w, h = h));
         } else {
-            row.set_subtitle(&format!("{w} × {h} px, {} as 16-bit colour", human_bytes(bytes)));
+            row.set_subtitle(&tr_format!("{w} × {h} px, {} as 16-bit colour", human_bytes(bytes), w = w, h = h));
         }
     }
 

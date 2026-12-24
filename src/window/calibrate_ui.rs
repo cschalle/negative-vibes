@@ -2,6 +2,7 @@
 //! values become an input profile for the scanner, built by ArgyllCMS. Slides
 //! then use it for their colour.
 
+use crate::i18n::tr;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -13,7 +14,7 @@ use super::Window;
 
 fn file_row(title: &str, subtitle: &str) -> (adw::ActionRow, gtk::Button) {
     let row = adw::ActionRow::builder().title(title).subtitle(subtitle).build();
-    let b = gtk::Button::builder().label("Choose…").valign(gtk::Align::Center).build();
+    let b = gtk::Button::builder().label(tr("Choose…")).valign(gtk::Align::Center).build();
     row.add_suffix(&b);
     (row, b)
 }
@@ -41,7 +42,7 @@ impl Window {
     /// The dialog, with `scan` already chosen (a scan of the target just made), else the open frame's.
     pub(super) fn open_calibrate_dialog_with(&self, scan: Option<PathBuf>) {
         if !nv_calibrate::available() {
-            self.show_toast("Calibration needs ArgyllCMS (scanin, colprof); install it first");
+            self.show_toast(tr("Calibration needs ArgyllCMS (scanin, colprof); install it first"));
             return;
         }
         let just_scanned = scan.is_some();
@@ -50,38 +51,41 @@ impl Window {
         let chart: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(nv_calibrate::default_chart()));
 
         let scan_subtitle = match scan.borrow().as_ref() {
-            Some(p) if just_scanned => format!("Scanned just now: {}", glib::markup_escape_text(&p.display().to_string())),
-            Some(p) => format!("The open frame: {}", glib::markup_escape_text(&p.display().to_string())),
-            None => "Put the target slide in the scanner and press Scan Now, or choose a scan you made earlier".to_owned(),
+            Some(p) if just_scanned => tr_format!("Scanned just now: {}", glib::markup_escape_text(&p.display().to_string())),
+            Some(p) => tr_format!("The open frame: {}", glib::markup_escape_text(&p.display().to_string())),
+            None => tr("Put the target slide in the scanner and press Scan Now, or choose a scan you made earlier").to_owned(),
         };
-        let (scan_row, scan_btn) = file_row("Scan of the Target", &scan_subtitle);
-        scan_btn.set_label("Choose File…");
-        let scan_now = gtk::Button::builder().label("Scan Now").valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
+        let (scan_row, scan_btn) = file_row(tr("Scan of the Target"), &scan_subtitle);
+        scan_btn.set_label(tr("Choose File…"));
+        let scan_now = gtk::Button::builder().label(tr("Scan Now")).valign(gtk::Align::Center).css_classes(["suggested-action"]).build();
         scan_row.add_suffix(&scan_now);
         scan_now.set_sensitive(self.device_ready() && !self.imp().busy.get());
         if !scan_now.is_sensitive() {
-            scan_now.set_tooltip_text(Some("No scanner is ready"));
+            scan_now.set_tooltip_text(Some(tr("No scanner is ready")));
         }
         let (ref_row, ref_btn) = file_row(
-            "Target Data",
-            "Not part of this application: the maker of the target publishes it. For a GWB Colour Card slide, press Get Data and download their ZIP of IT8 files, then choose it here (or the single .txt file for your batch).",
+            tr("Target Data"),
+            tr(
+                "Not part of this application: the maker of the target publishes it. For a GWB Colour Card slide, press Get Data and download their ZIP of IT8 files, then choose it here (or the single .txt file for your batch).",
+            ),
         );
-        ref_btn.set_label("Choose…");
-        let get_data = gtk::Button::builder().label("Get Data…").valign(gtk::Align::Center).tooltip_text("Opens the maker's page in your browser").build();
+        ref_btn.set_label(tr("Choose…"));
+        let get_data = gtk::Button::builder().label(tr("Get Data…")).valign(gtk::Align::Center).tooltip_text(tr("Opens the maker's page in your browser")).build();
         ref_row.add_suffix(&get_data);
-        let batch_row = adw::EntryRow::builder().title("Batch Code Printed on the Slide (like T100926)").visible(false).build();
-        let suggest = gtk::Button::builder().label("Most Likely").valign(gtk::Align::Center).sensitive(false).tooltip_text("Works out which batch the scan matches best").build();
+        let batch_row = adw::EntryRow::builder().title(tr("Batch Code Printed on the Slide (like T100926)")).visible(false).build();
+        let suggest =
+            gtk::Button::builder().label(tr("Most Likely")).valign(gtk::Align::Center).sensitive(false).tooltip_text(tr("Works out which batch the scan matches best")).build();
         batch_row.add_suffix(&suggest);
         let suggestion: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
         let batches: Rc<RefCell<Vec<nv_calibrate::batch::Candidate>>> = Rc::new(RefCell::new(Vec::new()));
         // The scan, shown so that the batch printed on the target can be read off it.
         let preview_pic = gtk::Picture::builder().content_fit(gtk::ContentFit::Contain).height_request(300).can_shrink(true).build();
         let preview_buf: Rc<RefCell<Option<(u32, u32, Vec<u8>)>>> = Rc::new(RefCell::new(None));
-        let rotate = gtk::Button::builder().icon_name("object-rotate-right-symbolic").tooltip_text("Turn the picture").valign(gtk::Align::Center).build();
+        let rotate = gtk::Button::builder().icon_name("object-rotate-right-symbolic").tooltip_text(tr("Turn the picture")).valign(gtk::Align::Center).build();
         rotate.add_css_class("flat");
         let preview_group = adw::PreferencesGroup::builder()
-            .title("The Scan")
-            .description("The batch code is printed on the slide, small. Turn the picture until you can read it.")
+            .title(tr("The Scan"))
+            .description(tr("The batch code is printed on the slide, small. Turn the picture until you can read it."))
             .visible(false)
             .build();
         preview_group.set_header_suffix(Some(&rotate));
@@ -119,11 +123,11 @@ impl Window {
             });
         }
         let (chart_row, chart_btn) =
-            file_row("Chart Layout", &chart.borrow().as_ref().map_or("Choose a .cht file".into(), |p| glib::markup_escape_text(&p.display().to_string()).to_string()));
-        let name = adw::EntryRow::builder().title("Profile Name").text("scanner-it8").build();
+            file_row(tr("Chart Layout"), &chart.borrow().as_ref().map_or(tr("Choose a .cht file").into(), |p| glib::markup_escape_text(&p.display().to_string()).to_string()));
+        let name = adw::EntryRow::builder().title(tr("Profile Name")).text("scanner-it8").build();
         let status = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["dim-label"]).margin_top(6).build();
 
-        let dialog = adw::Window::builder().transient_for(self).modal(true).title("Calibrate with IT8 Target").default_width(560).default_height(760).build();
+        let dialog = adw::Window::builder().transient_for(self).modal(true).title(tr("Calibrate with IT8 Target")).default_width(560).default_height(760).build();
         type OnPick = Rc<dyn Fn(&std::path::Path)>;
         let pick = |row: adw::ActionRow,
                     btn: gtk::Button,
@@ -142,7 +146,7 @@ impl Window {
                         filter.add_pattern(pat);
                     }
                     let all = gtk::FileFilter::new();
-                    all.set_name(Some("All files"));
+                    all.set_name(Some(tr("All files")));
                     all.add_pattern("*");
                     let list = gio::ListStore::new::<gtk::FileFilter>();
                     list.append(&filter);
@@ -180,7 +184,7 @@ impl Window {
                     if let Ok(Ok(ranked)) = gio::spawn_blocking(move || nv_calibrate::batch::rank(&job, &candidates)).await
                         && let Some(best) = ranked.first()
                     {
-                        suggest.set_label(&format!("Use {}", best.name));
+                        suggest.set_label(&tr_format!("Use {}", best.name));
                         suggest.set_sensitive(true);
                         *suggestion.borrow_mut() = Some(best.name.clone());
                     }
@@ -206,7 +210,7 @@ impl Window {
                 }
                 match nv_calibrate::batch::find_batch(&batches.borrow(), &typed) {
                     Some(c) => {
-                        status.set_label(&format!("Found batch {} in that file.", c.name));
+                        status.set_label(&tr_format!("Found batch {} in that file.", c.name));
                         let current = name.text();
                         if current == "scanner-it8" || current.starts_with("it8-") {
                             name.set_text(&format!("it8-{}", c.name));
@@ -214,7 +218,7 @@ impl Window {
                     }
                     None => {
                         row.add_css_class("error");
-                        status.set_label(&format!("There is no batch {} in that file. Check the code printed on the slide.", typed.trim()));
+                        status.set_label(&tr_format!("There is no batch {} in that file. Check the code printed on the slide.", typed.trim()));
                     }
                 }
             });
@@ -226,13 +230,13 @@ impl Window {
                 if is_zip(p) {
                     match std::fs::read(p).map_err(|e| e.to_string()).and_then(|b| nv_calibrate::batch::candidates_from_zip(&b).map_err(|e| e.to_string())) {
                         Ok(found) => {
-                            status.set_label(&format!("{} batches in that file. Type the code printed on the slide: it is in the picture above.", found.len()));
+                            status.set_label(&tr_format!("{} batches in that file. Type the code printed on the slide: it is in the picture above.", found.len()));
                             *batches.borrow_mut() = found;
                             refresh();
                         }
                         Err(e) => {
                             batch_row.set_visible(false);
-                            status.set_label(&format!("That file could not be used: {e}"));
+                            status.set_label(&tr_format!("That file could not be used: {e}", e = e));
                         }
                     }
                 } else if let Some(stem) = p.file_stem().and_then(|s| s.to_str()).filter(|s| !s.is_empty() && !s.contains(['/', '\\'])) {
@@ -259,17 +263,17 @@ impl Window {
             *reference.borrow_mut() = Some(found.clone());
             on_reference(&found);
         }
-        pick(scan_row.clone(), scan_btn, scan.clone(), dialog.clone(), "Scan of the Target", None, Some(on_scan));
+        pick(scan_row.clone(), scan_btn, scan.clone(), dialog.clone(), tr("Scan of the Target"), None, Some(on_scan));
         pick(
             ref_row.clone(),
             ref_btn,
             reference.clone(),
             dialog.clone(),
-            "Target Data",
-            Some(("Target data (.zip, .txt, .it8)", &["*.zip", "*.ZIP", "*.txt", "*.TXT", "*.it8", "*.IT8"])),
+            tr("Target Data"),
+            Some((tr("Target data (.zip, .txt, .it8)"), &["*.zip", "*.ZIP", "*.txt", "*.TXT", "*.it8", "*.IT8"])),
             Some(on_reference),
         );
-        pick(chart_row.clone(), chart_btn, chart.clone(), dialog.clone(), "Chart Layout", Some(("Chart layouts (.cht)", &["*.cht"])), None);
+        pick(chart_row.clone(), chart_btn, chart.clone(), dialog.clone(), tr("Chart Layout"), Some((tr("Chart layouts (.cht)"), &["*.cht"])), None);
 
         {
             let (weak, dialog) = (self.downgrade(), dialog.clone());
@@ -289,7 +293,7 @@ impl Window {
         }
 
         let scan_group = adw::PreferencesGroup::builder()
-            .description("Put the IT8 slide in the scanner and press Scan Now, or choose a scan of it you made earlier. The profile is used for slides, and is applied to this frame when it is built.")
+            .description(tr("Put the IT8 slide in the scanner and press Scan Now, or choose a scan of it you made earlier. The profile is used for slides, and is applied to this frame when it is built."))
             .build();
         scan_group.add(&scan_row);
         let data_group = adw::PreferencesGroup::new();
@@ -304,8 +308,8 @@ impl Window {
         result_group.add(&status);
         page.add(&result_group);
 
-        let cancel = gtk::Button::builder().label("Close").build();
-        let build = gtk::Button::builder().label("Build Profile").css_classes(["suggested-action"]).build();
+        let cancel = gtk::Button::builder().label(tr("Close")).build();
+        let build = gtk::Button::builder().label(tr("Build Profile")).css_classes(["suggested-action"]).build();
         let header = adw::HeaderBar::builder().show_end_title_buttons(false).show_start_title_buttons(false).build();
         header.pack_start(&cancel);
         header.pack_end(&build);
@@ -334,14 +338,14 @@ impl Window {
         let (build_btn, status2, batch_row, done_btn) = (build.clone(), status.clone(), batch_row.clone(), cancel.clone());
         build.connect_clicked(move |_| {
             let (Some(scan), Some(reference), Some(chart)) = (scan.borrow().clone(), reference.borrow().clone(), chart.borrow().clone()) else {
-                status2.set_label("Choose the scan, the target data and the chart layout first.");
+                status2.set_label(tr("Choose the scan, the target data and the chart layout first."));
                 return;
             };
             let zip = reference.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip"));
             let batch = if zip {
                 let typed = batch_row.text().trim().to_owned();
                 if typed.is_empty() {
-                    status2.set_label("Type the batch code printed on the slide first: the ZIP has the data for every batch.");
+                    status2.set_label(tr("Type the batch code printed on the slide first: the ZIP has the data for every batch."));
                     return;
                 }
                 Some(typed)
@@ -350,8 +354,8 @@ impl Window {
             };
             let job = nv_calibrate::Job { scan, chart, reference, out_dir: nv_calibrate::profiles_dir(), name: name.text().to_string(), corners: None };
             build_btn.set_sensitive(false);
-            build_btn.set_label("Building…");
-            status2.set_label("Finding the patches and building the profile…");
+            build_btn.set_label(tr("Building…"));
+            status2.set_label(tr("Finding the patches and building the profile…"));
             let (weak, status, build_btn, done_btn) = (weak.clone(), status2.clone(), build_btn.clone(), done_btn.clone());
             glib::MainContext::default().spawn_local(async move {
                 let result = gio::spawn_blocking(move || match batch {
@@ -360,34 +364,34 @@ impl Window {
                 })
                 .await;
                 build_btn.set_sensitive(true);
-                build_btn.set_label("Build Profile");
+                build_btn.set_label(tr("Build Profile"));
                 match result {
                     Ok(Ok(out)) => {
-                        let fmt = |v: Option<f64>| v.map_or("unknown".into(), |e| format!("{e:.1}"));
+                        let fmt = |v: Option<f64>| v.map_or(tr("unknown").into(), |e| format!("{e:.1}"));
                         let verdict = match out.quality() {
-                            nv_calibrate::Quality::Good => "A good fit.",
-                            nv_calibrate::Quality::Fair => "A fair fit. Check the data file is the one for this slide's batch.",
-                            nv_calibrate::Quality::Poor => "A poor fit: the data file probably is not the one for this slide, or the scan is not of the whole target.",
+                            nv_calibrate::Quality::Good => tr("A good fit."),
+                            nv_calibrate::Quality::Fair => tr("A fair fit. Check the data file is the one for this slide's batch."),
+                            nv_calibrate::Quality::Poor => tr("A poor fit: the data file probably is not the one for this slide, or the scan is not of the whole target."),
                             nv_calibrate::Quality::Unknown => "",
                         };
-                        status.set_label(&format!(
+                        status.set_label(&tr_format!(
                             "Built {} and applied it to this frame.\n{verdict}\nAverage error {} ΔE, worst patch {} (CIE76, lower is better; about 3 or under is good for a profile of this kind).",
                             out.input.name,
                             fmt(out.average_error),
                             fmt(out.peak_error),
-                        ));
+                         verdict = verdict));
                         if let Some(win) = weak.upgrade() {
                             win.use_scanner_profile(&out.input.name);
                         }
-                        build_btn.set_label("Build Again");
-                        done_btn.set_label("Done");
+                        build_btn.set_label(tr("Build Again"));
+                        done_btn.set_label(tr("Done"));
                         done_btn.add_css_class("suggested-action");
                     }
                     Ok(Err(e)) => {
                         let hint = e.hint().map(|h| format!("\n{h}")).unwrap_or_default();
-                        status.set_label(&format!("Calibration failed: {e}{hint}"));
+                        status.set_label(&tr_format!("Calibration failed: {e}{hint}", e = e, hint = hint));
                     }
-                    Err(_) => status.set_label("Calibration stopped unexpectedly."),
+                    Err(_) => status.set_label(tr("Calibration stopped unexpectedly.")),
                 }
             });
         });
@@ -397,11 +401,11 @@ impl Window {
     /// Preview the slide in the scanner and scan it, raw; the dialog opens again when the scan is saved.
     fn begin_calibration_scan(&self) {
         if self.imp().busy.get() || !self.device_ready() {
-            self.show_toast("The scanner is not ready");
+            self.show_toast(tr("The scanner is not ready"));
             return;
         }
         self.imp().calibrate_after_scan.set(true);
-        self.show_toast("Previewing the target, then scanning it");
+        self.show_toast(tr("Previewing the target, then scanning it"));
         self.start_preview();
     }
 
@@ -429,7 +433,7 @@ impl Window {
     pub(super) fn refresh_profile_list(&self) {
         let Some(row) = self.imp().scanner_profile_row.borrow().clone() else { return };
         let keep = self.imp().proc_params.borrow().as_ref().and_then(|p| p.input.as_ref().map(|i| i.name.clone()));
-        let mut names = vec!["None".to_owned()];
+        let mut names = vec![tr("None").to_owned()];
         names.extend(nv_calibrate::list_profiles());
         let refs: Vec<&str> = names.iter().map(String::as_str).collect();
         self.imp().updating_ui.set(true);

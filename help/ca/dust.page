@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="dust" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Tria la detecció per infraroigs o per programari.</desc>
+  </info>
+  <title>Pols i ratllades</title>
+  <p>A <gui>Escàner</gui> activa <gui>Captura els infraroigs</gui> abans de digitalitzar si el controlador ho permet. Després obre <gui>Detall</gui> i revisa les marques abans d’aplicar la correcció.</p>
+  <p>Per a pel·lícula de plata, Kodachrome o un fitxer sense canal infraroig, fes servir la detecció per programari. Comença amb poca sensibilitat per conservar la textura. Al menú inferior pots protegir un detall, reparar una brossa o retirar una màscara.</p>
+</page>

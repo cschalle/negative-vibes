@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="google-photos" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Configura la pujada opcional a una biblioteca de Google.</desc>
+  </info>
+  <title>Google Fotos</title>
+  <p>A <gui>Preferències</gui> obre Google Fotos i inicia sessió si vols afegir fotos a la biblioteca. Si la compilació no té cap client OAuth instal·lat, introdueix les dades del teu propi client d’escriptori. Les credencials i els permisos de Google són independents de l’Immich.</p>
+  <p>Comprova les opcions de pujada i de creació de l’àlbum a <gui>Exporta</gui>. Pots mantenir només la còpia local desactivant l’enviament. L’estat de la pujada es mostra al costat del fitxer a la cua.</p>
+</page>

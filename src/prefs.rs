@@ -2,6 +2,7 @@
 //! the user's config folder, so they work without an installed GSettings
 //! schema (a development build has none).
 
+use crate::i18n::tr;
 use std::path::{Path, PathBuf};
 
 use nv_export::ExportSettings;
@@ -25,9 +26,9 @@ impl Appearance {
 
     pub fn label(self) -> &'static str {
         match self {
-            Appearance::System => "Follow System",
-            Appearance::Light => "Light",
-            Appearance::Dark => "Dark",
+            Appearance::System => tr("Follow System"),
+            Appearance::Light => tr("Light style"),
+            Appearance::Dark => tr("Dark style"),
         }
     }
 
@@ -50,6 +51,7 @@ impl Appearance {
 pub struct Prefs {
     /// Light, dark, or whatever the system uses.
     pub appearance: Appearance,
+    pub language: String,
     /// Export settings a new roll starts with.
     pub export: ExportSettings,
     /// Scan resolution a new roll starts with.
@@ -77,6 +79,7 @@ pub struct Prefs {
     /// A scanner (IT8) profile new rolls start with.
     pub scanner_profile: Option<String>,
     /// A Google OAuth client to sign in with, instead of the one built into this copy.
+    pub immich_server: String,
     pub google_client_id: String,
     pub google_client_secret: String,
 }
@@ -97,10 +100,11 @@ impl Default for Prefs {
     fn default() -> Self {
         Self {
             appearance: Appearance::System,
+            language: String::new(),
             export: ExportSettings::default(),
             scan_dpi: DEFAULT_DPI,
             mark_colour: [1.0, 0.0, 1.0],
-            guided_on_start: true,
+            guided_on_start: false,
             open_after_export: false,
             auto_preview: false,
             completion_sound: false,
@@ -111,6 +115,7 @@ impl Default for Prefs {
             ir_align_limit: 20,
             pass_align_limit: 20,
             scanner_profile: None,
+            immich_server: String::new(),
             google_client_id: String::new(),
             google_client_secret: String::new(),
         }

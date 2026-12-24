@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="metadata" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Guarda fechas incompletas, lugares y datos del equipo por carrete o por selección.</desc>
+  </info>
+  <title>Metadatos y ubicación</title>
+  <p>Pulsa <key>Ctrl+I</key> para el carrete. Para un grupo, selecciónalo y abre <gui>Metadatos…</gui> con el botón derecho. Verifica <gui>Aplicar a</gui> antes de editar. Los valores diferentes aparecen vacíos. Solo se modifican los campos que cambias.</p>
+  <p>Indica título, descripción, autor, palabras clave, cámara, objetivo y película. El escáner se registra en la captura y puedes sustituir su nombre. Escribe 1987, 1987/06 o 1987-06-15. XMP conserva la precisión. EXIF y la cronología de Immich requieren una fecha completa. Si falta la hora se usa el mediodía.</p>
+  <p>Escribe un lugar y, si quieres, pega 41.98, 2.82 o un enlace de OpenStreetMap con un marcador. También se aceptan comas decimales separadas por punto y coma. Las coordenadas se extraen en el equipo. Activa <gui>Incluir ubicación al exportar</gui> para compartir esos campos.</p>
+  <p>El carrete mantiene los lugares que ya has usado. <gui>Actualizar también los valores individuales</gui> sustituye las excepciones de los campos cambiados. <gui>Volver a los valores del carrete</gui> elimina todas las excepciones de la selección. Pulsa <gui>Aplicar</gui>.</p>
+  <p>Si la selección combina lugares o permisos distintos, <gui>Ubicación al exportar</gui> permite conservar la opción de cada foto, omitirla en todas o incluirla en todas. Elegir un lugar guardado reemplaza la dirección y las coordenadas. Revisa si quieres compartirlo. <gui>Borrar ubicación</gui> conserva los demás metadatos.</p>
+  <p>En <gui>Exportar</gui> puedes omitir todas las ubicaciones una vez. Revisa también lo que hayas escrito en títulos y descripciones y los nombres de archivo. Esos textos son independientes de los campos de ubicación.</p>
+</page>

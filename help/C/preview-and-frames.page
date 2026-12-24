@@ -7,6 +7,7 @@
     <desc>Find the frames, and scan strips one frame at a time.</desc>
   </info>
   <title>Preview the film and choose the frames</title>
+  <p>Use Ctrl-click to select individual frames or Shift-click for a range. Right-click a thumbnail or press Shift+F10 to rotate, duplicate, rate, export or edit metadata for the selection. Adjustments to several frames affect only the controls you change. Brush strokes stay on one picture. Use Ctrl+Z before changing the selection to undo a group edit.</p>
   <p>A preview is a quick, small scan of the whole scanning window. You use it to see the film and to say which part of it to scan at full quality.</p>
   <section id="preview"><title>Making a preview</title>
     <p>Press <gui>Preview</gui> in the header bar (or <keyseq><key>Ctrl</key><key>R</key></keyseq>). While the scanner works, the button becomes <gui>Stop</gui>. The preview resolution can be changed in <guiseq><gui>Preferences</gui><gui>Scanning</gui></guiseq>.</p>

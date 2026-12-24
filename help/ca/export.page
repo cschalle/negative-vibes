@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="export" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="output"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Desa una còpia per compartir o un màster d’arxiu.</desc>
+  </info>
+  <title>Exportar fitxers</title>
+  <p>Prem <key>Ctrl+E</key> i tria la selecció o tots els fotogrames escanejats. Comprova la carpeta, el nom d’exemple, la mida i el format. Una vista prèvia necessita un escaneig definitiu abans d’exportar-la.</p>
+  <p>El JPEG serveix per compartir. El TIFF i el PNG permeten conservar més profunditat. El DNG lineal desa la captura per tornar-la a revelar. Per conservar tota la feina desa també la carpeta .nvroll.</p>
+  <p>Tria si vols incloure metadades i si vols amagar totes les ubicacions en aquesta exportació. La cua et permet continuar treballant i consultar el resultat. Espera que acabi abans de tancar.</p>
+</page>

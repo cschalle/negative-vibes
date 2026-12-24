@@ -7,6 +7,7 @@
     <desc>Resolution, infrared, noise reduction and scanning many frames.</desc>
   </info>
   <title>Choose scan settings and scan</title>
+  <p>Choose Scanner lists available devices, resolutions and infrared support. The original OpticFilm 8200i uses the Genesys backend. Keep the film still during the separate infrared pass when available. You can edit other frames while the current one is being scanned and saved. Its destination is reserved from the start.</p>
   <p>The <gui>Scan</gui> page of the inspector (open it with the button at the right of the header bar, or <keyseq><key>Shift</key><key>F9</key></keyseq>) sets how the next scan is made. The page shows the size of the picture and of the file the scan will make.</p>
   <terms>
     <item><title><gui>Scan Resolution</gui></title><p>How many pixels the scanner makes per inch. More pixels show more of the film, take longer and make larger files. Slides and negatives of 35 mm are usually scanned at 3600 to 7200 ppi for archiving, and at 1200 to 2400 for sharing.</p></item>

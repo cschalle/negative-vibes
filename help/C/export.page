@@ -7,6 +7,7 @@
     <desc>Make TIFF, JPEG, PNG and DNG files from your scans.</desc>
   </info>
   <title>Export pictures</title>
+  <p>You can send this batch to <link xref="immich">Immich</link> and exclude all locations, without changing the saved places in the roll.</p>
   <p>Press <gui>Export</gui> (<keyseq><key>Ctrl</key><key>E</key></keyseq>) to make pictures from the scans. The scan is developed again every time, so you can export the same frame with different settings as often as you like.</p>
   <terms>
     <item><title><gui>Preset</gui></title><p>Settings for a purpose: <gui>Archive</gui>, <gui>Share</gui>, <gui>Print</gui> or <gui>Google Photos</gui>.</p></item>

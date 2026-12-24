@@ -1471,6 +1471,7 @@ dependencies = [
  "nv-film",
  "nv-gphotos",
  "nv-image",
+ "nv-immich",
  "nv-process",
  "nv-store",
  "oo7",

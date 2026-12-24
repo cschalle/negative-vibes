@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="troubleshooting" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="reference"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Revisa la connexió, la selecció, els infraroigs i els permisos.</desc>
+  </info>
+  <title>Resoldre problemes</title>
+  <p>Si falta l’escàner, comprova el cable i tanca els altres programes que facin servir el dispositiu. Torna’l a triar des del menú. El paquet estàndard fa servir el SANE i l’edició experimental necessita un portal d’escàner compatible.</p>
+  <p>Si no apareix el botó per escanejar, obre la vista prèvia d’un fotograma. Per escanejar-ne un de nou, avança la pel·lícula abans de tornar a prémer <gui>Vista prèvia</gui>. No moguis la tira entre les passades d’una mateixa captura.</p>
+  <p>Si no hi ha infraroigs, comprova el controlador i el tipus de pel·lícula. Si falla un enviament a l’Immich, conserva l’exportació local i revisa l’URL, el certificat i els permisos de la clau. Per tornar a una feina anterior, obre’n la carpeta .nvroll amb <key>Ctrl+O</key>.</p>
+</page>

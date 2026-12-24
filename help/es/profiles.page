@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="profiles" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Distingue la emulsión del dispositivo que la lee.</desc>
+  </info>
+  <title>Perfiles de película y de escáner</title>
+  <p>El menú principal permite crear, importar y exportar perfiles de película. Para crear uno, trabaja con una captura que incluya el borde sin exponer y anota la emulsión usada. Elige un perfil desde <gui>Conversión</gui>.</p>
+  <p>La calibración IT8 necesita una diapositiva de referencia y los datos de su lote. Abre la acción de calibración del menú, selecciona el escaneo y el fichero de referencia y comprueba el código impreso. El perfil resultante se aplica a la entrada del escáner.</p>
+</page>

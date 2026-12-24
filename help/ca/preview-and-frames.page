@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="preview-and-frames" xml:lang="ca">
+  <info>
+    <link type="guide" xref="index" group="scan"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Selecciona, gira, duplica i revela diverses fotos alhora.</desc>
+  </info>
+  <title>Organitzar els fotogrames</title>
+  <p>Prem <key>F9</key> si no veus la llista de l’esquerra. Fes clic per obrir una foto. Mantén premuda la tecla <key>Ctrl</key> en clicar-ne d’altres per afegir-les o treure-les. Amb <gui>Maj</gui> pots triar un interval. El recompte sobre la llista indica a quantes fotos afecta l’edició.</p>
+  <p>El botó dret o <key>Maj+F10</key> obre les accions de la selecció. Pots girar, capgirar, duplicar, marcar, canviar metadades o exportar. Amb una sola foto, prem <key>F2</key> per canviar-ne el nom. Un duplicat té ajustos independents i comparteix l’original fins que es torna a escanejar.</p>
+  <p>Amb diverses fotos, l’inspector treballa sobre <gui>Selecció</gui>. Només s’apliquen els paràmetres que modifiques. Les pinzellades es queden a la foto que estàs veient. Per desfer l’últim canvi conjunt, prem <key>Ctrl+Z</key> abans de canviar la selecció.</p>
+  <p>En una vista prèvia amb diverses fotos, prem <gui>Detecta els fotogrames</gui> i revisa els rectangles. Arrossega les vores per ajustar-los. El botó dret sobre la imatge torna a seleccionar tota l’àrea d’escaneig.</p>
+</page>

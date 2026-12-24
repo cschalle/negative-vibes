@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="shortcuts" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="reference"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Acciones frecuentes para escanear y editar.</desc>
+  </info>
+  <title>Atajos de teclado</title>
+  <p><key>Ctrl+N</key> crea un carrete. <key>Ctrl+O</key> abre otro. <key>F9</key> muestra los fotogramas y <key>Mayús+F9</key> abre el inspector.</p>
+  <p><key>Ctrl+R</key> inicia una vista previa. <key>Ctrl+Intro</key> escanea la selección. <key>Ctrl+Mayús+Intro</key> inicia el lote. <key>Ctrl+Mayús+F</key> detecta fotogramas.</p>
+  <p>En la lista, <key>Ctrl+clic</key> cambia la selección, <key>Mayús+clic</key> selecciona un intervalo y <key>Mayús+F10</key> abre el menú. <key>F2</key> cambia el nombre. <key>Ctrl+D</key> duplica. <key>Supr</key> solicita confirmación para borrar.</p>
+  <p><key>Ctrl+←</key> y <key>Ctrl+→</key> giran. <key>Ctrl+Z</key> deshace y <key>Ctrl+Y</key> rehace. <key>Ctrl+0</key> ajusta la imagen. <key>Ctrl+1</key> muestra los píxeles reales. <key>Ctrl+I</key> abre los metadatos y <key>Ctrl+E</key> la exportación.</p>
+</page>

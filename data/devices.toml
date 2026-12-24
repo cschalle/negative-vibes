@@ -7,8 +7,8 @@
 #   $XDG_CONFIG_HOME/negative-vibes/devices.toml
 #
 # Fields (all optional unless noted):
-#   match.backend  — regex matched against the SANE backend name
-#   match.model    — regex matched against SANE model string (case-insensitive)
+#   match.backend  — case-insensitive substring of the SANE backend name
+#   match.model    — case-insensitive substring of the SANE model
 #   film-window-mm — [width, height] of the scanner's film window in mm
 #   holder         — "manual-advance" or "multi-frame"
 #   optical-dpi    — list of native optical resolutions
@@ -19,6 +19,16 @@
 #   neutralise     — map of option names to disable before scanning (false = set to 0/off)
 #   preview-dpi    — fastest useful preview resolution
 #   streaming-progress — true if sane_read delivers data during the scan (real progress bar)
+
+# The original USB 07b3:130d (GL845) uses the stock genesys backend.
+# Only enable a second IR pass when the driver actually lists that source.
+# The newer GL128 can also appear under genesys as “8200i SE”, with other steps.
+[[device]]
+match = { backend = "genesys", model = "OpticFilm 8200i" }
+holder = "manual-advance"
+recommended-dpi = 3600
+preview-dpi = 900
+optical-dpi = [900, 1800, 3600, 7200]
 
 [[device]]
 match = { backend = "plustek8200i", model = "OpticFilm 8200i" }

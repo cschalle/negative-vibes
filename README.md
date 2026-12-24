@@ -7,21 +7,25 @@ The scan is kept exactly as the scanner delivered it (16-bit, linear, with the i
 plane when the scanner has one). Everything else is a stack of settings applied on top, so
 you can change your mind about the look at any time and export again.
 
+## Working with a roll
+
+Use **Ctrl+N** to save the current roll and start an empty one. Rename it with the pencil in the sidebar. **Ctrl+O** reopens a saved `.nvroll` folder.
+
+Select frames with Ctrl or Shift and right-click to rotate, copy adjustments, edit metadata or export. You can edit previous pictures while the next frame scans. **Ctrl+I** opens metadata for the roll or selection. Partial dates are preserved in XMP. You can keep places private or omit all locations from one export.
+
+The interface and help are available in English, Spanish and Catalan. Change the language in Preferences and restart.
+
+![Editing two selected frames in Catalan](screenshots/seleccio-ca.png)
+
 ## Scanner support
 
-Negative Vibes was developed for use with the
-[OpticFilm 8200i SANE backend](https://github.com/cschalle/OpticFilm8200i-sane) (the Plustek
-OpticFilm 8200i, with its infrared channel), and that is the scanner it has been tested on. The
-Flatpak build includes that backend.
+The standard Flatpak includes both the [dedicated GL128 backend](https://github.com/cschalle/OpticFilm8200i-sane) and Genesys. **Choose Scanner** lists the reported resolutions and infrared capability. On a manual holder, advance the film only when prompted.
 
-Over time the aim is to support any major film scanner that SANE supports. For that to work well,
-infrared (dust) capture needs to be standardised in SANE first: today each backend exposes its
-infrared channel in its own way, so the app has to carry per-device knowledge (`data/devices.toml`).
-A common convention in SANE would let new scanners work without it. Until then, other scanners
-will scan, but infrared dust removal may be unavailable, and the software dust removal is the
-fallback.
+- Original Plustek OpticFilm 8200i (USB `07b3:130d`). Genesys can expose two transparency sources. When available, the app requests a separate grey infrared pass and reapplies resolution, depth and crop. A physical GL845 with SANE 1.4.0 reported 16 bits, 900/1800/3600/7200 dpi, a 36.33 × 25 mm window and separate infrared. We verified the source change with a simulator. Optical registration still needs checking with film.
+- Newer revision (USB `07b3:1825`). The existing `plustek8200i` driver delivers colour and infrared as successive frames. Where both backends claim the same USB address the dedicated backend takes precedence.
+- Other SANE devices use their advertised options and `data/devices.toml`. Software dust removal is available without an infrared channel.
 
-## Screenshots
+## Earlier screenshots
 
 ![The main window on first start: film type in the header bar and as toggles, with the Scan a Roll guide docked on the right](screenshots/main_screen_on_opening.png)
 
@@ -76,6 +80,7 @@ naming, folder, colour space and embedded profile and metadata.*
   mask, noise reduction, local contrast, a 1:1 loupe.
 - **Output:** TIFF, JPEG, PNG, DNG, HDR RAW and HDRi RAW; ICC profiles; XMP/IPTC metadata and
   an EXIF capture date; naming templates; an export queue.
+- **Immich** supports sending a copy to a library or album with optional metadata, including a separate location override for each batch.
 - **Google Photos:** optional upload of each exported picture, into an album per roll (see below).
 
 Help pages are in `help/` (open them with F1 in the app, or `yelp help/C`).
@@ -142,6 +147,14 @@ flatpak-builder --user --install --force-clean build-flatpak build-aux/io.github
 
 `build-aux/` also has a development manifest (`*.Devel.json`); `build-aux/flathub/` has the one
 for a Flathub release (see the notes there).
+
+## Immich
+
+Enter the server address including its reverse proxy prefix, if any. The optional trailing `/api` is accepted. Use HTTPS. Plain HTTP needs explicit consent for that server. Redirects are disabled. Log in with your Immich email and password, an API key, or a session token. A password is exchanged for a token and never saved. When requested, the system keyring stores the API key or session token for this server. Select **Saved sign-in** to reuse it.
+
+The client checks the server version and current user. Grant the key access to the current user, uploads and album listing. Creating, editing and adding to albums or updating asset details requires the matching permissions. See the [Immich API reference](https://api.immich.app/). You can create an album, choose a destination or edit an existing album name and description. The local export is always kept. Existing assets keep their metadata unless you opt in to updates. A retry in the same session reuses the received asset ID after an album or metadata failure.
+
+Only a complete date is sent as a timeline date. A missing time is represented as local noon. Partial dates are carried in XMP and the description. An Immich server may use the scan date on its timeline. Location privacy covers structured fields. Check filenames, album titles and free text separately. See [data handling](docs/privacy.md).
 
 ## Google Photos
 

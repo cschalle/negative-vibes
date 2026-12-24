@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<page xmlns="http://projectmallard.org/1.0/" type="topic" id="colour" xml:lang="es">
+  <info>
+    <link type="guide" xref="index" group="develop"/>
+    <revision pkgversion="0.1.0" date="2026-12-24" status="final"/>
+    <desc>Mantén el mismo punto de partida entre fotos de una tira.</desc>
+  </info>
+  <title>Color y base de película</title>
+  <p>Busca una zona de película sin exponer en una vista previa. En el menú de herramientas de la barra inferior elige <gui>Base</gui> y pulsa sobre ese borde. En el inspector, elige <gui>Usar esta base en todo el carrete</gui> para reutilizar la medición. Puedes recuperar el cálculo automático.</p>
+  <p>Para igualar varias fotos, haz clic derecho en una referencia y elige <gui>Copiar ajustes</gui>. Selecciona las demás y usa <gui>Pegar ajustes</gui>. Se conservan el encuadre, los giros y las máscaras de cada foto.</p>
+  <p>Consulta el histograma al corregir una dominante. Los cuentagotas de negro, gris y blanco ayudan a elegir referencias que deberían quedar neutras.</p>
+</page>
