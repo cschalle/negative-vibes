@@ -158,8 +158,6 @@ pub struct DustParams {
     /// Colour of Mark mode, as linear light (F§6 "mark colour").
     #[serde(default = "default_mark")]
     pub mark: [f32; 3],
-    /// Where dust removal must leave the picture alone (F§6 mask: fine detail
-    /// such as stars or eyelashes).
     /// Line the infrared up with the colour before looking for dust, when it
     /// is offset (F§6: a scanner's passes need not register; up to 20 pixels).
     #[serde(default = "default_true")]
@@ -172,6 +170,8 @@ pub struct DustParams {
     /// preference, F§14; not part of a frame's look).
     #[serde(default = "default_align_limit")]
     pub align_limit: u32,
+    /// Where dust removal must leave the picture alone (F§6 mask: fine detail
+    /// such as stars or eyelashes).
     #[serde(default)]
     pub exclude: Vec<Stroke>,
     /// Where it must repair, whether or not anything was detected.
@@ -320,15 +320,111 @@ fn shifted_ncc(a: &[f32], b: &[f32], w: usize, h: usize, dx: isize, dy: isize, m
 
 /// How far the infrared sits from the colour: the `(dx, dy)`, in pixels of
 /// this image, such that `ir(x + dx, y + dy)` lines up with the colour at
-/// `(x, y)`. Found by correlating the edges of the two, coarsely over the
-/// whole range and then finely, and to a fraction of a pixel by a parabola
-/// through the best offset and its neighbours. `None` when there is too
-/// little structure to tell, or nothing correlates.
+/// `(x, y)`. Returns `None` if there is too little structure to match.
 pub fn estimate_shift(pixels: &[f32], ir: &[f32], w: usize, h: usize, factor: usize) -> Option<[f32; 2]> {
-    estimate_shift_within(pixels, ir, w, h, factor, MAX_SHIFT)
+    estimate_ir_shift_within(pixels, ir, w, h, factor, MAX_SHIFT)
 }
 
-/// [`estimate_shift`] looking no farther than `limit` scan pixels.
+/// The lamp changes which details of a film are visible. Dark specks on
+/// the film, unlike the holder and most picture edges, occur in both passes.
+fn speck_shift(pixels: &[f32], ir: &[f32], w: usize, h: usize, range: usize) -> Option<[f32; 2]> {
+    // Contrast against a small neighbourhood, independent of lamp brightness.
+    // Use green, the middle CCD line, as the visible reference. Drop small
+    // fluctuations and cap the response so a deep scratch cannot dominate.
+    let contrast = |plane: &[f32], i: usize, step: usize| {
+        let mut sum = 0.0;
+        for d in [step, 2 * step, w * step, 2 * w * step] {
+            sum += plane[i - d] + plane[i + d];
+        }
+        let mean = sum / 8.0;
+        ((mean - plane[i]) / (mean + 1e-4) - 0.04).clamp(0.0, 0.5)
+    };
+    // One extra sample each way lets us interpolate a peak on the boundary.
+    let r = range + 1;
+    let pad = (w.min(h) / 16).max(r + 2);
+    if 2 * pad >= w.min(h) {
+        return None;
+    }
+    // Skip the holder at the edges. Dense texture (over 5% of the interior)
+    // is better handled by the ordinary edge matcher.
+    let max_spots = (w - 2 * pad) * (h - 2 * pad) / 20;
+    let mut colour = vec![0.0; w * h];
+    let mut spots = Vec::new();
+    let (mut aa, mut bb) = (0.0, 0.0);
+    for y in pad - r..h - pad + r {
+        for x in pad - r..w - pad + r {
+            let i = y * w + x;
+            let a = contrast(pixels, 3 * i + 1, 3);
+            colour[i] = a;
+            if x >= pad && x < w - pad && y >= pad && y < h - pad {
+                let b = contrast(ir, i, 1);
+                aa += a * a;
+                if b > 0.0 {
+                    if spots.len() >= max_spots {
+                        return None;
+                    }
+                    spots.push((i, b));
+                    bb += b * b;
+                }
+            }
+        }
+    }
+    if spots.len() < 16 || aa == 0.0 {
+        return None;
+    }
+    // Accumulate the cross-correlation only where the infrared has signal.
+    // For offset (dx, dy), pair IR(x, y) with colour(x - dx, y - dy).
+    let side = 2 * r + 1;
+    let mut corr = vec![0.0; side * side];
+    for (i, b) in spots {
+        for (dy, row) in corr.chunks_exact_mut(side).enumerate() {
+            let right = i + r * w - dy * w + r;
+            for (dx, value) in row.iter_mut().enumerate() {
+                *value += b * colour[right - dx];
+            }
+        }
+    }
+    let (best, &peak) = corr.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1))?;
+    let (x, y) = (best % side, best / side);
+    if peak < 0.1 * (aa * bb).sqrt() || x == 0 || x == side - 1 || y == 0 || y == side - 1 {
+        return None;
+    }
+    // Require one distinct peak. Interpolate the log of the correlation:
+    // blurred specks have an approximately Gaussian footprint on the proxy.
+    if corr.iter().enumerate().any(|(i, v)| *v > 0.85 * peak && ((i % side).abs_diff(x) > 1 || (i / side).abs_diff(y) > 1)) {
+        return None;
+    }
+    let sub = |step: usize| {
+        let a = (corr[best - step] / peak).max(1e-6).ln();
+        let b = (corr[best + step] / peak).max(1e-6).ln();
+        if a + b < -1e-6 { 0.5 * (a - b) / (a + b) } else { 0.0 }
+    };
+    Some([x as f32 - r as f32 + sub(1), y as f32 - r as f32 + sub(side)])
+}
+
+/// Register infrared against the colour scan. Match at the same scale for
+/// full-size renders and previews, then return the offset in input pixels.
+pub fn estimate_ir_shift_within(pixels: &[f32], ir: &[f32], w: usize, h: usize, factor: usize, limit: usize) -> Option<[f32; 2]> {
+    if limit == 0 || w < 48 || h < 48 || pixels.len() < w * h * 3 || ir.len() < w * h {
+        return None;
+    }
+    let factor = factor.max(1);
+    if w * h > crate::DEFAULT_PROXY_PIXELS {
+        let mut builder = crate::ProxyBuilder::new(w, h, crate::DEFAULT_PROXY_PIXELS).with_ir();
+        for y in 0..h {
+            builder.add_row(y, &pixels[y * w * 3..][..w * 3]);
+            builder.add_ir_row(y, &ir[y * w..][..w]);
+        }
+        let p = builder.finish();
+        let offset = estimate_ir_shift_within(&p.pixels, p.ir.as_deref()?, p.width, p.height, factor * p.factor, limit)?;
+        return Some(offset.map(|v| v * p.factor as f32));
+    }
+    let s = speck_shift(pixels, ir, w, h, limit.div_ceil(factor)).or_else(|| estimate_shift_within(pixels, ir, w, h, factor, limit))?;
+    let max = limit as f32 / factor as f32;
+    (s[0].abs() <= max && s[1].abs() <= max).then_some(s)
+}
+
+/// Edge correlation, also used to align repeat exposures of the same kind.
 pub fn estimate_shift_within(pixels: &[f32], ir: &[f32], w: usize, h: usize, factor: usize, limit: usize) -> Option<[f32; 2]> {
     if w < 48 || h < 48 || pixels.len() < w * h * 3 || ir.len() < w * h {
         return None;
@@ -401,16 +497,18 @@ pub fn shift_plane(ir: &[f32], w: usize, h: usize, dx: f32, dy: f32) -> Vec<f32>
 
 /// What to shift the infrared by, in this image's pixels, if anything: the
 /// frozen offset when the picture has been measured as a whole, else the
-/// measurement. Offsets under a quarter of a pixel are noise and are left alone.
+/// measurement. Ignore offsets below a quarter of a full-resolution pixel.
 fn registration(pixels: &[f32], ir: &[f32], w: usize, h: usize, params: &DustParams, factor: usize) -> Option<[f32; 2]> {
     if !params.align {
         return None;
     }
+    let factor = factor.max(1);
     let s = match params.ir_shift {
         Some(s) => [s[0] / factor as f32, s[1] / factor as f32],
-        None => estimate_shift_within(pixels, ir, w, h, factor, params.align_limit as usize)?,
+        None => estimate_ir_shift_within(pixels, ir, w, h, factor, params.align_limit as usize)?,
     };
-    (s[0].abs() >= 0.25 || s[1].abs() >= 0.25).then_some(s)
+    let threshold = 0.25 / factor as f32;
+    (s[0].abs() >= threshold || s[1].abs() >= threshold).then_some(s)
 }
 
 // ── Detection ─────────────────────────────────────────────────────────────────
@@ -545,9 +643,8 @@ pub fn detect(pixels: &[f32], ir: &[f32], w: usize, h: usize, params: &DustParam
     // plane has no spread, and everything would look like a defect.
     let thr = med - (threshold_mads(params.detection) * mad).max(0.04);
 
-    // Dust is dark in the infrared and may be darker than the film window's
-    // own cut-off, so candidates are not limited to the window: what lies
-    // outside it is one enormous mark, and the size limit throws that out.
+    // Opaque dust can fall below the film window's own cut-off, so do not
+    // confine the candidates to the pixels used to fit the lamp.
     // Dust and fibres are dark in the infrared; a scratch in the emulsion
     // scatters light and can be bright. The same margin serves both sides.
     let (dark, bright) = match params.defect {
@@ -563,13 +660,25 @@ pub fn detect(pixels: &[f32], ir: &[f32], w: usize, h: usize, params: &DustParam
             d.max(b)
         })
         .collect();
-    marks_from(&score, med - thr, w, h, params, factor, false)
+
+    // The full scan's mark size limit can exceed an entire tile. Find the
+    // holder by its shadow: most of successive lines from an edge are dark.
+    // A scratch crossing a tile or a speck on its seam leaves the line lit.
+    let window = |lines: usize, width: usize, stride: usize, step: usize| {
+        let dark = |&line: &usize| (0..width).filter(|&i| ir[line * stride + i * step] < 0.65 * level).count() > width / 2;
+        let band = |n: usize| if n > 1 { n } else { 0 };
+        let start = band((0..lines).take_while(dark).count());
+        let end = lines - band((0..lines).rev().take_while(dark).count());
+        start..end
+    };
+    let film = (window(w, h, 1, w), window(h, w, w, 1));
+    marks_from(&score, med - thr, w, h, params, factor, Some(film))
 }
 
 /// From a score per pixel (higher is more dust-like) and the score at which a
 /// pixel becomes a candidate: connected candidates that are of a plausible
 /// size, grown to cover their soft edges.
-fn marks_from(score: &[f32], margin: f32, w: usize, h: usize, params: &DustParams, factor: usize, compact: bool) -> DustReport {
+fn marks_from(score: &[f32], margin: f32, w: usize, h: usize, params: &DustParams, factor: usize, film: Option<(std::ops::Range<usize>, std::ops::Range<usize>)>) -> DustReport {
     let candidate: Vec<bool> = score.iter().map(|s| *s > margin).collect();
     let max_area = params.max_area.unwrap_or_else(|| ((0.004 * (w * h) as f64) as usize).max(50));
     let max_area_here = (max_area / (factor * factor).max(1)).max(8);
@@ -612,12 +721,17 @@ fn marks_from(score: &[f32], margin: f32, w: usize, h: usize, params: &DustParam
         }
         // A lone pixel is noise unless it is far past the threshold.
         let strong = strongest > 2.0 * margin;
-        // Software detection cannot tell a speck from the picture's own fine
-        // lines, so it keeps only what is compact: a speck is a few pixels
-        // across, a rim or a hair of a glass is long.
-        let side = (bx1 - bx0).max(by1 - by0) + 1;
-        let too_long = compact && (side > (10 / factor).max(4) || members.len() > (60 / (factor * factor)).max(6));
-        if members.len() > max_area_here || too_long || (members.len() < 2 && !strong) {
+        let rejected = match &film {
+            // Drop the whole connected mark, including the holder's soft edge.
+            Some((x, y)) => bx0 < x.start || bx1 >= x.end || by0 < y.start || by1 >= y.end,
+            // Software detection cannot tell a speck from the picture's own
+            // fine lines, so it keeps only what is compact.
+            None => {
+                let side = (bx1 - bx0).max(by1 - by0) + 1;
+                side > (10 / factor).max(4) || members.len() > (60 / (factor * factor)).max(6)
+            }
+        };
+        if members.len() > max_area_here || rejected || (members.len() < 2 && !strong) {
             marks -= 1;
             continue;
         }
@@ -712,7 +826,7 @@ pub fn detect_software(pixels: &[f32], w: usize, h: usize, params: &DustParams, 
         });
     }
     match best {
-        Some((score, margin)) => marks_from(&score, margin, w, h, params, factor, true),
+        Some((score, margin)) => marks_from(&score, margin, w, h, params, factor, None),
         None => none(),
     }
 }
@@ -744,8 +858,8 @@ fn dilate(mask: &[u8], w: usize, h: usize, r: usize) -> Vec<u8> {
 }
 
 // ── Repair ────────────────────────────────────────────────────────────────────
-/// Marks larger than this are smoothed over, whatever their size: that
-/// much missing film has nothing near it that could match.
+/// Switch to a bounded texture transfer for large marks: an exhaustive
+/// patch search is slow and can keep cloning its own earlier repairs.
 const PATCH_MAX: usize = 6000;
 
 fn touches_known(known: &[bool], p: usize, w: usize, h: usize) -> bool {
@@ -1066,20 +1180,119 @@ fn exemplar_fill(pixels: &mut [f32], known: &mut [bool], fill: &[bool], w: usize
     }
 }
 
-/// Fill the masked pixels from the film around them, patch by patch, so the
-/// grain and the lines of the picture run through the repair. Marks too large
-/// to find a match for are smoothed over instead, and the smooth fill also
-/// finishes anything the patches could not reach.
+/// In a large gap there is little evidence for continuing individual edges.
+/// Interpolate the slow change of density, then borrow only the fine grain
+/// from nearby intact film. Never import another patch's shading or copy
+/// repaired pixels back into the hole.
+fn grain_fill(pixels: &mut [f32], mask: &[u8], part: &mut [usize], w: usize, h: usize) {
+    const B: usize = 12;
+    const R: usize = 5;
+    const SIDE: usize = B + 2 * R;
+    const STRIDE: usize = 7;
+    const SEARCH: usize = 96;
+    let block_of = |p: usize| (p / w / B, p % w / B);
+    part.sort_unstable_by_key(|&p| (block_of(p), p));
+
+    // Smooth out the ridges where the inward fills met. Successive
+    // over-relaxation of the discrete Laplacian, with the rim fixed.
+    for _ in 0..64 {
+        for &p in part.iter() {
+            let (x, y) = (p % w, p / w);
+            if x == 0 || y == 0 || x + 1 == w || y + 1 == h {
+                continue;
+            }
+            for c in 0..3 {
+                let i = p * 3 + c;
+                let avg = 0.25 * (pixels[i - 3] + pixels[i + 3] + pixels[i - w * 3] + pixels[i + w * 3]);
+                pixels[i] = (pixels[i] + 1.7 * (avg - pixels[i])).max(1e-5);
+            }
+        }
+    }
+
+    // Work in small blocks to keep the spatial and cross-channel
+    // correlations of the grain. A clean border supplies the local average.
+    if w < SIDE || h < SIDE {
+        return;
+    }
+    for members in part.chunk_by(|&p, &q| block_of(p) == block_of(q)) {
+        let p = members[0];
+        let (row, col) = block_of(p);
+        let (bx, by) = (col * B, row * B);
+        let block = by * w + bx;
+        let mut donor = None;
+        // Score relative colour error plus within-patch variance (to avoid
+        // transferring a sharp edge) and a small distance penalty.
+        let mut best = f32::INFINITY;
+        // Stagger the search so adjacent
+        // blocks do not repeat exactly the same speckle pattern.
+        let (sx, sy) = (bx.saturating_sub(SEARCH).max(R) + row % STRIDE, by.saturating_sub(SEARCH).max(R) + col % STRIDE);
+        for yy in (sy..=(by + SEARCH).min(h - B - R)).step_by(STRIDE) {
+            for xx in (sx..=(bx + SEARCH).min(w - B - R)).step_by(STRIDE) {
+                let top = (yy - R) * w + xx - R;
+                if (0..SIDE).any(|j| mask[top + j * w..top + j * w + SIDE].iter().any(|m| *m != 0)) {
+                    continue;
+                }
+                let mut score = (xx.abs_diff(bx).pow(2) + yy.abs_diff(by).pow(2)) as f32 * 0.000002;
+                for c in 0..3 {
+                    let target = pixels[p * 3 + c];
+                    let q = (yy * w + xx) * 3 + c;
+                    let mut sum = 0.;
+                    let mut sum2 = 0.;
+                    for j in [0, (B - 1) / 2, B - 1] {
+                        for i in [0, (B - 1) / 2, B - 1] {
+                            let v = pixels[q + (j * w + i) * 3];
+                            sum += v;
+                            sum2 += v * v;
+                        }
+                    }
+                    let mean = sum / 9.;
+                    score += ((target - mean).powi(2) + (sum2 / 9. - mean * mean).max(0.)) / target.max(0.001).powi(2);
+                }
+                if score < best {
+                    donor = Some(yy * w + xx);
+                    best = score;
+                }
+            }
+        }
+        let Some(source) = donor else { continue };
+        for &p in members {
+            let q = source + (p - block);
+            let mut sum = [0.; 3];
+            for j in 0..=2 * R {
+                let row = q - R * w - R + j * w;
+                for k in row..=row + 2 * R {
+                    for c in 0..3 {
+                        sum[c] += pixels[k * 3 + c];
+                    }
+                }
+            }
+            for c in 0..3 {
+                let mean = sum[c] / ((2 * R + 1) * (2 * R + 1)) as f32;
+                // A limit on local contrast protects against a donor that
+                // still contains a high-contrast feature.
+                let grain = (pixels[q * 3 + c] - mean) / mean.max(0.001);
+                pixels[p * 3 + c] *= 1.0 + grain.clamp(-0.15, 0.15);
+            }
+        }
+    }
+}
+
+/// Fill small defects with matching patches and larger ones with grain
+/// sampled from the original film over an interpolated base.
 pub fn repair(pixels: &mut [f32], mask: &[u8], w: usize, h: usize) {
     let mut known: Vec<bool> = mask.iter().map(|m| *m == 0).collect();
     if !known.iter().any(|k| *k) {
         return; // nothing to learn from
     }
-    let fill: Vec<bool> = mask.iter().map(|m| *m != 0).collect();
-    for part in components(mask, w, h) {
-        if part.len() > PATCH_MAX {
-            continue; // a blotch that big has no match: smoothed below
+    let mut fill: Vec<bool> = mask.iter().map(|m| *m != 0).collect();
+    let (mut large, small): (Vec<_>, Vec<_>) = components(mask, w, h).into_iter().partition(|part| part.len() > PATCH_MAX);
+    // A neighbouring speck's search window can reach into a large mark.
+    for part in &large {
+        for &p in part {
+            fill[p] = false;
         }
+    }
+    for part in small {
         let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0usize, 0usize);
         for &p in &part {
             let (x, y) = (p % w, p / w);
@@ -1096,8 +1309,15 @@ pub fn repair(pixels: &mut [f32], mask: &[u8], w: usize, h: usize) {
         let win = (x0.saturating_sub(pad), y0.saturating_sub(pad), (x1 + pad + 1).min(w), (y1 + pad + 1).min(h));
         exemplar_fill(pixels, &mut known, &fill, w, h, win, search);
     }
-    // Whatever is left: the blotches, and the edges the patches could not reach.
+    for part in &large {
+        for &p in part {
+            fill[p] = true;
+        }
+    }
     onion(pixels, &mut known, &fill, w, h);
+    for part in &mut large {
+        grain_fill(pixels, mask, part, w, h);
+    }
 }
 
 /// Detect and, unless the mode is Off, repair. Returns the (possibly new)
@@ -1268,6 +1488,40 @@ mod tests {
     }
 
     #[test]
+    fn a_tile_rejects_the_holder_but_keeps_scratches_and_dust_on_seams() {
+        // The size limit frozen on a high-resolution scan can admit the
+        // entire tile, including the holder and its uneven, softer edge.
+        let params = DustParams { max_area: Some(W * H), ..Default::default() };
+        for vertical in [false, true] {
+            let (px, mut ir) = clean();
+            let (width, height) = if vertical { (H, W) } else { (W, H) };
+            let index = |x: usize, y: usize| if vertical { x * W + y } else { y * W + x };
+            for x in 0..width {
+                let edge = height / 8 + x / 24;
+                for y in 0..edge {
+                    ir[index(x, y)] = 0.02;
+                }
+                ir[index(x, edge)] = 0.62;
+                ir[index(x, height / 2)] = 0.02; // scratch crossing two seams
+                ir[index(x, height - 1)] = 0.02; // single line along a seam
+            }
+            let speck = 3 * height / 4;
+            for y in speck..speck + 14 {
+                for x in 0..14 {
+                    ir[index(x, y)] = 0.02;
+                }
+            }
+            let report = detect(&px, &ir, W, H, &params, 1);
+            for x in 0..width {
+                assert_eq!(report.mask[index(x, height / 8)], 0, "holder marked");
+                assert_eq!(report.mask[index(x, height / 2)], 1, "scratch missed");
+                assert_eq!(report.mask[index(x, height - 1)], 1, "seam missed");
+            }
+            assert_eq!(report.mask[index(0, speck + 7)], 1, "large speck on a seam missed");
+        }
+    }
+
+    #[test]
     fn a_bright_scratch_in_the_infrared_is_found_only_when_asked() {
         let (px, mut ir, _, _) = dirty();
         let mut scratch = Vec::new();
@@ -1369,6 +1623,46 @@ mod tests {
             assert!(filled > 0.7 * orig, "{what}: grain lost, {filled} against {orig}");
             let mean = |p: &[f32]| marked.iter().map(|i| p[i * 3]).sum::<f32>() / marked.len() as f32;
             assert!((mean(&broken) - mean(&grainy)).abs() / mean(&grainy) < 0.08, "{what}: colour off");
+        }
+    }
+
+    #[test]
+    fn large_repairs_keep_local_grain_without_copying_the_damaged_film() {
+        // Wider than the patch matcher allows, across a gradual change of light.
+        // Leave undamaged reference film on both sides.
+        let mut orig = vec![0.0; W * H * 3];
+        let mut mask = vec![0; W * H];
+        for i in 0..W * H {
+            let (x, y) = (i % W, i / W);
+            mask[i] = u8::from((39..121).contains(&x) && (20..100).contains(&y));
+            for c in 0..3 {
+                orig[i * 3 + c] = (0.25 + 0.001 * x as f32 + 0.02 * c as f32) * (1.0 + 0.07 * noise(i * 3 + c));
+            }
+        }
+        let filled = |defect| {
+            let mut px = orig.clone();
+            for (p, &mark) in px.chunks_exact_mut(3).zip(&mask) {
+                if mark != 0 {
+                    p.fill(defect)
+                }
+            }
+            repair(&mut px, &mask, W, H);
+            px
+        };
+        let px = filled(0.0);
+        assert!(px == filled(1.0), "the repair depends on hidden pixels");
+        for (i, &mark) in mask.iter().enumerate() {
+            if mark == 0 {
+                assert_eq!(px[i * 3..i * 3 + 3], orig[i * 3..i * 3 + 3]);
+            }
+        }
+        for x in [55, 88] {
+            let inside: Vec<_> = (40..80).flat_map(|y| (x..x + 18).map(move |x| y * W + x)).collect();
+            let contrast = |v: &[f32]| inside.iter().map(|&i| (v[i * 3] - v[(i + 1) * 3]).abs()).sum::<f32>();
+            let ratio = contrast(&px) / contrast(&orig);
+            assert!((0.65..1.35).contains(&ratio), "local contrast ratio {ratio}");
+            let drift = inside.iter().map(|&i| px[i * 3] - orig[i * 3]).sum::<f32>() / inside.len() as f32;
+            assert!(drift.abs() < 0.01, "mean colour drift {drift}");
         }
     }
 
@@ -1635,6 +1929,38 @@ mod tests {
     }
 
     #[test]
+    fn specks_register_a_reduced_scan_despite_a_stationary_holder() {
+        let (w, h, factor) = (256usize, 192usize, 5usize);
+        let mut pixels = vec![0.4; 3 * w * h];
+        let mut ir = vec![0.8; w * h];
+        // The strongest edge belongs to the holder. Only the specks move.
+        for y in 0..h {
+            pixels[3 * y * w..3 * (y * w + 9)].fill(0.001);
+            ir[y * w..y * w + 9].fill(0.001);
+        }
+        let (dx, dy) = (1.25, -2.3);
+        for k in 0..30 {
+            let centre = (24 + k % 6 * 38 + k % 3, 25 + k / 6 * 34 + k % 7);
+            for y in centre.1 - 6..=centre.1 + 6 {
+                for x in centre.0 - 6..=centre.0 + 6 {
+                    let (u, v) = (x as f32 - centre.0 as f32, y as f32 - centre.1 as f32);
+                    let spot = |a: f32, b: f32| 1.0 - 0.4 * (-(a * a + b * b) / 2.0).exp();
+                    let i = y * w + x;
+                    pixels[3 * i..3 * i + 3].fill(0.4 * spot(u, v));
+                    ir[i] *= spot(u - dx, v - dy);
+                }
+            }
+        }
+        let s = estimate_shift(&pixels, &ir, w, h, factor).unwrap();
+        assert!((s[0] - dx).abs() < 0.1 && (s[1] - dy).abs() < 0.1, "got {s:?}");
+        assert!(estimate_ir_shift_within(&pixels, &ir, w, h, factor, 10).is_none());
+        assert!(estimate_ir_shift_within(&pixels, &ir, w, h, factor, 0).is_none());
+        let p = crate::Proxy::new(w, h, factor, pixels).with_ir(ir);
+        let frozen = crate::tiles::freeze(&p, &crate::default_params_for(&nv_film::builtin_profiles()[0]));
+        assert_eq!(frozen.dust.ir_shift, Some(s.map(|v| v * factor as f32)));
+    }
+
+    #[test]
     fn the_alignment_limit_is_respected() {
         let (px, ir) = textured(12.0, 9.0);
         let near = estimate_shift_within(&px, &ir, 192, 144, 1, 20).expect("within 20");
@@ -1661,6 +1987,9 @@ mod tests {
         // A frozen offset is used as given, scaled to this image.
         let frozen = DustParams { ir_shift: Some([8.0, -4.0]), ..Default::default() };
         assert_eq!(registration(&px, &ir, 192, 144, &frozen, 2), Some([4.0, -2.0]));
+        // A full pixel of offset is significant even on a reduced preview.
+        let small = DustParams { ir_shift: Some([1.0, 0.0]), ..Default::default() };
+        assert_eq!(registration(&px, &ir, 192, 144, &small, 8), Some([0.125, 0.0]));
     }
 
     #[test]
