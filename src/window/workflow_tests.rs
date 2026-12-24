@@ -3,6 +3,7 @@
 use super::*;
 use std::time::{Duration, Instant};
 
+#[track_caller]
 fn wait_for(ready: impl Fn() -> bool) {
     let start = Instant::now();
     while !ready() {
@@ -50,6 +51,15 @@ fn edit_selection_during_scan_and_switch_rolls() {
     let old = imp.roll_root.borrow().clone().unwrap();
     imp.roll.borrow_mut().as_mut().unwrap().settings.export.after_scan = false;
     win.present();
+    // Let libadwaita apply its responsive breakpoints before the test
+    // starts toggling sidebars or feeding synthetic acquisition events.
+    let ticks = std::rc::Rc::new(std::cell::Cell::new(0));
+    let count = ticks.clone();
+    win.add_tick_callback(move |_, _| {
+        count.set(count.get() + 1);
+        if count.get() >= 2 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+    });
+    wait_for(|| ticks.get() >= 2);
     imp.scanner_name.replace("Plustek OpticFilm 8200i".into());
     snapshot(&win, "start");
     imp.image_type_row.borrow().as_ref().unwrap().set_selected(1);
