@@ -333,7 +333,10 @@ fn check_context_menu(win: &Window) {
     split.set_show_sidebar(true);
     let list = imp.frame_list.borrow().clone().unwrap();
     let row = list.row_at_index(0).unwrap();
-    wait_for(|| row.is_mapped() && row.height() > 0);
+    // A mapped row can still have a stale allocation after the sidebar opens.
+    // Wait until GTK hit-tests the actual point used by the secondary click.
+    let center = || row.allocation().y() + row.height() / 2;
+    wait_for(|| row.is_mapped() && row.height() > 0 && list.row_at_y(center()).as_ref() == Some(&row));
     let click = list
         .observe_controllers()
         .iter::<glib::Object>()
@@ -341,7 +344,7 @@ fn check_context_menu(win: &Window) {
         .filter_map(|obj| obj.downcast::<gtk::GestureClick>().ok())
         .find(|c| c.button() == gtk::gdk::BUTTON_SECONDARY)
         .unwrap();
-    let y = (row.allocation().y() + row.height() / 2) as f64;
+    let y = f64::from(center());
     click.emit_by_name::<()>("pressed", &[&1i32, &12.0f64, &y]);
     let popup = find(&split.sidebar().unwrap(), &|w: &gtk::PopoverMenu| w.is_visible()).unwrap();
     assert_eq!(win.selected_indices(), [1, 2]);
